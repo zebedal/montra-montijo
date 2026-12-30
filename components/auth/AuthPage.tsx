@@ -77,6 +77,9 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (!loading && user) {
+      // Descarta páginas guardadas no browser antes do login, como o
+      // redirecionamento da área de cliente para a homepage.
+      router.refresh();
       router.replace(redirectPath);
     }
   }, [user, loading, router, redirectPath]);
@@ -230,6 +233,7 @@ export default function AuthPage() {
             "Se este endereço ainda não estiver registado, receberá um link de confirmação."
         });
 
+        router.refresh();
         router.replace(redirectPath);
         return;
       }
@@ -277,6 +281,7 @@ export default function AuthPage() {
 
     trackAnalyticsEvent("login", { method: "email" });
 
+    router.refresh();
     router.replace(redirectPath);
   }
 

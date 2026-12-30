@@ -145,6 +145,8 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    // A resposta da área de cliente depende da sessão.
+                    prefetch={link.href === "/area-cliente" ? false : undefined}
                     className="text-muted-foreground transition-colors hover:text-primary"
                   >
                     {link.label}
