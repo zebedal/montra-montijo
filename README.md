@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Montra Montijo
 
-## Getting Started
+Diretório de comércio local do Montijo: https://www.montramontijo.pt
 
-First, run the development server:
+Os negócios têm uma página com contactos, fotos, horários, serviços e localização. O site inclui pesquisa, favoritos, pedidos de orçamento, agenda de eventos, reivindicação de páginas e os planos pagos Destaque e Premium.
+
+O objetivo é ajudar e dar visibilidade ao comércio local. É um projeto independente, mantido por uma só pessoa, e os planos pagos ajudam a sustentá-lo.
+
+## Tecnologia
+
+- Next.js 16 (App Router), React 19 e TypeScript
+- Tailwind CSS 4 e shadcn/ui
+- Supabase: base de dados, autenticação e ficheiros
+- Stripe: subscrições
+- Resend: emails
+- Vercel: alojamento e tarefas automáticas
+
+O Prisma está instalado, mas o esquema não tem modelos e o código do site não o usa.
+
+## Arrancar
+
+É preciso Node.js e yarn.
 
 ```bash
-npm run dev
-# or
+yarn install
+# criar .env.local com as variáveis abaixo
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+O site fica em http://localhost:3000. Se o `.env.local` apontar para o Supabase de produção, tudo o que fizeres localmente altera dados reais.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Os ficheiros `.env*` não entram no repositório.
 
-## Learn More
+| Variável | Para que serve |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Endereço do projeto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública do Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave de servidor, que ignora as regras RLS. Secreta |
+| `ADMIN_USER_ID` | Id do utilizador administrador, dono das páginas criadas pela Montra |
+| `NEXT_PUBLIC_APP_URL` | Endereço do site. Por omissão, `https://www.montramontijo.pt` |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Email de contacto. Por omissão, `geral@montramontijo.pt` |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics. Tem um valor por omissão no código |
+| `STRIPE_SECRET_KEY` | Chave do Stripe. Secreta |
+| `STRIPE_WEBHOOK_SECRET` | Validação dos avisos do Stripe. Secreta |
+| `STRIPE_PRICE_DESTAQUE` | Id do preço do plano Destaque |
+| `STRIPE_PRICE_PREMIUM_CAMPAIGNS` | Id do preço do plano Premium |
+| `RESEND_API_KEY` | Envio de emails. Secreta |
+| `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
+| `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
 
-To learn more about Next.js, take a look at the following resources:
+`DATABASE_URL` só é lida pela configuração do Prisma. O script de importação lê `.env`, não `.env.local`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Comandos
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Comando | O que faz |
+| --- | --- |
+| `yarn dev` | Servidor de desenvolvimento |
+| `yarn build` / `yarn start` | Compilar / servir a versão compilada |
+| `yarn test` | Testes |
+| `yarn lint` | Verificação do código |
+| `yarn next typegen && yarn tsc --noEmit` | Verificação de tipos |
+| `yarn stripe:listen` | Encaminhar avisos do Stripe para o ambiente local (requer a Stripe CLI) |
 
-## Deploy on Vercel
+## Tarefas automáticas
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Os horários são UTC.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Rota em `/api/cron/` | O que faz | Agendada em `vercel.json` |
+| --- | --- | --- |
+| `send-monthly-free-business-reports` | Relatório mensal por email | Dia 1, às 09:00 |
+| `send-incomplete-business-profile-reminders` | Lembrete a páginas incompletas | Todos os dias, às 10:00 |
+| `sync-montijo-events` | Importa eventos do RSS da Câmara do Montijo | Não |
+| `cleanup-orphan-draft-images` | Apaga imagens temporárias | Não |
+
+## Publicação
+
+O trabalho faz-se em `develop`. Um push para `main` publica em produção na Vercel. As migrações da base de dados não estão incluídas no comando de build: ver [docs/base-de-dados.md](docs/base-de-dados.md).
+
+As regras de trabalho para assistentes de código estão em [AGENTS.md](AGENTS.md).
