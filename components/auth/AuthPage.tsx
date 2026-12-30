@@ -10,9 +10,14 @@ import { FcGoogle } from "react-icons/fc";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import AuthNoticePanel from "@/components/auth/AuthNoticePanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+import {
+  EMAIL_NOT_CONFIRMED_NOTICE,
+  getAuthNotice
+} from "@/lib/auth/auth-link-error";
 import { loginSchema } from "@/lib/schemas/loginSchema";
 import { signupSchema } from "@/lib/schemas/signupSchema";
 import { supabase } from "@/lib/supabase/client";
@@ -37,6 +42,7 @@ export default function AuthPage() {
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(
     null
   );
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
@@ -48,6 +54,11 @@ export default function AuthPage() {
     nextPath?.startsWith("/") && !nextPath.startsWith("//")
       ? nextPath
       : Routes.AREA_CLIENTE;
+
+  const linkNotice = getAuthNotice(
+    searchParams.get("error"),
+    searchParams.get("flow")
+  );
 
   const schema = mode === "login" ? loginSchema : signupSchema;
 
@@ -112,6 +123,7 @@ export default function AuthPage() {
     }
     setMode(nextMode);
     setConfirmationEmail(null);
+    setUnconfirmedEmail(null);
 
     reset({
       email: "",
@@ -243,6 +255,13 @@ export default function AuthPage() {
       password: data.password
     });
 
+    if (error?.code === "email_not_confirmed") {
+      setUnconfirmedEmail(data.email);
+      return;
+    }
+
+    setUnconfirmedEmail(null);
+
     if (error) {
       toast.error("Não foi possível iniciar sessão.", {
         description:
@@ -337,6 +356,19 @@ export default function AuthPage() {
             : "Crie a sua conta e adicione o seu negócio."}
         </p>
       </div>
+
+      {mode === "login" && (unconfirmedEmail || linkNotice) && (
+        <AuthNoticePanel
+          key={unconfirmedEmail ?? "link"}
+          notice={
+            unconfirmedEmail || !linkNotice
+              ? EMAIL_NOT_CONFIRMED_NOTICE
+              : linkNotice
+          }
+          initialEmail={unconfirmedEmail ?? ""}
+          emailRedirectTo={emailRedirectTo}
+        />
+      )}
 
       <Button
         type="button"
