@@ -5,14 +5,14 @@ import Link from "next/link";
 import Script from "next/script";
 
 import { Button } from "@/components/ui/button";
+import { ANALYTICS_CONSENT_KEY } from "@/lib/analytics/consent";
 
-const CONSENT_KEY = "montra-analytics-consent";
 const OPEN_CONSENT_EVENT = "montra:open-cookie-settings";
 
 type AnalyticsConsent = "accepted" | "rejected" | null;
 
 function readConsent(): AnalyticsConsent {
-  const consent = window.localStorage.getItem(CONSENT_KEY);
+  const consent = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
   return consent === "accepted" || consent === "rejected" ? consent : null;
 }
 
@@ -54,7 +54,7 @@ export function GoogleAnalytics({ measurementId }: { measurementId?: string }) {
   function saveConsent(nextConsent: Exclude<AnalyticsConsent, null>) {
     const wasAccepted = consent === "accepted";
 
-    window.localStorage.setItem(CONSENT_KEY, nextConsent);
+    window.localStorage.setItem(ANALYTICS_CONSENT_KEY, nextConsent);
     setConsent(nextConsent);
     setIsSettingsOpen(false);
 

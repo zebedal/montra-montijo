@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 
@@ -22,7 +23,7 @@ export default function CookiesPolicyPage() {
       description="Esta página explica o que são cookies e como podem ser utilizados na Montra Montijo."
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização: 14 de julho de 2026
+        Última atualização: 30 de dezembro de 2026
       </p>
 
       <section className="space-y-4">
@@ -79,6 +80,20 @@ export default function CookiesPolicyPage() {
           alterar posteriormente a sua escolha através da opção “Gerir cookies”
           no rodapé.
         </p>
+
+        <p className="text-muted-foreground">
+          Utilizamos também o Vercel Web Analytics para contar visitas. Esta
+          ferramenta não utiliza cookies e, por isso, funciona sem depender da
+          aceitação acima. Se escolher “Recusar”, deixa também de contar as suas
+          visitas neste navegador. Saiba mais na{" "}
+          <Link
+            href="/politica-de-privacidade"
+            className="font-medium text-primary hover:underline"
+          >
+            Política de Privacidade
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="space-y-4">
@@ -89,7 +104,8 @@ export default function CookiesPolicyPage() {
         <p className="text-muted-foreground">
           A plataforma poderá utilizar o armazenamento local do navegador para
           guardar informação estritamente técnica, como o identificador
-          temporário de um processo de pagamento ou publicação em curso.
+          temporário de um processo de pagamento ou publicação em curso, e a sua
+          escolha sobre as estatísticas.
         </p>
       </section>
 

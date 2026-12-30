@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
       description="Esta política explica como tratamos os dados pessoais utilizados na Montra Montijo."
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização: 14 de julho de 2026
+        Última atualização: 30 de dezembro de 2026
       </p>
 
       <section className="space-y-4">
@@ -168,6 +168,22 @@ export default function PrivacyPolicyPage() {
                 </td>
               </tr>
 
+              <tr className="border-b">
+                <td className="px-4 py-3">
+                  Contar visitas e perceber de onde vêm, sem cookies
+                </td>
+
+                <td className="px-4 py-3">Interesse legítimo</td>
+              </tr>
+
+              <tr className="border-b">
+                <td className="px-4 py-3">
+                  Analisar a utilização do site com o Google Analytics
+                </td>
+
+                <td className="px-4 py-3">Consentimento</td>
+              </tr>
+
               <tr>
                 <td className="px-4 py-3">
                   Enviar comunicações promocionais não essenciais
@@ -206,10 +222,23 @@ export default function PrivacyPolicyPage() {
           <li>serviços de envio de emails transacionais;</li>
 
           <li>
-            serviços de segurança, monitorização de erros ou análise, quando
-            utilizados.
+            serviços de estatísticas de visitas, como o Vercel Web Analytics e,
+            com o seu consentimento, o Google Analytics;
+          </li>
+
+          <li>
+            serviços de segurança ou monitorização de erros, quando utilizados.
           </li>
         </ul>
+
+        <p className="text-muted-foreground">
+          O Vercel Web Analytics regista a página visitada, a data e hora, o site
+          de origem, a localização aproximada, o tipo de dispositivo, o sistema
+          operativo e o navegador. Não utiliza cookies: distingue as visitas
+          através de um código calculado a partir do pedido ao site, que é
+          descartado ao fim de 24 horas. Pode opor-se a esta contagem escolhendo
+          “Recusar” em “Gerir cookies”, no rodapé.
+        </p>
 
         <p className="text-muted-foreground">
           Estes prestadores apenas deverão tratar os dados necessários à
