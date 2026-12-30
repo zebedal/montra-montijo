@@ -28,6 +28,23 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `subscriptions` | Existe na base de dados, mas o código não a usa | A subscrição fica em `businesses` |
 | `stripe_events` | Existe na base de dados, mas o código não a usa | `id` (text, chave), `type`\*, `processed_at`\* |
 
+### Regras de acesso
+
+Todas as tabelas do esquema `public` têm RLS ativa. O servidor, com a service role, ignora estas regras.
+
+| Tabelas | Acesso com a sessão do utilizador |
+| --- | --- |
+| `categories`, `events` | Leitura pública |
+| `businesses`, `business_hours`, `business_images` | Leitura pública dos negócios visíveis; cada dono gere os seus |
+| `profiles`, `favorites`, `business_claims`, `business_drafts` | Cada utilizador acede só aos seus |
+| `business_draft_images`, `stripe_checkouts` | Cada utilizador consulta e cria só os seus |
+| `business_events` | Cada dono consulta os dos seus negócios |
+| `transactional_email_deliveries`, `stripe_events`, `subscriptions` | Nenhum: só o servidor |
+
+Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
+
+Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_path` têm de estar na pasta `businesses/<id do negócio>/`. No Storage, cada utilizador só carrega ficheiros para os seus negócios ou para rascunhos, e só apaga os seus.
+
 ### Colunas de `businesses`
 
 - **Identificação:** `id`, `user_id`\*, `category_id`, `name`\*, `slug`\*, `description`\*, `logo_url`
@@ -43,7 +60,7 @@ Ao apagar uma conta, apagam-se os seus negócios. Ao apagar um negócio, apagam-
 
 ## Tabelas criadas pelas migrações
 
-Todas têm RLS ativa. As colunas e as regras completas estão nos ficheiros SQL.
+As colunas e as regras completas estão nos ficheiros SQL.
 
 | Tabela | Para que serve |
 | --- | --- |
@@ -68,9 +85,13 @@ Todas têm RLS ativa. As colunas e as regras completas estão nos ficheiros SQL.
 
 ## Migrações
 
-As migrações têm sido aplicadas à mão. A Supabase não tem histórico delas, por isso não aparecem como aplicadas na CLI nem no painel.
+As primeiras 19 migrações foram aplicadas à mão e não constam do histórico da Supabase. O histórico começa em 30/12/2026, com três entradas:
 
-Em 30/12/2026, os efeitos de 18 das 19 migrações estavam em produção. Falta `20260728190000_add_offer_campaign_type.sql`: sem ela, a base de dados recusa campanhas do tipo "Oferta".
+- `20261230123415_enable_rls_on_exposed_tables`
+- `20261230123416_add_offer_campaign_type`, que aplicou o conteúdo de `20260728190000_add_offer_campaign_type.sql`
+- `20261230124034_protect_business_plans_and_media`
+
+Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
 
 Para uma alteração nova:
 
@@ -87,5 +108,4 @@ Cuidados com as migrações existentes:
 
 ## O que falta
 
-- Aplicar a migração em falta, depois de autorizada.
 - Acrescentar ao repositório o SQL das tabelas e funções em falta, para ser possível recriar a base de dados.
