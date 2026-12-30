@@ -1,6 +1,10 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
+import {
+  getCallbackErrorCode,
+  type AuthLinkErrorCode
+} from "@/lib/auth/auth-link-error";
 import { sendWelcomeEmailOnce } from "@/lib/resend/sendWelcomeEmailOnce";
 import { createClient } from "@/lib/supabase/server";
 import { Routes } from "@/types";
@@ -49,7 +53,11 @@ export async function GET(request: Request) {
         flow
       });
 
-      return redirectToAuthError(requestUrl, "invalid_or_expired_auth_link");
+      return redirectToAuthError(
+        requestUrl,
+        "invalid_or_expired_auth_link",
+        flow
+      );
     }
 
     userId = data.user?.id;
@@ -69,13 +77,21 @@ export async function GET(request: Request) {
         flow
       });
 
-      return redirectToAuthError(requestUrl, "invalid_or_expired_auth_link");
+      return redirectToAuthError(
+        requestUrl,
+        "invalid_or_expired_auth_link",
+        flow
+      );
     }
 
     userId = data.user?.id;
     userEmail = data.user?.email;
   } else {
-    return redirectToAuthError(requestUrl, "invalid_auth_link");
+    return redirectToAuthError(
+      requestUrl,
+      getCallbackErrorCode(requestUrl.searchParams),
+      flow
+    );
   }
 
   /*
@@ -108,10 +124,18 @@ export async function GET(request: Request) {
   return NextResponse.redirect(new URL(safeNext, requestUrl.origin));
 }
 
-function redirectToAuthError(requestUrl: URL, errorCode: string) {
+function redirectToAuthError(
+  requestUrl: URL,
+  errorCode: AuthLinkErrorCode,
+  flow: string | null
+) {
   const loginUrl = new URL(Routes.LOGIN, requestUrl.origin);
 
   loginUrl.searchParams.set("error", errorCode);
+
+  if (flow === "signup" || flow === "recovery") {
+    loginUrl.searchParams.set("flow", flow);
+  }
 
   return NextResponse.redirect(loginUrl);
 }
