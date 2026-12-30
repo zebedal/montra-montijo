@@ -81,7 +81,8 @@ Para uma alteração nova:
 
 Cuidados com as migrações existentes:
 
-- **Não voltes a correr `20260728230000_add_featured_business_plan.sql`.** Passa todos os negócios `premium` para `featured`, o que hoje tiraria o plano aos clientes Premium.
+- **Não corras `20260728230000_add_featured_business_plan.sql` sem confirmar antes o estado da base de dados.** Passa todos os negócios `premium` para `featured`. Se já houver clientes Premium, perdem o acesso às campanhas.
+- `20260728203000_make_campaign_content_optional.sql` só pode correr uma vez: a segunda dá erro, porque a restrição já existe.
 - Vários ficheiros têm só a data no nome e repetem o mesmo prefixo (por exemplo, `20260727_`). A Supabase CLI usa esse prefixo como versão, por isso é preciso resolver as repetições antes de a usar.
 
 ## O que falta
