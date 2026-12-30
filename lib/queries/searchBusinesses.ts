@@ -1,7 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { getPublicStorageUrl } from "@/lib/helpers";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
+import { compareSearchResults } from "@/lib/business-listing";
 import type { BusinessPlan } from "@/lib/business-plan";
+
+const SEARCH_MAX_RESULTS = 100;
 
 export type SearchMatchType =
   | "business_name"
@@ -68,8 +71,10 @@ export async function searchBusinesses(
 
   const { data, error } = await supabase.rpc("search_businesses", {
     p_query: normalizedQuery,
-    p_limit: limit,
-    p_offset: offset
+    // A função SQL só dá prioridade ao Premium: pedimos o máximo que ela
+    // devolve e ordenamos aqui, para o Destaque também desempatar.
+    p_limit: SEARCH_MAX_RESULTS,
+    p_offset: 0
   });
 
   if (error) {
@@ -77,7 +82,7 @@ export async function searchBusinesses(
     return [];
   }
 
-  const rows = (data ?? []) as SearchBusinessRow[];
+  const rows = ((data ?? []) as SearchBusinessRow[]).sort(compareSearchResults);
 
   if (rows.length === 0) {
     return [];
@@ -114,6 +119,7 @@ export async function searchBusinesses(
 
   return rows
     .filter((row) => visibleBusinessIds.has(row.id))
+    .slice(offset, offset + limit)
     .map((row) => ({
       id: row.id,
       name: row.name,

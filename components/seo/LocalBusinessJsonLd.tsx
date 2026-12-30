@@ -1,3 +1,5 @@
+import { serializeJsonLd } from "@/lib/json-ld";
+import { getExternalUrl } from "@/lib/external-url";
 import { getSiteUrl } from "@/lib/site-url";
 import type { BusinessServiceArea } from "@/lib/queries/getBusinessBySlug";
 
@@ -104,9 +106,14 @@ export default function LocalBusinessJsonLd({
           closes: hour.close_time
         }));
 
-  const sameAs = [business.facebook, business.instagram].filter(
+  const sameAs = [
+    getExternalUrl(business.facebook, "facebook"),
+    getExternalUrl(business.instagram, "instagram")
+  ].filter(
     (url): url is string => Boolean(url)
   );
+
+  const website = getExternalUrl(business.website);
 
   const streetAddress = [business.street, business.number]
     .filter(Boolean)
@@ -166,10 +173,10 @@ export default function LocalBusinessJsonLd({
 
     knowsAbout: business.category?.name || undefined,
 
-    potentialAction: business.website
+    potentialAction: website
       ? {
           "@type": "ViewAction",
-          target: business.website
+          target: website
         }
       : undefined
   };
@@ -178,7 +185,7 @@ export default function LocalBusinessJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd)
+        __html: serializeJsonLd(jsonLd)
       }}
     />
   );

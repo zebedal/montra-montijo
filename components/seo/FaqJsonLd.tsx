@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 type FaqItem = {
   question: string;
   answer: string;
@@ -25,7 +26,7 @@ export default function FaqJsonLd({ items }: Props) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd)
+        __html: serializeJsonLd(jsonLd)
       }}
     />
   );

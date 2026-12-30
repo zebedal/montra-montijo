@@ -3,8 +3,10 @@ import { z } from "zod";
 
 import {
   CAMPAIGN_CTA_TYPES,
-  CAMPAIGN_TYPES
+  CAMPAIGN_TYPES,
+  getCampaignDatesError
 } from "@/lib/business-campaign";
+import { getLisbonDate } from "@/lib/lisbon-date";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -25,29 +27,6 @@ const schema = z
     isActive: z.boolean()
   })
   .superRefine((data, context) => {
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Europe/Lisbon",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-
-    if (data.startsOn < today) {
-      context.addIssue({
-        code: "custom",
-        path: ["startsOn"],
-        message: "A data de início não pode ser anterior a hoje."
-      });
-    }
-
-    if (data.endsOn < data.startsOn) {
-      context.addIssue({
-        code: "custom",
-        path: ["endsOn"],
-        message: "A data de fim não pode ser anterior à data de início."
-      });
-    }
-
     if (data.ctaDestination && !data.ctaType) {
       context.addIssue({ code: "custom", path: ["ctaType"], message: "Escolha o texto do botão." });
     }
@@ -117,6 +96,29 @@ export async function PUT(request: Request) {
     );
   }
 
+  const { data: previousCampaign } = parsed.data.campaignId
+    ? await supabaseAdmin
+        .from("business_campaigns")
+        .select("starts_on, image_path")
+        .eq("id", parsed.data.campaignId)
+        .eq("business_id", business.id)
+        .maybeSingle()
+    : { data: null };
+
+  if (parsed.data.campaignId && !previousCampaign) {
+    return NextResponse.json({ error: "Campanha não encontrada." }, { status: 404 });
+  }
+
+  const datesError = getCampaignDatesError({
+    startsOn: parsed.data.startsOn,
+    endsOn: parsed.data.endsOn,
+    previousStartsOn: previousCampaign?.starts_on
+  });
+
+  if (datesError) {
+    return NextResponse.json({ error: datesError }, { status: 400 });
+  }
+
   const campaignValues = {
       business_id: business.id,
       type: parsed.data.type,
@@ -137,23 +139,26 @@ export async function PUT(request: Request) {
       updated_at: new Date().toISOString()
   };
 
-  if (!parsed.data.campaignId && !isAdmin) {
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Europe/Lisbon",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-    const { data: existingCampaign } = await supabaseAdmin
+  if (!isAdmin && (!parsed.data.campaignId || parsed.data.isActive)) {
+    let otherCampaignsQuery = supabaseAdmin
       .from("business_campaigns")
       .select("id")
       .eq("business_id", business.id)
       .eq("is_active", true)
-      .gte("ends_on", today)
+      .gte("ends_on", getLisbonDate());
+
+    if (parsed.data.campaignId) {
+      otherCampaignsQuery = otherCampaignsQuery.neq(
+        "id",
+        parsed.data.campaignId
+      );
+    }
+
+    const { data: otherCampaign } = await otherCampaignsQuery
       .limit(1)
       .maybeSingle();
 
-    if (existingCampaign) {
+    if (otherCampaign) {
       return NextResponse.json(
         { error: "Este negócio já tem uma campanha ativa ou agendada." },
         { status: 409 }
@@ -176,6 +181,18 @@ export async function PUT(request: Request) {
       { error: "Não foi possível guardar a campanha." },
       { status: 500 }
     );
+  }
+
+  if (
+    previousCampaign &&
+    previousCampaign.image_path !== parsed.data.imagePath
+  ) {
+    const { error: storageError } = await supabaseAdmin.storage
+      .from("business-media")
+      .remove([previousCampaign.image_path]);
+    if (storageError) {
+      console.error("Erro ao apagar a imagem anterior da campanha:", storageError);
+    }
   }
 
   return NextResponse.json({ success: true, campaignId: savedCampaign.id });

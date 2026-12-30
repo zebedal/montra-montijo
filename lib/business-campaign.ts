@@ -1,3 +1,5 @@
+import { getLisbonDate } from "@/lib/lisbon-date";
+
 export const CAMPAIGN_TYPES = [
   "offer",
   "promotion",
@@ -64,11 +66,41 @@ export type BusinessCampaign = {
 
 export function isCampaignCurrentlyActive(
   campaign?: Pick<BusinessCampaign, "is_active" | "starts_on" | "ends_on"> | null,
-  today = new Date().toISOString().slice(0, 10)
+  today = getLisbonDate()
 ) {
   return Boolean(
     campaign?.is_active &&
       campaign.starts_on <= today &&
       campaign.ends_on >= today
   );
+}
+
+/**
+ * Devolve a mensagem de erro das datas, ou null se forem válidas.
+ * Ao editar uma campanha já em curso, a data de início original é aceite.
+ */
+export function getCampaignDatesError({
+  startsOn,
+  endsOn,
+  previousStartsOn = null,
+  today = getLisbonDate()
+}: {
+  startsOn: string;
+  endsOn: string;
+  previousStartsOn?: string | null;
+  today?: string;
+}) {
+  if (startsOn < today && startsOn !== previousStartsOn) {
+    return "A data de início não pode ser anterior a hoje.";
+  }
+
+  if (endsOn < startsOn) {
+    return "A data de fim não pode ser anterior à data de início.";
+  }
+
+  if (endsOn < today) {
+    return "A data de fim não pode ser anterior a hoje.";
+  }
+
+  return null;
 }

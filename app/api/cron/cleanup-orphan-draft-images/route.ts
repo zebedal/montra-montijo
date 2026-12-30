@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { canDeleteDraftImage } from "@/lib/draft-image-cleanup";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const STORAGE_BUCKET = "business-media";
-const MAX_ROWS_PER_RUN = 500;
-const FINALIZED_RETENTION_HOURS = 24;
+const MAX_ROWS_PER_QUERY = 100;
+const RETENTION_HOURS = 24;
 
 type DraftImageRow = {
   id: string;
   draft_id: string;
   path: string;
+  created_at: string;
   finalized_at: string | null;
 };
 
@@ -29,29 +31,31 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const finalizedCutoff = new Date(
-      Date.now() - FINALIZED_RETENTION_HOURS * 60 * 60 * 1000
-    ).toISOString();
+    const cutoff = new Date(Date.now() - RETENTION_HOURS * 60 * 60 * 1000);
+    const columns = "id, draft_id, path, created_at, finalized_at";
 
     /*
-     * Obter:
+     * Dois pedidos separados, para que muitos rascunhos por publicar não
+     * impeçam a limpeza dos uploads já finalizados:
      * 1. uploads finalizados há mais de 24 horas;
-     * 2. uploads órfãos cujo draft já não existe.
+     * 2. uploads com mais de 24 horas, cujo draft pode já não existir.
      */
-    const { data, error: imagesError } = await supabaseAdmin
-      .from("business_draft_images")
-      .select(
-        `
-          id,
-          draft_id,
-          path,
-          finalized_at
-        `
-      )
-      .order("created_at", {
-        ascending: true
-      })
-      .limit(MAX_ROWS_PER_RUN);
+    const [finalizedResult, pendingResult] = await Promise.all([
+      supabaseAdmin
+        .from("business_draft_images")
+        .select(columns)
+        .lt("finalized_at", cutoff.toISOString())
+        .order("created_at", { ascending: true })
+        .limit(MAX_ROWS_PER_QUERY),
+      supabaseAdmin
+        .from("business_draft_images")
+        .select(columns)
+        .is("finalized_at", null)
+        .lt("created_at", cutoff.toISOString())
+        .order("created_at", { ascending: true })
+        .limit(MAX_ROWS_PER_QUERY)
+    ]);
+    const imagesError = finalizedResult.error ?? pendingResult.error;
 
     if (imagesError) {
       console.error("Erro ao obter uploads temporários:", imagesError);
@@ -66,7 +70,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const draftImages = (data ?? []) as DraftImageRow[];
+    const draftImages = [
+      ...(finalizedResult.data ?? []),
+      ...(pendingResult.data ?? [])
+    ] as DraftImageRow[];
 
     if (draftImages.length === 0) {
       return NextResponse.json({
@@ -102,14 +109,9 @@ export async function GET(request: NextRequest) {
       (existingDrafts ?? []).map((draft) => draft.id)
     );
 
-    const imagesToDelete = draftImages.filter((image) => {
-      const isOrphan = !existingDraftIds.has(image.draft_id);
-
-      const isOldFinalized =
-        image.finalized_at !== null && image.finalized_at < finalizedCutoff;
-
-      return isOrphan || isOldFinalized;
-    });
+    const imagesToDelete = draftImages.filter((image) =>
+      canDeleteDraftImage(image, existingDraftIds, cutoff)
+    );
 
     if (imagesToDelete.length === 0) {
       return NextResponse.json({
@@ -179,7 +181,7 @@ export async function GET(request: NextRequest) {
       deletedRows: imageIds.length,
       deletedOrphans: orphanCount,
       deletedFinalized: finalizedCount,
-      finalizedCutoff
+      cutoff: cutoff.toISOString()
     });
   } catch (error) {
     console.error("Erro inesperado durante a limpeza:", error);

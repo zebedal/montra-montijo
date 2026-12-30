@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  canActivateFromCheckout,
+  canStartSubscription,
+  getPlanForSubscriptionStatus,
+  hasActiveRenewal,
+  hasSubscriptionToCancel
+} from "../lib/stripe/subscription-status";
+
+const cancelled = {
+  plan: "free",
+  stripe_subscription_id: "sub_antiga",
+  subscription_status: "canceled",
+  cancel_at_period_end: false
+};
+const active = {
+  plan: "featured",
+  stripe_subscription_id: "sub_atual",
+  subscription_status: "active",
+  cancel_at_period_end: false
+};
+const assignedByMontra = {
+  plan: "premium",
+  stripe_subscription_id: null,
+  subscription_status: null,
+  cancel_at_period_end: false
+};
+
+test("quem cancelou o plano pode voltar a subscrever", () => {
+  assert.equal(canStartSubscription(cancelled), true);
+  assert.equal(
+    canStartSubscription({ plan: "free", stripe_subscription_id: null }),
+    true
+  );
+});
+
+test("não é possível ter duas subscrições em simultâneo", () => {
+  assert.equal(canStartSubscription(active), false);
+  assert.equal(canStartSubscription(assignedByMontra), false);
+  // O plano ainda não foi sincronizado, mas a subscrição já existe.
+  for (const subscription_status of ["active", "trialing", "past_due", null]) {
+    assert.equal(
+      canStartSubscription({ ...active, plan: "free", subscription_status }),
+      false
+    );
+  }
+});
+
+test("um pagamento antigo não reativa um plano já cancelado", () => {
+  assert.equal(canActivateFromCheckout("active"), true);
+  assert.equal(canActivateFromCheckout("trialing"), true);
+  for (const status of [
+    "canceled",
+    "unpaid",
+    "past_due",
+    "incomplete",
+    "incomplete_expired",
+    "paused"
+  ]) {
+    assert.equal(canActivateFromCheckout(status), false, status);
+  }
+});
+
+test("o plano pago só se mantém enquanto a subscrição está em dia", () => {
+  for (const status of ["active", "trialing", "past_due"]) {
+    assert.equal(getPlanForSubscriptionStatus(status, "premium"), "premium");
+  }
+  for (const status of [
+    "canceled",
+    "unpaid",
+    "incomplete",
+    "incomplete_expired",
+    "paused"
+  ]) {
+    assert.equal(
+      getPlanForSubscriptionStatus(status, "featured"),
+      "free",
+      status
+    );
+  }
+});
+
+test("só uma renovação ativa impede apagar o negócio", () => {
+  assert.equal(hasActiveRenewal(active), true);
+  assert.equal(
+    hasActiveRenewal({ ...active, cancel_at_period_end: true }),
+    false
+  );
+  assert.equal(hasActiveRenewal(cancelled), false);
+  assert.equal(hasActiveRenewal(assignedByMontra), false);
+});
+
+test("ao apagar, termina no Stripe tudo o que ainda não terminou", () => {
+  assert.equal(
+    hasSubscriptionToCancel({ ...active, cancel_at_period_end: true }),
+    true
+  );
+  assert.equal(
+    hasSubscriptionToCancel({ ...active, subscription_status: "unpaid" }),
+    true
+  );
+  assert.equal(hasSubscriptionToCancel(cancelled), false);
+  assert.equal(hasSubscriptionToCancel(assignedByMontra), false);
+});

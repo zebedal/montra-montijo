@@ -61,6 +61,13 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  if (checkout.status === "completed" && !checkout.business_id) {
+    return NextResponse.json({
+      status: "failed",
+      error: "O negócio deste pagamento já foi apagado."
+    });
+  }
+
   /*
    * O webhook ainda não terminou o processamento.
    */

@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 type BreadcrumbItem = {
   name: string;
   url: string;
@@ -23,7 +24,7 @@ export default function BreadcrumbJsonLd({ items }: Props) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd)
+        __html: serializeJsonLd(jsonLd)
       }}
     />
   );

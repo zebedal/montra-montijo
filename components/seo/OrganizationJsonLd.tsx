@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 type Props = {
   url: string;
 };
@@ -40,7 +41,7 @@ export default function OrganizationJsonLd({ url }: Props) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd)
+        __html: serializeJsonLd(jsonLd)
       }}
     />
   );

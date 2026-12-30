@@ -5,6 +5,10 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
+import {
+  canActivateFromCheckout,
+  hasSubscriptionToCancel
+} from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 
 export async function activateExistingBusinessCheckout(
@@ -48,13 +52,18 @@ export async function activateExistingBusinessCheckout(
   if (!plan || plan !== requestedPlan) {
     throw new Error("O preço da subscrição não corresponde ao plano escolhido.");
   }
+
+  if (!canActivateFromCheckout(subscription.status)) {
+    throw new Error("A subscrição deste pagamento já não está ativa.");
+  }
+
   const currentPeriodEnd =
     subscription.items.data[0]?.current_period_end ?? null;
 
   const { data: currentBusiness, error: currentBusinessError } =
     await supabaseAdmin
       .from("businesses")
-      .select("id, slug, plan, stripe_subscription_id")
+      .select("id, slug, plan, stripe_subscription_id, subscription_status")
       .eq("id", businessId)
       .eq("user_id", userId)
       .maybeSingle();
@@ -86,6 +95,19 @@ export async function activateExistingBusinessCheckout(
     .single();
 
   if (updateError) throw updateError;
+
+  // Uma subscrição anterior por pagar não pode ficar aberta a par da nova.
+  if (
+    currentBusiness.stripe_subscription_id &&
+    currentBusiness.stripe_subscription_id !== subscription.id &&
+    hasSubscriptionToCancel(currentBusiness)
+  ) {
+    try {
+      await stripe.subscriptions.cancel(currentBusiness.stripe_subscription_id);
+    } catch (error) {
+      console.error("Não foi possível terminar a subscrição anterior:", error);
+    }
+  }
 
   return activatedBusiness;
 }

@@ -1,41 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { fetchMontijoEvents } from "@/lib/rss/events";
+import { buildEventRows } from "@/lib/rss/event-rows";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { createSlug } from "@/lib/utils";
-
-const MAX_DESCRIPTION_LENGTH = 1000;
-
-function createEventSlug({
-  title,
-  sourceGuid
-}: {
-  title: string;
-  sourceGuid: string;
-}) {
-  const baseSlug = createSlug(title);
-
-  /*
-   * O identificador final evita colisões entre eventos
-   * com o mesmo título.
-   */
-  const sourceIdentifier = crypto.randomUUID().slice(0, 8);
-
-  /*
-   * Quando possível, usamos o último segmento do URL,
-   * que já costuma ser único e amigável.
-   */
-  try {
-    const sourceUrl = new URL(sourceGuid);
-    const sourceSlug = sourceUrl.pathname.split("/").filter(Boolean).at(-1);
-
-    return sourceSlug
-      ? createSlug(sourceSlug)
-      : `${baseSlug}-${sourceIdentifier}`;
-  } catch {
-    return `${baseSlug}-${sourceIdentifier}`;
-  }
-}
 
 export async function GET(request: NextRequest) {
   const authorization = request.headers.get("authorization");
@@ -65,16 +33,15 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    /*
-     * Primeiro procuramos eventos já existentes para
-     * preservar os respetivos slugs.
-     */
-    const sourceGuids = events.map((event) => event.sourceGuid);
-
-    const { data: existingEvents, error: existingError } = await supabaseAdmin
-      .from("events")
-      .select("source_guid, slug")
-      .in("source_guid", sourceGuids);
+    // Os eventos já guardados mantêm o seu slug, e os novos não o repetem.
+    const { data: storedEvents, error: existingError } = await fetchAllRows(
+      (from, to) =>
+        supabaseAdmin
+          .from("events")
+          .select("source_guid, slug")
+          .order("id", { ascending: true })
+          .range(from, to)
+    );
 
     if (existingError) {
       console.error("Erro ao obter eventos existentes:", existingError);
@@ -89,41 +56,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const existingSlugs = new Map(
-      (existingEvents ?? []).map((event) => [event.source_guid, event.slug])
-    );
-
-    const now = new Date().toISOString();
-
-    const rows = events.map((event) => ({
-      title: event.title,
-
-      slug:
-        existingSlugs.get(event.sourceGuid) ??
-        createEventSlug({
-          title: event.title,
-          sourceGuid: event.sourceGuid
-        }),
-
-      description_html: event.descriptionHtml,
-
-      description_text:
-        event.descriptionText.length > MAX_DESCRIPTION_LENGTH
-          ? `${event.descriptionText
-              .slice(0, MAX_DESCRIPTION_LENGTH)
-              .trimEnd()}...`
-          : event.descriptionText,
-
-      event_date: event.eventDate,
-      categories: event.categories,
-      image_url: event.imageUrl,
-
-      source_url: event.sourceUrl,
-      source_guid: event.sourceGuid,
-      source_name: event.sourceName,
-
-      updated_at: now
-    }));
+    const rows = buildEventRows({ events, storedEvents });
 
     const { data: synchronizedEvents, error } = await supabaseAdmin
       .from("events")

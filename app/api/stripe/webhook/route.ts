@@ -7,6 +7,7 @@ import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
 import { sendSubscriptionCancellationScheduledEmailOnce } from "@/lib/resend/sendSubscriptionCancellationScheduledEmailOnce";
+import { getPlanForSubscriptionStatus } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 
 export async function POST(req: Request) {
@@ -97,7 +98,7 @@ export async function POST(req: Request) {
         const { data: business, error } = await supabaseAdmin
           .from("businesses")
           .update({
-            plan,
+            plan: getPlanForSubscriptionStatus(subscription.status, plan),
             subscription_status: subscription.status,
             cancel_at_period_end: subscription.cancel_at_period_end,
             current_period_end: currentPeriodEnd

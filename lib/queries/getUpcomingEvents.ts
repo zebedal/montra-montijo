@@ -77,6 +77,8 @@ export async function getUpcomingEvents({
     .order("event_date", {
       ascending: true
     })
+    // Desempata eventos do mesmo dia, para não se repetirem entre páginas.
+    .order("id", { ascending: true })
     .range(from, to);
 
   if (error) {
