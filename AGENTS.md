@@ -3,3 +3,63 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+# Montra Montijo
+
+Diretório de comércio local do Montijo (https://www.montramontijo.pt). Next.js (App Router), Supabase, Stripe, Resend e Vercel. Arranque e variáveis de ambiente em `README.md`; tabelas e migrações em `docs/base-de-dados.md`.
+
+## Objetivo e escala
+
+O projeto existe para ajudar e dar visibilidade ao comércio local, com planos pagos acessíveis e, mais tarde, eventuais parcerias. É mantido por uma só pessoa: prefere soluções simples, baratas e fáceis de manter, sem infraestrutura nem processos de empresa grande.
+
+## Regras de trabalho
+
+- Responde e escreve os textos do site, dos emails e das mensagens de erro em português de Portugal.
+- Trabalha a partir de `develop` e abre os pull requests para `develop`. Um push para `main` publica em produção: só com autorização expressa do Sérgio.
+- Usa yarn (existe `yarn.lock`); não cries `package-lock.json`.
+- `node_modules/next/dist/docs/` só existe depois de `yarn install`.
+- Nunca escrevas segredos nem dados pessoais no repositório. Ao documentar variáveis de ambiente, indica só os nomes.
+
+## Antes de entregar
+
+```bash
+yarn test
+yarn lint
+yarn next typegen && yarn tsc --noEmit
+```
+
+Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem um aviso conhecido em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form.
+
+Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. Coloca a lógica nova testável em `lib/`.
+
+## Onde está o quê
+
+- `app/`: páginas e rotas de API. `app/api/cron/` tem as tarefas automáticas.
+- `components/`: interface. Os componentes shadcn ficam em `components/ui/`.
+- `lib/queries/`: leituras e escritas no Supabase. `lib/schemas/`: validação com Zod.
+- `lib/stripe/`, `lib/resend/`: pagamentos e emails.
+- `lib/supabase/client.ts` (browser) e `server.ts` (servidor) usam a sessão do utilizador. `admin.ts` usa a service role, que ignora as regras RLS: só no servidor e depois de validar quem faz o pedido.
+
+## Regras do negócio
+
+| Plano | Valor em `businesses.plan` | Preço | Inclui |
+| --- | --- | --- | --- |
+| Gratuito | `free` | 0 € | Página, contactos, fotos, horários e pesquisa |
+| Destaque | `featured` | 4,99 €/mês | Prioridade, homepage, botão próprio e estatísticas |
+| Premium | `premium` | 9,99 €/mês | Tudo do Destaque mais campanhas na homepage |
+
+- Usa as funções de `lib/business-plan.ts`. "Plano pago" é `featured` ou `premium`; só `premium` dá acesso a campanhas.
+- Os preços estão escritos em várias páginas e componentes. Se mudarem, procura `4,99` e `9,99` em todo o código e confirma os preços no Stripe.
+- Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
+- A aprovação de uma reivindicação transfere o negócio para o requerente.
+
+## Emails
+
+- O convite aos negócios criados pela Montra promete ser "um aviso único". Não o reenvies nem cries outro envio para os mesmos contactos.
+- Os emails `...Once` registam o envio em `transactional_email_deliveries`. Mantém essa proteção nos emails novos.
+- Não envies emails reais em testes.
+
+## Cuidados com dados de produção
+
+- Não apliques migrações nem corras scripts contra produção sem autorização expressa.
+- `scripts/import-curated-montijo-businesses.ts` não tem modo de simulação: insere logo negócios visíveis na base de dados configurada no `.env`.
