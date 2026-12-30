@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import { getSiteUrl } from "@/lib/site-url";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { VisitAnalytics } from "@/components/analytics/VisitAnalytics";
 
 const inter = Instrument_Sans({
   subsets: ["latin"],
@@ -136,6 +137,7 @@ export default function RootLayout({
             }
           }}
         />
+        <VisitAnalytics />
         <GoogleAnalytics
           measurementId={
             process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-RJ075Y0TZF"
