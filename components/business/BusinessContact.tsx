@@ -11,6 +11,7 @@ import {
   type BusinessEventType
 } from "@/lib/analytics/trackBusinessEvent";
 import { getBusinessWhatsAppUrl } from "@/lib/business-contact";
+import { getExternalUrl } from "@/lib/external-url";
 
 type BusinessContactProps = {
   business: {
@@ -128,7 +129,7 @@ export function BusinessContact({ business }: BusinessContactProps) {
             label: "Website",
             value: getDisplayUrl(business.website),
             icon: Globe,
-            href: business.website,
+            href: getExternalUrl(business.website) ?? undefined,
             external: true,
             eventType: "website_click" as const,
             iconClass: "bg-slate-100 text-slate-700"
@@ -142,7 +143,7 @@ export function BusinessContact({ business }: BusinessContactProps) {
             label: "Instagram",
             value: getDisplayUrl(business.instagram),
             icon: SiInstagram,
-            href: business.instagram,
+            href: getExternalUrl(business.instagram, "instagram") ?? undefined,
             external: true,
             eventType: "instagram_click" as const,
             iconClass: "bg-pink-100 text-pink-600"
@@ -156,7 +157,7 @@ export function BusinessContact({ business }: BusinessContactProps) {
             label: "Facebook",
             value: getDisplayUrl(business.facebook),
             icon: SiFacebook,
-            href: business.facebook,
+            href: getExternalUrl(business.facebook, "facebook") ?? undefined,
             external: true,
             eventType: "facebook_click" as const,
             iconClass: "bg-blue-100 text-blue-600"

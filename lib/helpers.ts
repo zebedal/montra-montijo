@@ -79,7 +79,8 @@ export async function validateExistingBusiness(
     .from("businesses")
     .select("id")
     .eq("category_id", categoryId)
-    .ilike("name", name.trim())
+    .ilike("name", name.trim().replace(/[\\%_]/g, "\\$&"))
+    .limit(1)
     .maybeSingle();
 
   if (error) {
@@ -206,7 +207,6 @@ export async function publishBusiness({
         plan: isFeatured ? "premium" : "free",
         is_visible: isVisible
       });
-    console.log("Insert error:", insertError);
     if (insertError) throw insertError;
 
     const specialtyIds = form.specialtyIds ?? [];

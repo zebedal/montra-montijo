@@ -102,11 +102,15 @@ export async function fetchMontijoEvents(): Promise<MontijoRssEvent[]> {
     );
   }
 
-  const xml = await response.text();
+  return parseMontijoEvents(await response.text());
+}
 
+export function parseMontijoEvents(xml: string): MontijoRssEvent[] {
   const parser = new XMLParser({
     ignoreAttributes: false,
-    trimValues: true
+    trimValues: true,
+    // Sem isto, um título como "2026" chegava como número e falhava tudo.
+    parseTagValue: false
   });
 
   const feed = parser.parse(xml) as RssFeed;

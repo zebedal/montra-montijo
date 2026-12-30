@@ -1,3 +1,4 @@
+import { getLisbonDate } from "@/lib/lisbon-date";
 import { PublicBusinessDetails } from "@/types/business";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
@@ -248,8 +249,8 @@ export async function getBusinessBySlug({
       .select("*")
       .eq("business_id", business.id)
       .eq("is_active", true)
-      .lte("starts_on", new Date().toISOString().slice(0, 10))
-      .gte("ends_on", new Date().toISOString().slice(0, 10))
+      .lte("starts_on", getLisbonDate())
+      .gte("ends_on", getLisbonDate())
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle()

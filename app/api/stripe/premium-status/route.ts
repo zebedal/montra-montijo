@@ -99,7 +99,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
           status: "completed",
           businessId: activatedBusiness.id,
-          businessSlug: activatedBusiness.slug
+          businessSlug: activatedBusiness.slug,
+          plan: activatedBusiness.plan
         });
       } catch (reconciliationError) {
         console.error(
@@ -117,6 +118,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     status: "completed",
     businessId: business.id,
-    businessSlug: business.slug
+    businessSlug: business.slug,
+    plan: business.plan
   });
 }

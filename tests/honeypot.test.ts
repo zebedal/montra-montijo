@@ -24,7 +24,7 @@ test("o schema aceita negócios antigos sem o campo honeypot", () => {
     phone: "212345678",
     allowWhatsApp: false,
     whatsappPhone: "",
-    email: "sergiopauloneves@gmail.com",
+    email: "geral@exemplo.pt",
     website: "",
     facebook: "",
     instagram: "",

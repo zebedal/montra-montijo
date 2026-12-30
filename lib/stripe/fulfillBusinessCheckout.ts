@@ -14,6 +14,7 @@ import {
 
 import { finalizeBusinessDraftUploads } from "@/lib/server/finalizeBusinessDraftUploads";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
+import { canActivateFromCheckout } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 import { isHoneypotTriggered } from "@/lib/honeypot";
 
@@ -63,6 +64,11 @@ export async function fulfillBusinessCheckout(
     };
   }
 
+  // Apagar um negócio desliga-o do pagamento, mas o pagamento já foi usado.
+  if (checkout.status === "completed") {
+    throw new Error("O negócio deste pagamento já foi publicado e apagado.");
+  }
+
   if (session.mode !== "subscription") {
     throw new Error("A sessão Stripe não corresponde a uma subscrição.");
   }
@@ -89,6 +95,10 @@ export async function fulfillBusinessCheckout(
 
   if (!plan || plan !== requestedPlan) {
     throw new Error("O preço da subscrição não corresponde ao plano escolhido.");
+  }
+
+  if (!canActivateFromCheckout(subscription.status)) {
+    throw new Error("A subscrição deste pagamento já não está ativa.");
   }
 
   const currentPeriodEnd =

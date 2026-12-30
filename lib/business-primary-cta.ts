@@ -1,3 +1,6 @@
+import { getWhatsAppUrl } from "@/lib/business-contact";
+import { getExternalUrl } from "@/lib/external-url";
+
 export const PRIMARY_CTA_TYPES = [
   "book_table",
   "book_service",
@@ -70,13 +73,10 @@ export function getPrimaryCtaHref({
   whatsappPhone?: string | null;
   message?: string | null;
 }) {
-  if (destination === "url" && url) return url;
+  if (destination === "url") return getExternalUrl(url);
 
   if (destination === "whatsapp" && whatsappPhone) {
-    const digits = whatsappPhone.replace(/\D/g, "");
-    if (!digits) return null;
-
-    return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+    return getWhatsAppUrl(whatsappPhone, message);
   }
 
   return null;

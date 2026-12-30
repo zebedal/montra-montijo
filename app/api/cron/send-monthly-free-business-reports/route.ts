@@ -8,6 +8,7 @@ import {
 } from "@/lib/resend/sendMonthlyFreeBusinessReportEmail";
 import { sendMonthlyFreeBusinessReportEmailOnce } from "@/lib/resend/sendMonthlyFreeBusinessReportEmailOnce";
 import { hasUnsubscribedFromMonthlyReports } from "@/lib/resend/monthlyReportPreferences";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getPrimaryCtaLabel } from "@/lib/business-primary-cta";
 
@@ -157,13 +158,17 @@ async function getBusinessActivity(
   period: MonthlyPeriod,
   primaryCtaLabel?: string | null
 ) {
-  const { data, error } = await supabaseAdmin
-    .from("business_events")
-    .select("event_type, created_at")
-    .eq("business_id", businessId)
-    .gte("created_at", period.start.toISOString())
-    .lt("created_at", period.end.toISOString())
-    .order("created_at", { ascending: true });
+  const { data, error } = await fetchAllRows((from, to) =>
+    supabaseAdmin
+      .from("business_events")
+      .select("event_type, created_at")
+      .eq("business_id", businessId)
+      .gte("created_at", period.start.toISOString())
+      .lt("created_at", period.end.toISOString())
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
 
   if (error) {
     console.error("Erro ao calcular atividade mensal:", {

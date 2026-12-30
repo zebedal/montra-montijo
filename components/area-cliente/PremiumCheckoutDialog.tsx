@@ -13,6 +13,10 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
+  getBusinessPlanLabel,
+  type PaidBusinessPlan
+} from "@/lib/business-plan";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -29,6 +33,7 @@ type PremiumStatusResponse =
       status: "completed";
       businessId: string;
       businessSlug: string;
+      plan: PaidBusinessPlan;
     }
   | {
       error: string;
@@ -51,6 +56,8 @@ export default function PremiumCheckoutDialog() {
   const [dialogState, setDialogState] = useState<DialogState>("closed");
 
   const [businessSlug, setBusinessSlug] = useState<string | null>(null);
+
+  const [planLabel, setPlanLabel] = useState("Plano");
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -102,6 +109,7 @@ export default function PremiumCheckoutDialog() {
 
         if ("status" in data && data.status === "completed") {
           setBusinessSlug(data.businessSlug);
+          setPlanLabel(`Plano ${getBusinessPlanLabel(data.plan)}`);
           setDialogState("success");
 
           router.refresh();
@@ -126,7 +134,7 @@ export default function PremiumCheckoutDialog() {
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : "Não foi possível confirmar a ativação do Premium."
+            : "Não foi possível confirmar a ativação do plano."
         );
 
         setDialogState("failed");
@@ -217,7 +225,7 @@ export default function PremiumCheckoutDialog() {
 
             <DialogHeader className="mt-6">
               <DialogTitle className="text-center text-2xl">
-                A ativar o Plano Premium
+                A ativar o plano
               </DialogTitle>
 
               <DialogDescription className="mx-auto max-w-sm text-center leading-6">
@@ -241,7 +249,7 @@ export default function PremiumCheckoutDialog() {
 
                 <DialogHeader className="mt-6">
                   <DialogTitle className="text-center text-2xl text-primary-foreground">
-                    O seu negócio já é Premium
+                    {planLabel} ativado com sucesso
                   </DialogTitle>
 
                   <DialogDescription className="mx-auto max-w-sm text-center text-primary-foreground/80">

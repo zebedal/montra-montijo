@@ -47,6 +47,7 @@ import {
   CAMPAIGN_CTA_TYPES,
   CAMPAIGN_TYPE_LABELS,
   CAMPAIGN_TYPES,
+  isCampaignCurrentlyActive,
   type BusinessCampaign,
   type CampaignCtaType,
   type CampaignType
@@ -56,6 +57,7 @@ import {
   optimizeImage,
   validateImage
 } from "@/lib/helpers";
+import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
 import { uploadFile } from "@/lib/supabase/upload";
 import { Routes } from "@/types";
 
@@ -78,13 +80,7 @@ type Props = {
 const MAX_CAMPAIGN_IMAGE_SIZE_MB = 5;
 
 function plusDays(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(date);
+  return addDaysToDate(getLisbonDate(), days);
 }
 
 function CampaignBenefit() {
@@ -126,7 +122,6 @@ export function CampaignManager({
     () =>
       campaigns.filter(
         (campaign) =>
-          campaign.is_active &&
           campaign.ends_on >= today &&
           !deletedCampaignIds.includes(campaign.id)
       ),
@@ -146,7 +141,9 @@ export function CampaignManager({
   const [campaignId, setCampaignId] = useState(initialCampaign?.id ?? "");
   const [version, setVersion] = useState(0);
   const businessesWithCampaign = new Set(
-    managedCampaigns.map((campaign) => campaign.business_id)
+    managedCampaigns
+      .filter((campaign) => campaign.is_active)
+      .map((campaign) => campaign.business_id)
   );
   const availableBusinesses = canPreviewHidden
     ? businesses
@@ -344,7 +341,7 @@ export function CampaignManager({
               (item) => item.id === campaign.business_id
             );
             if (!business) return null;
-            const isCurrent = campaign.starts_on <= today;
+            const isCurrent = isCampaignCurrentlyActive(campaign);
             const imageUrl = getPublicStorageUrl(campaign.image_path);
             return (
               <motion.div
@@ -401,7 +398,11 @@ export function CampaignManager({
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                       <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">
-                        {isCurrent ? "Ativa" : "Agendada"}
+                        {!campaign.is_active
+                          ? "Inativa"
+                          : isCurrent
+                            ? "Ativa"
+                            : "Agendada"}
                       </span>
                       <span className="text-muted-foreground">
                         {CAMPAIGN_TYPE_LABELS[campaign.type]}
@@ -469,7 +470,7 @@ export function CampaignManager({
           <CardContent className="py-16 text-center">
             <Megaphone className="mx-auto h-10 w-10 text-muted-foreground" />
             <h2 className="mt-4 text-xl font-semibold">
-              Ainda não tem campanhas ativas
+              Ainda não tem campanhas
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               Crie uma campanha para promover uma oferta, novidade ou evento na
@@ -789,7 +790,11 @@ function CampaignForm({
               </label>
               <Input
                 type="date"
-                min={today}
+                min={
+                  campaign && campaign.starts_on < today
+                    ? campaign.starts_on
+                    : today
+                }
                 value={startsOn}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -806,7 +811,7 @@ function CampaignForm({
               </label>
               <Input
                 type="date"
-                min={startsOn || today}
+                min={startsOn > today ? startsOn : today}
                 value={endsOn}
                 onChange={(event) => setEndsOn(event.target.value)}
                 required

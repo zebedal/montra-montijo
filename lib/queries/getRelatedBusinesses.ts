@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { BusinessPlan } from "@/lib/business-plan";
 import { getPublicStorageUrl } from "@/lib/helpers";
 
 import type { PublicBusiness } from "@/types/business";
@@ -33,10 +34,15 @@ export async function getRelatedBusinesses({
   limit = 3,
   adminPreviewUserId = null
 }: GetRelatedBusinessesOptions): Promise<PublicBusiness[]> {
-  let relatedQuery = supabase
-    .from("businesses")
-    .select(
-      `
+  const visibilityFilter = adminPreviewUserId
+    ? `is_visible.eq.true,user_id.eq.${adminPreviewUserId}`
+    : "is_visible.eq.true";
+
+  function getByPlans(plans: BusinessPlan[]) {
+    return supabase
+      .from("businesses")
+      .select(
+        `
         id,
         slug,
         name,
@@ -49,24 +55,22 @@ export async function getRelatedBusinesses({
           slug
         )
       `
-    )
-    .eq("category_id", categoryId)
-    .neq("id", businessId);
-
-  relatedQuery = adminPreviewUserId
-    ? relatedQuery.or(
-        `is_visible.eq.true,user_id.eq.${adminPreviewUserId}`
       )
-    : relatedQuery.eq("is_visible", true);
+      .eq("category_id", categoryId)
+      .neq("id", businessId)
+      .or(visibilityFilter)
+      .in("plan", plans)
+      .order("plan", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
+  }
 
-  const { data, error } = await relatedQuery
-    .order("plan", {
-      ascending: false
-    })
-    .order("created_at", {
-      ascending: false
-    })
-    .limit(limit);
+  // Primeiro os planos pagos; os gratuitos só completam a lista.
+  const [paidResult, freeResult] = await Promise.all([
+    getByPlans(["featured", "premium"]),
+    getByPlans(["free"])
+  ]);
+  const error = paidResult.error ?? freeResult.error;
 
   if (error) {
     console.error("Erro ao obter negócios semelhantes:", error);
@@ -74,7 +78,12 @@ export async function getRelatedBusinesses({
     return [];
   }
 
-  return ((data ?? []) as unknown as RelatedBusinessRow[]).map((business) => ({
+  const rows = [
+    ...(paidResult.data ?? []),
+    ...(freeResult.data ?? [])
+  ].slice(0, limit);
+
+  return (rows as unknown as RelatedBusinessRow[]).map((business) => ({
     id: business.id,
     slug: business.slug,
     name: business.name,

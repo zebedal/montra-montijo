@@ -10,6 +10,8 @@ import {
   CAMPAIGN_TYPE_LABELS,
   type BusinessCampaign as Campaign
 } from "@/lib/business-campaign";
+import { getWhatsAppUrl } from "@/lib/business-contact";
+import { getExternalUrl } from "@/lib/external-url";
 import { trackBusinessEvent } from "@/lib/analytics/trackBusinessEvent";
 
 type Props = {
@@ -41,9 +43,9 @@ export function BusinessCampaign({
 
   const href =
     campaign.cta_destination === "url"
-      ? campaign.cta_url
+      ? getExternalUrl(campaign.cta_url)
       : whatsappPhone
-        ? `https://wa.me/${whatsappPhone.replace(/\D/g, "")}${campaign.cta_message ? `?text=${encodeURIComponent(campaign.cta_message)}` : ""}`
+        ? getWhatsAppUrl(whatsappPhone, campaign.cta_message)
         : null;
 
   return (

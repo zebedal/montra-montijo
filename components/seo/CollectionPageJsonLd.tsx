@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 type CollectionItem = {
   name: string;
   url: string;
@@ -43,7 +44,7 @@ export default function CollectionPageJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd)
+        __html: serializeJsonLd(jsonLd)
       }}
     />
   );

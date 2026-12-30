@@ -709,7 +709,20 @@ export default function BusinessForm({
       ? await validateAddress(data)
       : null;
 
-    if (data.hasPhysicalAddress && !address) {
+    // Se o serviço de mapas falhar e a morada não mudou, mantém-se o mapa.
+    const keepsMapPosition =
+      mode === "edit" &&
+      !address &&
+      Boolean(initialData?.street) &&
+      getAddressKey(data) ===
+        getAddressKey({
+          street: initialData?.street ?? "",
+          number: initialData?.number ?? "",
+          postalCode: initialData?.postalCode ?? "",
+          city: initialData?.city ?? "Montijo"
+        });
+
+    if (data.hasPhysicalAddress && !address && !keepsMapPosition) {
       toast.warning("Não foi possível posicionar a morada no mapa.", {
         description:
           "O negócio será guardado com a morada indicada, mas sem mapa. Podes corrigi-la mais tarde.",
@@ -741,7 +754,7 @@ export default function BusinessForm({
           businessId,
           data,
           logoPath,
-          address
+          keepsMapPosition ? undefined : address
         );
 
         if (!updatedBusiness) {

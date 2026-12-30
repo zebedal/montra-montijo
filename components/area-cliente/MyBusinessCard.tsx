@@ -335,6 +335,8 @@ export default function MyBusinessCard({
             id: business.id,
             name: business.name,
             plan: business.plan,
+            stripe_subscription_id: business.stripe_subscription_id,
+            subscription_status: business.subscription_status,
             cancel_at_period_end: business.cancel_at_period_end
           }}
         />

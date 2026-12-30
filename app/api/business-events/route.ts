@@ -1,5 +1,7 @@
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
+import { getLisbonDate } from "@/lib/lisbon-date";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -87,7 +89,7 @@ export async function POST(request: Request) {
     let campaignMetadata: Record<string, string> = {};
 
     if (eventType.startsWith("campaign_")) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLisbonDate();
       const { data: campaign } = await supabaseAdmin
         .from("business_campaigns")
         .select("id, type, cta_type")
@@ -95,6 +97,8 @@ export async function POST(request: Request) {
         .eq("is_active", true)
         .lte("starts_on", today)
         .gte("ends_on", today)
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
 
       if (!campaign || business.plan !== "premium") {
@@ -125,7 +129,8 @@ export async function POST(request: Request) {
         error: userError
       } = await supabase.auth.getUser();
 
-      if (userError) {
+      // Um visitante sem sessão é o caso normal, não um erro.
+      if (userError && !isAuthSessionMissingError(userError)) {
         console.error("Erro ao verificar utilizador no tracking:", userError);
       }
 

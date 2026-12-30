@@ -80,6 +80,8 @@ export default function SubscriptionDialog({
     useState<PaidBusinessPlan | null>(null);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const isPaid = business.plan !== "free";
+  // Um plano atribuído pela Montra não tem subscrição para gerir.
+  const hasSubscription = Boolean(business.stripe_subscription_id);
   const isFeatured = business.plan === "featured";
   const cancellationScheduled = business.cancel_at_period_end === true;
 
@@ -223,7 +225,14 @@ export default function SubscriptionDialog({
               <BusinessPlanBadge plan={business.plan} showFree />
             </div>
 
-            {isPaid && (
+            {isPaid && !hasSubscription && (
+              <p className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+                Este plano foi atribuído pela Montra Montijo e não tem cobranças
+                nem renovação associadas.
+              </p>
+            )}
+
+            {isPaid && hasSubscription && (
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-lg border p-4">
@@ -382,14 +391,14 @@ export default function SubscriptionDialog({
               Fechar
             </Button>
 
-            {isFeatured && !cancellationScheduled && (
+            {isFeatured && hasSubscription && !cancellationScheduled && (
               <Button type="button" onClick={() => void handleUpgradePremium()} disabled={isUpdating} className="bg-emerald-950 text-white hover:bg-emerald-900">
                 <BadgeCheck className="mr-2 h-4 w-4" />
                 {isUpdating ? "A atualizar..." : "Atualizar para Premium"}
               </Button>
             )}
 
-            {isPaid ? (
+            {isPaid && hasSubscription ? (
               cancellationScheduled ? (
                 <Button
                   type="button"

@@ -21,7 +21,7 @@ export default async function ProfilePage() {
         fullName: profile?.fullName ?? "",
         phone: profile?.phone ?? "",
         email: profile?.email ?? "",
-        alternativeEmail: profile?.email ?? ""
+        alternativeEmail: profile?.alternativeEmail ?? ""
       }}
     />
   );

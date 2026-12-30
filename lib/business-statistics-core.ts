@@ -1,3 +1,5 @@
+import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
+
 export const BUSINESS_EVENT_TYPES = [
   "page_view",
   "phone_click",
@@ -84,4 +86,24 @@ export function calculateBusinessEventTotals(
   });
 
   return totals;
+}
+
+/** Últimos `days` dias em Lisboa, do mais antigo para hoje. */
+export function createDailyRange(days: number, now = new Date()) {
+  const today = getLisbonDate(now);
+
+  return Array.from({ length: days }, (_, index) => {
+    const date = addDaysToDate(today, index - (days - 1));
+
+    return {
+      date,
+      label: new Intl.DateTimeFormat("pt-PT", {
+        timeZone: "UTC",
+        day: "2-digit",
+        month: "short"
+      }).format(new Date(`${date}T12:00:00.000Z`)),
+      pageViews: 0,
+      interactions: 0
+    };
+  });
 }

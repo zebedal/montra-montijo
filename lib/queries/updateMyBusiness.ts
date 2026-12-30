@@ -1,6 +1,9 @@
 import { BusinessFormData } from "../schemas/businessFormSchema";
 import { supabase } from "../supabase/client";
-import { createSlug } from "../utils";
+import {
+  buildBusinessUpdate,
+  type BusinessCoordinates
+} from "../business-update";
 
 type UpdatedBusiness = {
   id: string;
@@ -12,7 +15,7 @@ export async function updateMyBusiness(
   businessId: string,
   data: BusinessFormData,
   logoPath?: string | null,
-  coordinates?: { latitude: number; longitude: number } | null
+  coordinates?: BusinessCoordinates | null
 ): Promise<UpdatedBusiness | null> {
   const {
     data: { user },
@@ -23,31 +26,7 @@ export async function updateMyBusiness(
     return null;
   }
 
-  const slug = createSlug(`${data.name}-${data.city}`);
-
-  const payload = {
-    name: data.name,
-    slug,
-    category_id: data.category_id,
-    description: data.description,
-    phone: data.phone,
-    whatsapp_phone: data.allowWhatsApp
-      ? data.whatsappPhone?.trim() || null
-      : null,
-    email: data.email,
-    website: data.website,
-    facebook: data.facebook,
-    instagram: data.instagram,
-    street: data.hasPhysicalAddress ? data.street : null,
-    number: data.hasPhysicalAddress ? data.number || null : null,
-    postal_code: data.hasPhysicalAddress ? data.postalCode : null,
-    city: data.city,
-    latitude: coordinates?.latitude ?? null,
-    longitude: coordinates?.longitude ?? null,
-    is_24_hours: data.is24Hours,
-    updated_at: new Date().toISOString(),
-    ...(logoPath !== undefined ? { logo_url: logoPath } : {})
-  };
+  const payload = buildBusinessUpdate(data, { logoPath, coordinates });
 
   const { data: updatedBusiness, error: updateError } = await supabase
     .from("businesses")

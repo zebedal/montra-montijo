@@ -1,6 +1,8 @@
+import { getLisbonDate } from "@/lib/lisbon-date";
 import { createClient } from "@/lib/supabase/server";
 
 import type { BusinessSummary } from "@/types/business";
+import { compareByPlanAndName } from "@/lib/business-listing";
 import { getPublicStorageUrl } from "@/lib/helpers";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 
@@ -76,8 +78,8 @@ export async function getBusinessesByCategory(
     .select("business_id")
     .in("business_id", businesses.map((business) => business.id))
     .eq("is_active", true)
-    .lte("starts_on", new Date().toISOString().slice(0, 10))
-    .gte("ends_on", new Date().toISOString().slice(0, 10));
+    .lte("starts_on", getLisbonDate())
+    .gte("ends_on", getLisbonDate());
   const campaignBusinessIds = new Set(
     (activeCampaigns ?? []).map((campaign) => campaign.business_id)
   );
@@ -107,11 +109,5 @@ export async function getBusinessesByCategory(
     };
   });
 
-  return result.sort((a, b) => {
-    if (a.plan === b.plan) {
-      return a.name.localeCompare(b.name);
-    }
-
-    return a.plan !== "free" ? -1 : 1;
-  });
+  return result.sort(compareByPlanAndName);
 }

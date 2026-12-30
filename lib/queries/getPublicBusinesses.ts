@@ -1,4 +1,6 @@
+import { getLisbonDate } from "@/lib/lisbon-date";
 import { getPublicStorageUrl } from "@/lib/helpers";
+import { splitListingPage } from "@/lib/business-listing";
 import { createClient } from "@/lib/supabase/server";
 
 import type { PublicBusiness } from "@/types/business";
@@ -6,6 +8,27 @@ import type { BusinessPlan } from "@/lib/business-plan";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 
 export const BUSINESSES_PER_PAGE = 12;
+
+const BUSINESS_COLUMNS = `
+  id,
+  name,
+  slug,
+  description,
+  logo_url,
+  city,
+  plan,
+  images:business_images (
+    url,
+    position
+  ),
+  specialties:business_specialties (
+    specialty:specialties (id, name, slug)
+  ),
+  category:categories (
+    name,
+    slug
+  )
+` as const;
 
 type GetPublicBusinessesOptions = {
   page?: number;
@@ -69,50 +92,47 @@ export async function getPublicBusinesses({
   const safePage = Number.isInteger(page) && page > 0 ? page : 1;
   const safeLimit = Number.isInteger(limit) && limit > 0 ? limit : 12;
 
-  const from = (safePage - 1) * safeLimit;
-  const to = from + safeLimit - 1;
+  const visibilityFilter = adminPreviewUserId
+    ? `is_visible.eq.true,user_id.eq.${adminPreviewUserId}`
+    : "is_visible.eq.true";
 
-  let businessesQuery = supabase
-    .from("businesses")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        description,
-        logo_url,
-        city,
-        plan,
-        images:business_images (
-          url,
-          position
-        ),
-        specialties:business_specialties (
-          specialty:specialties (id, name, slug)
-        ),
-        category:categories (
-          name,
-          slug
-        )
-      `,
-      {
-        count: "exact"
-      }
-    );
+  // Ordenar tudo por `plan` punha o Destaque depois do Gratuito (ordem
+  // alfabética). Os planos pagos são por isso pedidos à parte.
+  const [paidResult, freeCountResult] = await Promise.all([
+    supabase
+      .from("businesses")
+      .select(BUSINESS_COLUMNS)
+      .or(visibilityFilter)
+      .in("plan", ["featured", "premium"])
+      .order("plan", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("businesses")
+      .select("id", { count: "exact", head: true })
+      .or(visibilityFilter)
+      .eq("plan", "free")
+  ]);
 
-  businessesQuery = adminPreviewUserId
-    ? businessesQuery.or(
-        `is_visible.eq.true,user_id.eq.${adminPreviewUserId}`
-      )
-    : businessesQuery.eq("is_visible", true);
+  const paidRows = (paidResult.data ?? []) as BusinessRow[];
+  const freeCount = freeCountResult.count ?? 0;
+  const { paidStart, paidEnd, freeFrom, freeLimit } = splitListingPage({
+    page: safePage,
+    limit: safeLimit,
+    paidCount: paidRows.length
+  });
 
-  const { data, error, count } = await businessesQuery.order("plan", {
-      ascending: false
-    })
-    .order("created_at", {
-      ascending: false
-    })
-    .range(from, to);
+  const freeResult =
+    freeLimit > 0 && freeFrom < freeCount
+      ? await supabase
+          .from("businesses")
+          .select(BUSINESS_COLUMNS)
+          .or(visibilityFilter)
+          .eq("plan", "free")
+          .order("created_at", { ascending: false })
+          .range(freeFrom, freeFrom + freeLimit - 1)
+      : { data: [], error: null };
+
+  const error = paidResult.error ?? freeCountResult.error ?? freeResult.error;
 
   if (error) {
     console.error("Erro ao obter os negócios públicos:", error);
@@ -125,20 +145,23 @@ export async function getPublicBusinesses({
     };
   }
 
-  const rows = (data ?? []) as BusinessRow[];
+  const rows = [
+    ...paidRows.slice(paidStart, paidEnd),
+    ...((freeResult.data ?? []) as BusinessRow[])
+  ];
   const { data: activeCampaigns } = rows.length
     ? await supabase
         .from("business_campaigns")
         .select("business_id")
         .in("business_id", rows.map((business) => business.id))
         .eq("is_active", true)
-        .lte("starts_on", new Date().toISOString().slice(0, 10))
-        .gte("ends_on", new Date().toISOString().slice(0, 10))
+        .lte("starts_on", getLisbonDate())
+        .gte("ends_on", getLisbonDate())
     : { data: [] };
   const campaignBusinessIds = new Set(
     (activeCampaigns ?? []).map((campaign) => campaign.business_id)
   );
-  const total = count ?? 0;
+  const total = paidRows.length + freeCount;
   const totalPages = Math.ceil(total / safeLimit);
 
   const businesses: PublicBusiness[] = rows.map((business) => {

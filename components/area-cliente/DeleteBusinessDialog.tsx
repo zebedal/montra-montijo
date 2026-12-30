@@ -16,6 +16,7 @@ import {
   AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 
+import { hasActiveRenewal } from "@/lib/stripe/subscription-status";
 import { deleteMyBusiness } from "@/lib/helpers";
 import { Routes } from "@/types";
 
@@ -26,6 +27,8 @@ type Props = {
     id: string;
     name: string;
     plan: string;
+    stripe_subscription_id: string | null;
+    subscription_status: string | null;
     cancel_at_period_end: boolean;
   };
 };
@@ -38,8 +41,7 @@ export default function DeleteBusinessDialog({
   const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const hasActivePremiumRenewal =
-    business.plan !== "free" && !business.cancel_at_period_end;
+  const hasActivePremiumRenewal = hasActiveRenewal(business);
 
   async function handleDelete() {
     try {
@@ -85,7 +87,7 @@ export default function DeleteBusinessDialog({
               {hasActivePremiumRenewal ? (
                 <>
                   <p>
-                    Este negócio tem uma subscrição Premium com renovação
+                    Este negócio tem uma subscrição com renovação
                     automática ativa.
                   </p>
 
@@ -106,7 +108,7 @@ export default function DeleteBusinessDialog({
                   {business.plan !== "free" &&
                     business.cancel_at_period_end && (
                       <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">
-                        Este negócio ainda tem Premium disponível. Ao apagá-lo,
+                        Este negócio ainda tem um plano pago ativo. Ao apagá-lo,
                         perderá imediatamente o período restante.
                       </p>
                     )}

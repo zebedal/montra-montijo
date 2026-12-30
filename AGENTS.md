@@ -30,7 +30,7 @@ yarn next typegen && yarn tsc --noEmit
 
 Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem um aviso conhecido em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form.
 
-Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. Coloca a lógica nova testável em `lib/`.
+Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. Coloca a lógica nova testável em `lib/`. Correm também em cada pull request (`.github/workflows/testes.yml`).
 
 ## Onde está o quê
 
@@ -49,8 +49,10 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 | Premium | `premium` | 9,99 €/mês | Tudo do Destaque mais campanhas na homepage |
 
 - Usa as funções de `lib/business-plan.ts`. "Plano pago" é `featured` ou `premium`; só `premium` dá acesso a campanhas.
+- Para ordenar por plano, usa `lib/business-listing.ts`. Ordenar pela coluna `plan` põe o Destaque depois do Gratuito, por ser ordem alfabética.
 - Os preços estão escritos em várias páginas e componentes. Se mudarem, procura `4,99` e `9,99` em todo o código e confirma os preços no Stripe.
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
+- Editar um negócio não muda o seu `slug`, para não partir links já partilhados.
 - A aprovação de uma reivindicação transfere o negócio para o requerente.
 
 ## Emails

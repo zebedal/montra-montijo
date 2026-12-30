@@ -21,20 +21,8 @@ type BusinessRow = {
   subscription_status: string | null;
 };
 
-type BusinessImageRow = {
-  url: string | null;
-};
-
-function getStoragePaths(
-  businesses: BusinessRow[],
-  images: BusinessImageRow[]
-) {
-  const paths = [
-    ...businesses.map((business) => business.logo_url),
-    ...images.map((image) => image.url)
-  ].filter((path): path is string => Boolean(path));
-
-  return [...new Set(paths)];
+function getAccountStoragePaths(paths: (string | null)[]) {
+  return [...new Set(paths.filter((path): path is string => Boolean(path)))];
 }
 
 export async function DELETE(request: Request) {
@@ -128,7 +116,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Existe uma subscrição Premium ativa ou com pagamentos pendentes. Cancele e regularize a subscrição antes de eliminar a conta."
+          "Existe uma subscrição ativa ou com pagamentos pendentes. Cancele e regularize a subscrição antes de eliminar a conta."
       },
       {
         status: 409
@@ -138,46 +126,74 @@ export async function DELETE(request: Request) {
 
   const businessIds = businesses.map((business) => business.id);
 
-  let images: BusinessImageRow[] = [];
+  const [imagesResult, campaignsResult, draftsResult, draftImagesResult] =
+    await Promise.all([
+      supabaseAdmin
+        .from("business_images")
+        .select("url")
+        .in("business_id", businessIds),
+      supabaseAdmin
+        .from("business_campaigns")
+        .select("image_path")
+        .in("business_id", businessIds),
+      supabaseAdmin.from("business_drafts").select("id").eq("user_id", user.id),
+      supabaseAdmin
+        .from("business_draft_images")
+        .select("path")
+        .eq("user_id", user.id)
+    ]);
+  const relatedDataError =
+    imagesResult.error ??
+    campaignsResult.error ??
+    draftsResult.error ??
+    draftImagesResult.error;
 
-  if (businessIds.length > 0) {
-    const { data: imagesData, error: imagesError } = await supabaseAdmin
-      .from("business_images")
-      .select("url")
-      .in("business_id", businessIds);
+  if (relatedDataError) {
+    console.error(
+      "Erro ao obter os dados antes de eliminar a conta:",
+      relatedDataError
+    );
 
-    if (imagesError) {
-      console.error(
-        "Erro ao obter as imagens antes de eliminar a conta:",
-        imagesError
-      );
-
-      return NextResponse.json(
-        {
-          error: "Não foi possível verificar os ficheiros associados à conta."
-        },
-        {
-          status: 500
-        }
-      );
-    }
-
-    images = (imagesData ?? []) as BusinessImageRow[];
+    return NextResponse.json(
+      {
+        error: "Não foi possível verificar os dados associados à conta."
+      },
+      {
+        status: 500
+      }
+    );
   }
 
-  const storagePaths = getStoragePaths(businesses, images);
+  const storagePaths = getAccountStoragePaths([
+    ...businesses.map((business) => business.logo_url),
+    ...(imagesResult.data ?? []).map((image) => image.url),
+    ...(campaignsResult.data ?? []).map((campaign) => campaign.image_path),
+    ...(draftImagesResult.data ?? []).map((image) => image.path)
+  ]);
 
-  if (storagePaths.length > 0) {
-    const { error: storageError } = await supabaseAdmin.storage
-      .from("business-media")
-      .remove(storagePaths);
+  /*
+   * Os pagamentos iniciados apontam para os rascunhos e negócios. Sem os
+   * remover primeiro, a base de dados recusa apagar a conta.
+   */
+  const draftIds = (draftsResult.data ?? []).map((draft) => draft.id);
 
-    if (storageError) {
-      console.error("Erro ao eliminar os ficheiros da conta:", storageError);
+  for (const [column, ids] of [
+    ["business_id", businessIds],
+    ["draft_id", draftIds]
+  ] as const) {
+    if (ids.length === 0) continue;
+
+    const { error: checkoutsError } = await supabaseAdmin
+      .from("stripe_checkouts")
+      .delete()
+      .in(column, ids);
+
+    if (checkoutsError) {
+      console.error("Erro ao remover os pagamentos da conta:", checkoutsError);
 
       return NextResponse.json(
         {
-          error: "Não foi possível eliminar os ficheiros associados à conta."
+          error: "Não foi possível remover os pagamentos associados à conta."
         },
         {
           status: 500
@@ -228,6 +244,20 @@ export async function DELETE(request: Request) {
         status: 500
       }
     );
+  }
+
+  // Só no fim: um ficheiro a mais é menos grave do que uma página sem imagens.
+  if (storagePaths.length > 0) {
+    const { error: storageError } = await supabaseAdmin.storage
+      .from("business-media")
+      .remove(storagePaths);
+
+    if (storageError) {
+      console.error(
+        "Conta eliminada, mas alguns ficheiros ficaram no Storage:",
+        storageError
+      );
+    }
   }
 
   return NextResponse.json({

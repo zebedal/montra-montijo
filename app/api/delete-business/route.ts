@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 
+import {
+  hasActiveRenewal,
+  hasSubscriptionToCancel
+} from "@/lib/stripe/subscription-status";
 import { stripe } from "@/lib/stripe/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -55,17 +59,14 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const hasActivePremiumRenewal =
-      business.plan !== "free" && business.cancel_at_period_end !== true;
-
     /**
-     * Premium com renovação ativa não pode ser apagado.
+     * Um plano pago com renovação ativa não pode ser apagado.
      */
-    if (hasActivePremiumRenewal) {
+    if (hasActiveRenewal(business)) {
       return NextResponse.json(
         {
           error:
-            "Cancele primeiro a renovação da subscrição Premium antes de apagar este negócio.",
+            "Cancele primeiro a renovação da subscrição antes de apagar este negócio.",
           code: "ACTIVE_SUBSCRIPTION"
         },
         { status: 409 }
@@ -80,8 +81,13 @@ export async function DELETE(request: Request) {
       .select("id, url")
       .eq("business_id", business.id);
 
-    if (imagesError) {
-      console.error(imagesError);
+    const { data: campaigns, error: campaignsError } = await supabaseAdmin
+      .from("business_campaigns")
+      .select("image_path")
+      .eq("business_id", business.id);
+
+    if (imagesError || campaignsError) {
+      console.error(imagesError ?? campaignsError);
 
       return NextResponse.json(
         { error: "Não foi possível obter as imagens do negócio." },
@@ -90,13 +96,12 @@ export async function DELETE(request: Request) {
     }
 
     /**
-     * Se a subscrição estava agendada para cancelamento,
-     * terminá-la imediatamente no Stripe.
+     * Terminar já no Stripe uma subscrição com cancelamento agendado
+     * ou com pagamentos em falta.
      */
     if (
-      business.plan !== "free" &&
-      business.cancel_at_period_end &&
-      business.stripe_subscription_id
+      business.stripe_subscription_id &&
+      hasSubscriptionToCancel(business)
     ) {
       await stripe.subscriptions.cancel(business.stripe_subscription_id);
     }
@@ -182,7 +187,8 @@ export async function DELETE(request: Request) {
      */
     const storagePaths = [
       business.logo_url,
-      ...(businessImages ?? []).map((image) => image.url)
+      ...(businessImages ?? []).map((image) => image.url),
+      ...(campaigns ?? []).map((campaign) => campaign.image_path)
     ].filter((path): path is string => Boolean(path));
 
     if (storagePaths.length > 0) {

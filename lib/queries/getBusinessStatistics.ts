@@ -1,7 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { getPrimaryCtaLabel } from "@/lib/business-primary-cta";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
+import { getLisbonDate } from "@/lib/lisbon-date";
 import {
   calculateBusinessEventTotals,
+  createDailyRange,
   type BusinessEventType
 } from "@/lib/business-statistics-core";
 import {
@@ -73,39 +76,9 @@ type GetBusinessStatisticsResult =
       reason: "unauthenticated" | "not_found" | "premium_required";
     };
 
-function getDateKey(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Lisbon",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(date);
-}
-
-function formatDayLabel(date: Date) {
-  return new Intl.DateTimeFormat("pt-PT", {
-    timeZone: "Europe/Lisbon",
-    day: "2-digit",
-    month: "short"
-  }).format(date);
-}
-
-function createDailyRange(days: number) {
-  const today = new Date();
-
-  return Array.from({ length: days }, (_, index) => {
-    const date = new Date(today);
-
-    date.setUTCDate(today.getUTCDate() - (days - 1 - index));
-    date.setUTCHours(0, 0, 0, 0);
-
-    return {
-      date: getDateKey(date),
-      label: formatDayLabel(date),
-      pageViews: 0,
-      interactions: 0
-    };
-  });
+function isMissingTableError(error: unknown) {
+  const code = (error as { code?: string }).code;
+  return code === "PGRST205" || code === "42P01";
 }
 
 export async function getBusinessStatistics(
@@ -183,18 +156,24 @@ export async function getBusinessStatistics(
   const endDate = new Date();
 
   const [eventsResult, quoteRequestsResult] = await Promise.all([
+    fetchAllRows((from, to) =>
     supabase
       .from("business_events")
       .select("event_type, created_at")
       .eq("business_id", business.id)
       .gte("created_at", startDate.toISOString())
-      .order("created_at", { ascending: true }),
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)),
+    fetchAllRows((from, to) =>
     supabase
       .from("business_quote_requests")
       .select("locality, created_at")
       .eq("business_id", business.id)
       .gte("created_at", startDate.toISOString())
       .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to))
   ]);
 
   const { data: events, error: eventsError } = eventsResult;
@@ -215,8 +194,7 @@ export async function getBusinessStatistics(
 
   if (
     quoteRequestsResult.error &&
-    quoteRequestsResult.error.code !== "PGRST205" &&
-    quoteRequestsResult.error.code !== "42P01"
+    !isMissingTableError(quoteRequestsResult.error)
   ) {
     console.error(
       "Erro ao obter pedidos de orçamento nas estatísticas:",
@@ -234,7 +212,7 @@ export async function getBusinessStatistics(
 
   typedEvents.forEach((event) => {
     const eventDate = new Date(event.created_at);
-    const dateKey = getDateKey(eventDate);
+    const dateKey = getLisbonDate(eventDate);
     const dailyItem = dailyMap.get(dateKey);
 
     if (event.event_type === "page_view") {
@@ -255,7 +233,7 @@ export async function getBusinessStatistics(
   });
 
   quoteRequestRows.forEach((request) => {
-    const dailyItem = dailyMap.get(getDateKey(new Date(request.created_at)));
+    const dailyItem = dailyMap.get(getLisbonDate(new Date(request.created_at)));
     if (dailyItem) dailyItem.interactions += 1;
   });
 

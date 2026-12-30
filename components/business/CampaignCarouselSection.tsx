@@ -15,6 +15,8 @@ import {
   CarouselContent,
   CarouselItem
 } from "@/components/ui/carousel";
+import { getWhatsAppUrl } from "@/lib/business-contact";
+import { getExternalUrl } from "@/lib/external-url";
 import { trackBusinessEvent } from "@/lib/analytics/trackBusinessEvent";
 import {
   CAMPAIGN_CTA_LABELS,
@@ -50,9 +52,9 @@ function CampaignCtaButton({
 }) {
   const href =
     campaign.ctaDestination === "url"
-      ? campaign.ctaUrl
+      ? getExternalUrl(campaign.ctaUrl)
       : campaign.ctaDestination === "whatsapp" && campaign.whatsappPhone
-        ? `https://wa.me/${campaign.whatsappPhone.replace(/\D/g, "")}${campaign.ctaMessage ? `?text=${encodeURIComponent(campaign.ctaMessage)}` : ""}`
+        ? getWhatsAppUrl(campaign.whatsappPhone, campaign.ctaMessage)
         : null;
 
   if (!campaign.ctaType || !href) return null;

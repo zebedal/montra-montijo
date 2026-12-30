@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import BusinessCategories from "@/components/business/BusinessCategories";
 import FeaturedBusinesses from "@/components/business/FeaturedBusinesses";
 import NewBusinesses from "@/components/business/NewBusinesses";
+import { getLisbonDate } from "@/lib/lisbon-date";
 import { Hero } from "@/components/HeroBanner";
 
 import { getPublicStorageUrl } from "@/lib/helpers";
@@ -196,8 +197,8 @@ export default async function Home() {
       .from("business_campaigns")
       .select("id,title,description,type,image_path,ends_on,cta_type,cta_destination,cta_url,cta_message,business:businesses(id,name,slug,whatsapp_phone,user_id)")
       .eq("is_active", true)
-      .lte("starts_on", new Date().toISOString().slice(0, 10))
-      .gte("ends_on", new Date().toISOString().slice(0, 10))
+      .lte("starts_on", getLisbonDate())
+      .gte("ends_on", getLisbonDate())
       .order("created_at", { ascending: false })
   ]);
 

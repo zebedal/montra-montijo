@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
+import { canStartSubscription } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
 
 type RequestBody = {
@@ -43,7 +44,8 @@ export async function POST(request: Request) {
         name,
         plan,
         is_visible,
-        stripe_subscription_id
+        stripe_subscription_id,
+        subscription_status
       `
       )
       .eq("id", businessId)
@@ -70,9 +72,9 @@ export async function POST(request: Request) {
     /**
      * Evitar uma segunda subscrição para o mesmo negócio.
      */
-    if (business.plan !== "free" || business.stripe_subscription_id) {
+    if (!canStartSubscription(business)) {
       return NextResponse.json(
-        { error: "Este negócio já tem uma subscrição Premium." },
+        { error: "Este negócio já tem um plano pago ou uma subscrição em curso." },
         { status: 409 }
       );
     }
