@@ -79,7 +79,7 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 | `send-weekly-summary` | Resumo interno da semana anterior, para o email da Montra. Com `?dryRun=true` só mostra os números | Segundas-feiras, às 08:00 |
 | `sync-montijo-events` | Importa eventos do RSS da Câmara do Montijo | Todos os dias, às 05:00 |
 | `publish-social-posts` | Publica no Facebook e no Instagram o que estiver aprovado para o dia: ver [docs/redes-sociais.md](docs/redes-sociais.md) | Todos os dias, às 17:00 e às 19:00 |
-| `send-approved-listing-invitations` | Convite único às fichas aprovadas: 12 a 04/01/2027 e 12 a 11/01/2027 | Não: agendar em cada um desses dias, depois de consultar a lista da DGC |
+| `send-approved-listing-invitations` | Convite único às fichas aprovadas: 28 a 04/01/2027 e 6 a 11/01/2027 | Não: agendar em cada um desses dias, depois de consultar a lista da DGC |
 | `cleanup-orphan-draft-images` | Apaga imagens temporárias | Não |
 
 ## Publicação
