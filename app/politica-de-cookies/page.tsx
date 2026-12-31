@@ -104,8 +104,9 @@ export default function CookiesPolicyPage() {
         <p className="text-muted-foreground">
           A plataforma poderá utilizar o armazenamento local do navegador para
           guardar informação estritamente técnica, como o identificador
-          temporário de um processo de pagamento ou publicação em curso, e a sua
-          escolha sobre as estatísticas.
+          temporário de um processo de pagamento ou publicação em curso, os dados
+          do formulário de criação enquanto entra ou cria conta (até 7 dias), e a
+          sua escolha sobre as estatísticas.
         </p>
       </section>
 

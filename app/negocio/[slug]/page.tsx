@@ -26,6 +26,8 @@ import { getRelatedBusinesses } from "@/lib/queries/getRelatedBusinesses";
 import RelatedBusinesses from "@/components/business/RelatedBusinesses";
 import BusinessClaimButton from "@/components/business/BusinessClaimButton";
 import BusinessOwnerPremiumBanner from "@/components/business/BusinessOwnerPremiumBanner";
+import { shouldSuggestFeaturedPlan } from "@/lib/monthly-report";
+import { getRecentBusinessActivity } from "@/lib/queries/getRecentBusinessActivity";
 import { getSiteUrl } from "@/lib/site-url";
 import { getLocalTitle } from "@/lib/local-title";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
@@ -193,7 +195,16 @@ export default async function BusinessPage({ params }: Props) {
     !business.user_id || business.user_id === process.env.ADMIN_USER_ID;
   const adminPreviewUserId = await getAdminPreviewUserId();
 
-  const canActivatePremium = isBusinessOwner && business.plan === "free";
+  // Como no relatório mensal, o plano só é sugerido depois de haver resultados.
+  const recentActivity =
+    isBusinessOwner && business.plan === "free"
+      ? await getRecentBusinessActivity(supabase, business.id)
+      : null;
+  const planSuggestion =
+    recentActivity &&
+    shouldSuggestFeaturedPlan({ plan: business.plan, ...recentActivity })
+      ? recentActivity
+      : null;
   const canReceiveQuoteRequests = Boolean(
     business.user_id &&
     business.user_id !== process.env.ADMIN_USER_ID &&
@@ -339,8 +350,11 @@ export default async function BusinessPage({ params }: Props) {
               completion={profileCompletion}
             />
           )}
-          {canActivatePremium && (
-            <BusinessOwnerPremiumBanner business={business} />
+          {planSuggestion && (
+            <BusinessOwnerPremiumBanner
+              business={business}
+              activity={planSuggestion}
+            />
           )}
           <BusinessGallery
             images={images}

@@ -6,13 +6,16 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import SubscriptionDialog from "@/components/area-cliente/SubscriptionDialog";
+import { describeActivity } from "@/lib/monthly-report";
 import { PublicBusinessDetails } from "@/types/business";
 
 type Props = {
   business: PublicBusinessDetails;
+  /** Visitas e contactos dos últimos 30 dias. */
+  activity: { pageViews: number; interactions: number };
 };
 
-export default function BusinessOwnerPremiumBanner({ business }: Props) {
+export default function BusinessOwnerPremiumBanner({ business, activity }: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   return (
@@ -25,11 +28,14 @@ export default function BusinessOwnerPremiumBanner({ business }: Props) {
             </div>
 
             <div>
-              <p className="font-semibold">Este é o seu negócio</p>
+              <p className="font-semibold">Quer chegar a mais pessoas?</p>
 
               <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">
-                Ative o Plano Destaque para ganhar prioridade nas listagens,
-                maior visibilidade nas pesquisas e acesso às vantagens Premium.
+                A sua página teve{" "}
+                {describeActivity(activity.pageViews, activity.interactions)}{" "}
+                nos últimos 30 dias. Com o Plano Destaque, aparece antes das
+                páginas gratuitas nas listagens e vê como os clientes o
+                contactam. Custa 4,99 € por mês, sem fidelização.
               </p>
             </div>
           </div>
@@ -41,7 +47,7 @@ export default function BusinessOwnerPremiumBanner({ business }: Props) {
             variant="primary"
             size="lg"
           >
-            Ativar Plano Destaque
+            Conhecer o Plano Destaque
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>

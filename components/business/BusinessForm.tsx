@@ -26,6 +26,11 @@ import {
 import { getCategorias } from "@/lib/supabase/getCategories";
 import { getBusinessPlanStepUrl } from "@/lib/business-plan";
 import { isHoneypotTriggered } from "@/lib/honeypot";
+import {
+  PENDING_BUSINESS_FORM_KEY,
+  parsePendingForm,
+  serializePendingForm
+} from "@/lib/pending-business-form";
 
 import {
   Combobox,
@@ -90,6 +95,7 @@ import { updateMyBusiness } from "@/lib/queries/updateMyBusiness";
 import { UploadImage } from "@/types/upload-image";
 import { uploadBusinessLogo } from "@/lib/queries/updateBusinessLogo";
 import { supabase } from "@/lib/supabase/client";
+import { useUser } from "@/lib/supabase/useUser";
 import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
 import { MARGEM_SUL_SERVICE_AREAS } from "@/lib/service-areas";
 import {
@@ -105,9 +111,8 @@ import type {
 } from "@/lib/business-primary-cta";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 
-const PENDING_BUSINESS_FORM_KEY = "montra-pending-business-form";
-const PENDING_BUSINESS_FORM_NOTICE_KEY =
-  "montra-pending-business-form-notice-shown";
+/** Passo do logo e das fotografias. */
+const MEDIA_STEP = 2;
 const AUTH_ROUTE = "/login";
 const CREATE_BUSINESS_ROUTE = "/criar-negocio";
 const CONTACT_EMAIL =
@@ -259,6 +264,8 @@ export default function BusinessForm({
   );
 
   const router = useRouter();
+  const { user, loading: isLoadingUser } = useUser();
+  const hasHandledPendingForm = useRef(false);
   const formCardRef = useRef<HTMLDivElement>(null);
   const editSectionsRef = useRef<HTMLElement>(null);
 
@@ -633,27 +640,25 @@ export default function BusinessForm({
 
   function preservePendingForm(data: BusinessFormData) {
     try {
-      sessionStorage.setItem(
+      localStorage.setItem(
         PENDING_BUSINESS_FORM_KEY,
-        JSON.stringify({
+        serializePendingForm({
           form: data,
-          hadLogo: Boolean(logoFile),
-          hadImages: images.length > 0
+          step: creationStep,
+          hadMedia: Boolean(logoFile) || images.length > 0
         })
       );
-
-      /*
-       * É uma nova tentativa de publicação sem autenticação.
-       * Permite voltar a mostrar a mensagem depois do login.
-       */
-      sessionStorage.removeItem(PENDING_BUSINESS_FORM_NOTICE_KEY);
     } catch (error) {
       console.error("Não foi possível guardar o formulário localmente:", error);
     }
   }
 
   function clearPendingForm() {
-    sessionStorage.removeItem(PENDING_BUSINESS_FORM_KEY);
+    try {
+      localStorage.removeItem(PENDING_BUSINESS_FORM_KEY);
+    } catch (error) {
+      console.error("Não foi possível limpar o formulário guardado:", error);
+    }
   }
 
   function goToAuthentication() {
@@ -1013,23 +1018,44 @@ export default function BusinessForm({
   }, [initialData, reset]);
 
   useEffect(() => {
-    if (mode !== "create" || !shouldRestoreDraft) {
+    if (mode !== "create" || hasHandledPendingForm.current) {
       return;
     }
 
-    const pendingForm = sessionStorage.getItem(PENDING_BUSINESS_FORM_KEY);
+    hasHandledPendingForm.current = true;
 
-    if (!pendingForm) {
-      router.replace(CREATE_BUSINESS_ROUTE);
-      return;
-    }
+    // Ao carregar a página, o componente dos avisos só fica pronto depois
+    // deste efeito: um aviso imediato perdia-se.
+    const showOnceMounted = (showToast: () => void) =>
+      window.setTimeout(showToast, 0);
+
+    // Mantém o plano escolhido antes do login ao limpar o endereço.
+    const cleanUrl = preferredPlan
+      ? `${CREATE_BUSINESS_ROUTE}?plan=${preferredPlan}`
+      : CREATE_BUSINESS_ROUTE;
 
     try {
-      const parsed = JSON.parse(pendingForm) as {
-        form: BusinessFormData;
-        hadLogo?: boolean;
-        hadImages?: boolean;
-      };
+      const parsed = parsePendingForm<BusinessFormData>(
+        localStorage.getItem(PENDING_BUSINESS_FORM_KEY)
+      );
+
+      if (!parsed) {
+        clearPendingForm();
+
+        if (shouldRestoreDraft) {
+          showOnceMounted(() =>
+            toast.info("Não encontrámos dados guardados neste navegador.", {
+              description:
+                "Se começaste noutro navegador ou aparelho, abre lá esta página para continuares.",
+              position: "top-center",
+              duration: 8000
+            })
+          );
+          router.replace(cleanUrl);
+        }
+
+        return;
+      }
 
       const restoredOpeningHours = normalizeOpeningHours(
         parsed.form.openingHours
@@ -1069,40 +1095,45 @@ export default function BusinessForm({
 
       setShowSocials(Boolean(parsed.form.instagram || parsed.form.facebook));
 
-      // O login é pedido apenas depois da revisão. Retomamos nesse ponto para
-      // não obrigar o utilizador a atravessar novamente todas as etapas.
-      setCreationStep(3);
+      // Retoma no passo onde o login foi pedido. Se havia fotografias, volta
+      // ao passo delas, porque têm de ser escolhidas outra vez.
+      setCreationStep(
+        parsed.hadMedia
+          ? MEDIA_STEP
+          : Math.min(Math.max(parsed.step, 0), CREATION_STEPS.length - 1)
+      );
 
-      /*
-       * O formulário já está na memória do React Hook Form.
-       * Não precisamos de manter a cópia temporária.
-       */
-      clearPendingForm();
-
-      if (parsed.hadLogo || parsed.hadImages) {
-        toast.info("Recuperámos os dados que já tinhas preenchido.", {
-          description:
-            "Por segurança do navegador, seleciona novamente o logo e as imagens do negócio.",
-          position: "top-center",
-          duration: 6000
-        });
-      } else {
+      // A cópia só é apagada quando o rascunho fica guardado na conta.
+      showOnceMounted(() =>
         toast.success("Recuperámos os dados que já tinhas preenchido.", {
-          position: "top-center"
-        });
-      }
+          description: parsed.hadMedia
+            ? "Por segurança do navegador, seleciona novamente o logo e as imagens."
+            : undefined,
+          action: {
+            label: "Começar de novo",
+            onClick: () => {
+              clearPendingForm();
+              window.location.assign(CREATE_BUSINESS_ROUTE);
+            }
+          },
+          position: "top-center",
+          duration: 8000
+        })
+      );
 
       /*
        * Remove ?restoreDraft=true sem recarregar a página.
        */
-      router.replace(CREATE_BUSINESS_ROUTE);
+      if (shouldRestoreDraft) {
+        router.replace(cleanUrl);
+      }
     } catch (error) {
       console.error("Não foi possível recuperar o formulário:", error);
 
       clearPendingForm();
-      router.replace(CREATE_BUSINESS_ROUTE);
+      router.replace(cleanUrl);
     }
-  }, [mode, reset, router, shouldRestoreDraft]);
+  }, [mode, preferredPlan, reset, router, shouldRestoreDraft]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2140,6 +2171,32 @@ export default function BusinessForm({
               {(mode === "edit" || creationStep === 2) && (
                 <>
 
+            {mode === "create" && !isLoadingUser && !user && (
+              <div className="rounded-2xl border border-green-200 bg-green-50 p-5">
+                <p className="font-medium text-green-950">
+                  Vais adicionar fotografias? Cria primeiro a conta
+                </p>
+                <p className="mt-1 text-sm leading-6 text-green-800">
+                  A conta é precisa para publicar, e as fotografias escolhidas
+                  antes de entrares têm de ser selecionadas outra vez. O que já
+                  escreveste fica guardado. Também podes continuar e
+                  adicioná-las mais tarde.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4 bg-white"
+                  onClick={() => {
+                    preservePendingForm(getValues());
+                    goToAuthentication();
+                  }}
+                >
+                  <LogIn />
+                  Entrar ou criar conta
+                </Button>
+              </div>
+            )}
+
             <section
               id="fotografias"
               className={`scroll-mt-24 space-y-4 ${editorSectionClass}`}
@@ -2566,7 +2623,10 @@ export default function BusinessForm({
                 </Button>
               )}
 
+              {/* A key separa os dois botões: sem ela, o clique em "Rever a
+                  página" submetia o formulário e saltava a revisão. */}
               <Button
+                key={mode === "create" && creationStep < 3 ? "next" : "submit"}
                 type={mode === "create" && creationStep < 3 ? "button" : "submit"}
                 onClick={
                   mode === "create" && creationStep < 3
