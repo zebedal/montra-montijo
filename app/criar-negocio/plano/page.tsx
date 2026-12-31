@@ -1,6 +1,8 @@
 import BusinessPlanContent from "@/components/business/BusinessPlanContent";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { parsePaidBusinessPlan } from "@/lib/business-plan";
+import { getDraftCategoryComparison } from "@/lib/queries/getDraftCategoryComparison";
+import { createClient } from "@/lib/supabase/server";
 
 type Props = {
   searchParams: Promise<{
@@ -12,13 +14,21 @@ type Props = {
 export default async function BusinessPlanPage({ searchParams }: Props) {
   const { draft, plan } = await searchParams;
   const initialSelectedPlan = parsePaidBusinessPlan(plan);
-  const admin = await requireAdmin();
+  const [admin, categoryComparison] = await Promise.all([
+    requireAdmin(),
+    draft
+      ? createClient().then((supabase) =>
+          getDraftCategoryComparison(supabase, draft)
+        )
+      : null
+  ]);
 
   return (
     <BusinessPlanContent
       initialDraftId={draft ?? null}
       initialSelectedPlan={initialSelectedPlan}
       canPublishTestBusiness={admin.authorized}
+      categoryComparison={categoryComparison}
     />
   );
 }
