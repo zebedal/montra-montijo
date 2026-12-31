@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import nextConfig from "../next.config";
 import { isNearbyMapEnabled } from "../lib/feature-flags";
 import {
   belongsOnNearbyMap,
@@ -67,4 +68,14 @@ test("ficam de fora serviços ao domicílio e coordenadas em falta", () => {
   assert.equal(belongsOnNearbyMap("farmacias"), true);
   assert.equal(hasValidCoordinates({ latitude: null, longitude: -8 }), false);
   assert.equal(hasValidCoordinates(at(38.7, -8.97)), true);
+});
+
+test("os cabeçalhos de segurança deixam o site pedir a localização", async () => {
+  const rules = await nextConfig.headers?.();
+  const policies = (rules ?? [])
+    .flatMap(({ headers }) => headers)
+    .filter(({ key }) => key === "Permissions-Policy");
+
+  assert.ok(policies.length > 0);
+  for (const { value } of policies) assert.match(value, /geolocation=\(self\)/);
 });
