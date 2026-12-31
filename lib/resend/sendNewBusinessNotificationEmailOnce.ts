@@ -1,7 +1,5 @@
-import {
-  NEW_BUSINESS_NOTIFICATION_EMAIL,
-  sendNewBusinessNotificationEmail
-} from "@/lib/resend/sendNewBusinessNotificationEmail";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { sendNewBusinessNotificationEmail } from "@/lib/resend/sendNewBusinessNotificationEmail";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type Params = {
@@ -47,7 +45,7 @@ export async function sendNewBusinessNotificationEmailOnce({
     user_id: userId,
     business_id: businessId,
     email_type: EMAIL_TYPE,
-    recipient_email: NEW_BUSINESS_NOTIFICATION_EMAIL,
+    recipient_email: MONTRA_EMAIL,
     sent_at: new Date().toISOString()
   };
 
