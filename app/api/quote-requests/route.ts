@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { quoteRequestSchema } from "@/lib/quote-request";
+import { sendQuoteRequestConfirmationEmailOnce } from "@/lib/resend/sendQuoteRequestConfirmationEmailOnce";
 import { sendQuoteRequestNotificationEmail } from "@/lib/resend/sendQuoteRequestNotificationEmail";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -109,6 +110,24 @@ export async function POST(request: Request) {
           .eq("id", quoteRequest.id);
       } catch (emailError) {
         console.error("Pedido guardado, mas o email falhou:", emailError);
+      }
+    }
+
+    if (parsed.data.email) {
+      try {
+        await sendQuoteRequestConfirmationEmailOnce({
+          requestId: quoteRequest.id,
+          email: parsed.data.email,
+          businessId: business.id,
+          businessName: business.name,
+          businessSlug: business.slug,
+          ownerUserId: business.user_id
+        });
+      } catch (emailError) {
+        console.error(
+          "Pedido guardado, mas falhou a confirmação a quem pediu:",
+          emailError
+        );
       }
     }
 

@@ -442,7 +442,7 @@ export default function BusinessClaimsList({ initialClaims }: Props) {
               <span className="font-medium text-foreground">
                 {claimToReject?.fullName}
               </span>{" "}
-              não será aprovado.
+              não será aprovado. O requerente recebe este motivo por email.
             </DialogDescription>
           </DialogHeader>
 

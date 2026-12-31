@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { reviewBusinessClaimSchema } from "@/lib/schemas/reviewBusinessClaimSchema";
 import { sendBusinessClaimApprovedEmailOnce } from "@/lib/resend/sendBusinessClaimApprovedEmailOnce";
+import { sendBusinessClaimRejectedEmailOnce } from "@/lib/resend/sendBusinessClaimEmailsOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type Props = {
@@ -17,6 +18,20 @@ const BLOCKED_SUBSCRIPTION_STATUSES = new Set([
   "past_due",
   "unpaid"
 ]);
+
+/** Uma falha no email não desfaz a decisão, que já ficou guardada. */
+async function notifyRejection(
+  params: Parameters<typeof sendBusinessClaimRejectedEmailOnce>[0]
+) {
+  try {
+    await sendBusinessClaimRejectedEmailOnce(params);
+  } catch (emailError) {
+    console.error(
+      "Reivindicação recusada, mas falhou o email ao requerente:",
+      emailError
+    );
+  }
+}
 
 export async function PATCH(request: Request, { params }: Props) {
   const admin = await requireAdmin();
@@ -83,7 +98,8 @@ export async function PATCH(request: Request, { params }: Props) {
         business_id,
         claimant_user_id,
         current_owner_user_id,
-        status
+        status,
+        business:businesses (name)
       `
     )
     .eq("id", claimId)
@@ -152,6 +168,19 @@ export async function PATCH(request: Request, { params }: Props) {
           status: 500
         }
       );
+    }
+
+    // O Supabase devolve um objeto, mas os tipos gerados indicam uma lista.
+    const claimedBusiness = [claim.business].flat()[0];
+
+    if (claimedBusiness) {
+      await notifyRejection({
+        claimId: claim.id,
+        claimantUserId: claim.claimant_user_id,
+        businessId: claim.business_id,
+        businessName: claimedBusiness.name,
+        reason: parsed.data.rejectionReason
+      });
     }
 
     return NextResponse.json({
@@ -323,17 +352,19 @@ export async function PATCH(request: Request, { params }: Props) {
   /*
    * Rejeitar outros pedidos ainda pendentes para o mesmo negócio.
    */
-  const { error: rejectOthersError } = await supabaseAdmin
+  const otherClaimsReason = "O negócio foi atribuído a outro requerente.";
+  const { data: rejectedOthers, error: rejectOthersError } = await supabaseAdmin
     .from("business_claims")
     .update({
       status: "rejected",
-      rejection_reason: "O negócio foi atribuído a outro requerente.",
+      rejection_reason: otherClaimsReason,
       reviewed_at: now,
       updated_at: now
     })
     .eq("business_id", business.id)
     .eq("status", "pending")
-    .neq("id", claim.id);
+    .neq("id", claim.id)
+    .select("id, claimant_user_id");
 
   if (rejectOthersError) {
     console.error(
@@ -358,6 +389,16 @@ export async function PATCH(request: Request, { params }: Props) {
       "Reivindicação aprovada, mas falhou o email ao responsável:",
       emailError
     );
+  }
+
+  for (const other of rejectedOthers ?? []) {
+    await notifyRejection({
+      claimId: other.id,
+      claimantUserId: other.claimant_user_id,
+      businessId: business.id,
+      businessName: business.name,
+      reason: otherClaimsReason
+    });
   }
 
   return NextResponse.json({

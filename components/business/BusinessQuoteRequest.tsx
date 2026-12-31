@@ -258,7 +258,7 @@ export function BusinessQuoteRequest({
                     {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
                   </div>
                 </div>
-                <p className="-mt-3 text-xs text-muted-foreground">Indique pelo menos um contacto.</p>
+                <p className="-mt-3 text-xs text-muted-foreground">Indique pelo menos um contacto. Se indicar o email, enviamos-lhe uma confirmação.</p>
 
                 <div>
                   <label htmlFor="quote-description" className="text-sm font-medium">O que precisa?</label>
