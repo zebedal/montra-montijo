@@ -1,62 +1,46 @@
-"use client";
-
-import { useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, MapPin } from "lucide-react";
 
-import {
-  readRequest,
-  readTestBusiness
-} from "@/components/service-requests/draft-storage";
-import {
-  RECEIVED_EXAMPLES,
-  type ReceivedExample
-} from "@/components/service-requests/example-requests";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { ReceivedRequest } from "@/lib/queries/service-requests";
 import {
   quoteRequestTimingLabels,
   type QuoteRequestTiming
 } from "@/lib/quote-request";
 import { getRequestService } from "@/lib/service-request";
 import { getRequestTitle } from "@/lib/service-request-details";
-import { getReceivedStatus } from "@/lib/service-request-tracking";
 import { cn } from "@/lib/utils";
 
-function readRequests(): ReceivedExample[] {
-  const sent = readRequest("sent");
-  return sent
-    ? [
-        {
-          id: "",
-          received: "Agora (o pedido que fez)",
-          request: sent,
-          isClosed: Boolean(readRequest("closed"))
-        },
-        ...RECEIVED_EXAMPLES
-      ]
-    : RECEIVED_EXAMPLES;
-}
+const DATE = new Intl.DateTimeFormat("pt-PT", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Lisbon"
+});
 
 /** Todos os pedidos de serviço que chegaram aos negócios desta conta. */
-function ReceivedRequests() {
-  const [requests] = useState(() =>
-    readRequests().map((item) => ({
-      ...item,
-      status: getReceivedStatus(
-        item.request.contactMode,
-        readTestBusiness(item.id),
-        item.isClosed
-      )
-    }))
-  );
+export default function ReceivedRequests({
+  requests
+}: {
+  requests: ReceivedRequest[];
+}) {
+  if (requests.length === 0) {
+    return (
+      <p className="rounded-2xl border border-dashed p-6 leading-7">
+        Ainda não recebeu pedidos de serviço. Quando chegar um, aparece aqui.
+      </p>
+    );
+  }
+  // Com um só negócio, repetir o nome em cada pedido não ajuda.
+  const showsBusiness =
+    new Set(requests.map(({ businessName }) => businessName)).size > 1;
 
   return (
     <ul className="divide-y rounded-2xl border bg-white">
-      {requests.map(({ id, received, request, status }) => (
-        <li key={id || "sent"}>
+      {requests.map(({ id, businessName, createdAt, request, status }) => (
+        <li key={id}>
           <Link
-            href={`/fazer-pedido/negocio?origem=conta${id && `&pedido=${id}`}`}
+            href={`/fazer-pedido/negocio?pedido=${id}`}
             className="flex items-center gap-3 p-4 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-green-600/30 sm:p-5"
           >
             <span className="min-w-0 flex-1">
@@ -71,12 +55,19 @@ function ReceivedRequests() {
                 >
                   {status.label}
                 </span>
-                <span className="text-muted-foreground">{received}</span>
+                <span className="text-muted-foreground">
+                  {DATE.format(new Date(createdAt))}
+                </span>
               </span>
               <span className="mt-2 line-clamp-2 block text-lg leading-7 font-semibold break-words">
                 {getRequestTitle(request)}
               </span>
               <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {showsBusiness && (
+                  <span className="font-medium text-foreground">
+                    {businessName}
+                  </span>
+                )}
                 <span>{getRequestService(request.service)?.label}</span>
                 <span className="flex items-center gap-1.5">
                   <MapPin className="size-4" aria-hidden="true" />
@@ -99,8 +90,3 @@ function ReceivedRequests() {
     </ul>
   );
 }
-
-export default dynamic(() => Promise.resolve(ReceivedRequests), {
-  ssr: false,
-  loading: () => <Skeleton className="h-96 w-full rounded-2xl" />
-});

@@ -6,8 +6,9 @@ import { getTextErrors } from "@/lib/service-request-filter";
 import { normalizeText } from "@/lib/utils";
 
 /**
- * Os pedidos de serviço ainda são um protótipo: não gravam nada nem enviam
- * emails. Ficam escondidos no site público, mesmo que o código chegue a `main`.
+ * Os pedidos de serviço ainda estão em teste: são gravados, mas nenhum
+ * negócio é avisado. Ficam escondidos no site público, mesmo que o código
+ * chegue a `main`.
  */
 export function isServiceRequestPreviewEnabled(
   env: { VERCEL_ENV?: string; NODE_ENV?: string } = process.env
