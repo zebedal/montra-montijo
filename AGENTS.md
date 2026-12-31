@@ -53,7 +53,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 - Os preços estão escritos em várias páginas e componentes. Se mudarem, procura `4,99` e `9,99` em todo o código e confirma os preços no Stripe.
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
 - Editar um negócio não muda o seu `slug`, para não partir links já partilhados.
-- A aprovação de uma reivindicação transfere o negócio para o requerente.
+- A aprovação de uma reivindicação transfere o negócio para o requerente e dá-lhe 30 dias de Destaque grátis, uma só vez por negócio (`lib/free-month.ts`). Não há subscrição no Stripe, por isso não conta como cliente pagante nem gera fatura. A tarefa `manage-free-months` avisa perto do fim e devolve a ficha ao Gratuito.
 
 ## Emails
 

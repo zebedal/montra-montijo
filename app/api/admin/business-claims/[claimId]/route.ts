@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { canReceiveFreeMonth, startFreeMonth } from "@/lib/free-month";
 import { reviewBusinessClaimSchema } from "@/lib/schemas/reviewBusinessClaimSchema";
 import { sendBusinessClaimApprovedEmailOnce } from "@/lib/resend/sendBusinessClaimApprovedEmailOnce";
 import { sendBusinessClaimRejectedEmailOnce } from "@/lib/resend/sendBusinessClaimEmailsOnce";
@@ -272,9 +273,12 @@ export async function PATCH(request: Request, { params }: Props) {
    * Transferir apenas se o proprietário continuar a ser o mesmo
    * que estava registado quando o pedido foi criado.
    */
+  const freeMonth = canReceiveFreeMonth(business) ? startFreeMonth() : null;
+
   let transferQuery = supabaseAdmin
     .from("businesses")
     .update({
+      ...freeMonth,
       user_id: claim.claimant_user_id,
       updated_at: new Date().toISOString()
     })
@@ -382,7 +386,8 @@ export async function PATCH(request: Request, { params }: Props) {
       claimantUserId: claim.claimant_user_id,
       businessId: business.id,
       businessName: business.name,
-      businessSlug: business.slug
+      businessSlug: business.slug,
+      freeMonthEndsAt: freeMonth?.current_period_end ?? null
     });
   } catch (emailError) {
     console.error(

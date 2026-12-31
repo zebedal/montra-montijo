@@ -32,6 +32,7 @@ import {
 import SubscriptionDialog from "@/components/area-cliente/SubscriptionDialog";
 import DeleteBusinessDialog from "@/components/area-cliente/DeleteBusinessDialog";
 
+import { formatFreeMonthEnd, isInFreeMonth } from "@/lib/free-month";
 import type { BusinessSummary } from "@/types/business";
 
 import { useRouter } from "next/navigation";
@@ -60,6 +61,7 @@ export default function MyBusinessCard({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isSendingTestReport, setIsSendingTestReport] = useState(false);
   const router = useRouter();
+  const inFreeMonth = isInFreeMonth(business);
   const canManagePremium = business.is_visible || canSendTestReport;
 
   function handleStatisticsClick() {
@@ -164,6 +166,13 @@ export default function MyBusinessCard({
                 </p>
               )}
 
+              {inFreeMonth && business.current_period_end && (
+                <p className="mt-1 text-sm font-medium text-green-700">
+                  Destaque grátis até{" "}
+                  {formatFreeMonthEnd(business.current_period_end)}
+                </p>
+              )}
+
               {business.plan !== "free" && business.cancel_at_period_end && (
                 <p className="mt-1 flex items-center gap-1 text-sm font-medium text-amber-700">
                   <TriangleAlert className="h-4 w-4 shrink-0" />
@@ -265,7 +274,7 @@ export default function MyBusinessCard({
                       className="cursor-pointer"
                     >
                       <BadgeCheck className="mr-2 h-4 w-4" />
-                      {business.plan !== "free"
+                      {business.plan !== "free" && !inFreeMonth
                         ? "Gerir subscrição"
                         : "Escolher plano"}
                     </DropdownMenuItem>

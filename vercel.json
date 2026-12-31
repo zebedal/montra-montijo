@@ -14,6 +14,10 @@
       "schedule": "0 8 * * 1"
     },
     {
+      "path": "/api/cron/manage-free-months",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/cron/sync-montijo-events",
       "schedule": "0 5 * * *"
     },

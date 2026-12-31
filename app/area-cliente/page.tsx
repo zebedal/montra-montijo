@@ -8,6 +8,7 @@ import { Metadata } from "next";
 import PaymentMethodUpdatedToast from "@/components/area-cliente/PaymentMethodUpdatedToast";
 import PremiumCheckoutDialog from "@/components/area-cliente/PremiumCheckoutDialog";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { canStartSubscription } from "@/lib/stripe/subscription-status";
 import { Routes } from "@/types";
 
 export const metadata: Metadata = {
@@ -88,7 +89,7 @@ export default async function ClientAreaPage({ searchParams }: Props) {
             business={business}
             canSendTestReport={admin.authorized}
             openPlanChoice={
-              business.id === choosePlanFor && business.plan === "free"
+              business.id === choosePlanFor && canStartSubscription(business)
             }
           />
         ))}
