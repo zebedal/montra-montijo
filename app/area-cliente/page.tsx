@@ -1,10 +1,13 @@
 import { Building2 } from "lucide-react";
+import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import MyBusinessCard from "@/components/area-cliente/MyBusinessCard";
 import { getMyBusinesses } from "@/lib/queries/getMyBusinesses";
 import { Metadata } from "next";
 import PremiumCheckoutDialog from "@/components/area-cliente/PremiumCheckoutDialog";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { Routes } from "@/types";
 
 export const metadata: Metadata = {
   title: "Os meus negócios",
@@ -49,6 +52,16 @@ export default async function ClientAreaPage({ searchParams }: Props) {
               aqui. Poderá editar as informações, gerir fotografias, horários e
               muito mais.
             </p>
+
+            <Button
+              asChild
+              size="lg"
+              className="mt-6 bg-brand-primary text-white hover:bg-green-700"
+            >
+              <Link href={Routes.CRIAR_NEGOCIO}>
+                Criar a página do meu negócio
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

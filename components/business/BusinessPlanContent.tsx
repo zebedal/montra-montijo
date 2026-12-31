@@ -19,12 +19,14 @@ type Props = {
   initialDraftId: string | null;
   initialSelectedPlan?: "featured" | "premium" | null;
   canPublishTestBusiness?: boolean;
+  categoryComparison?: string | null;
 };
 
 export default function BusinessPlanContent({
   initialDraftId,
   initialSelectedPlan = null,
-  canPublishTestBusiness = false
+  canPublishTestBusiness = false,
+  categoryComparison = null
 }: Props) {
   const router = useRouter();
   const { clearDraft } = useCreateBusiness();
@@ -313,8 +315,8 @@ export default function BusinessPlanContent({
         </h1>
 
         <p className="mt-3 text-muted-foreground">
-          Podes publicar gratuitamente, ganhar mais visibilidade com o Plano
-          Destaque ou promover campanhas com o Plano Premium.
+          A página gratuita é completa e não tem prazo. Os planos pagos dão mais
+          visibilidade e podes ativá-los agora ou mais tarde.
         </p>
       </div>
 
@@ -408,12 +410,18 @@ export default function BusinessPlanContent({
               </div>
 
               <p className="mt-2 text-sm text-muted-foreground">
-                Mais visibilidade para o teu negócio desde o primeiro dia.
+                Sem fidelização. Cancelas quando quiseres.
               </p>
             </div>
           </CardHeader>
 
           <CardContent className="flex flex-1 flex-col gap-6">
+            {categoryComparison && (
+              <p className="rounded-xl bg-green-50 p-4 text-sm leading-6 text-green-950">
+                {categoryComparison}
+              </p>
+            )}
+
             <ul className="space-y-3">
               <li className="flex items-center gap-2">
                 <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
@@ -479,7 +487,7 @@ export default function BusinessPlanContent({
             </CardTitle>
             <div>
               <div className="flex items-end gap-2"><span className="text-4xl font-bold">9,99€</span><span className="pb-1 text-white/60">/ mês</span></div>
-              <p className="mt-2 text-sm text-white/65">Promova ofertas, eventos e novidades através de campanhas.</p>
+              <p className="mt-2 text-sm text-white/65">Promove ofertas e eventos com campanhas. Sem fidelização.</p>
             </div>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col gap-6">

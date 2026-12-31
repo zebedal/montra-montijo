@@ -69,3 +69,21 @@ export function getBusinessPlanLabel(plan: BusinessPlan) {
   if (plan === "featured") return "Destaque";
   return "Gratuito";
 }
+
+/** Com poucos negócios na categoria, aparecer primeiro não faz diferença. */
+const MIN_CATEGORY_BUSINESSES_TO_COMPARE = 3;
+
+/**
+ * Argumento a favor do Destaque com o número real de negócios já visíveis na
+ * categoria. Devolve null quando o número não ajuda a decidir.
+ */
+export function getCategoryComparison(
+  categoryName: string | null | undefined,
+  visibleBusinesses: number
+) {
+  if (!categoryName || visibleBusinesses < MIN_CATEGORY_BUSINESSES_TO_COMPARE) {
+    return null;
+  }
+
+  return `Já há ${visibleBusinesses} negócios em ${categoryName}. Com o Destaque, o teu aparece antes dos gratuitos.`;
+}
