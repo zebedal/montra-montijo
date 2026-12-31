@@ -1,5 +1,6 @@
 import "server-only";
 
+import { canReceiveFreeMonth } from "@/lib/free-month";
 import { sendBusinessListingInvitationEmail } from "@/lib/resend/sendBusinessListingInvitationEmail";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -35,12 +36,17 @@ export async function sendBusinessListingInvitationEmailOnce({
 
   const { data: business, error: businessError } = await supabaseAdmin
     .from("businesses")
-    .select("street, number, city, categories(name)")
+    .select(
+      "street, number, city, plan, stripe_subscription_id, subscription_status, categories(name)"
+    )
     .eq("id", businessId)
     .maybeSingle<{
       street: string | null;
       number: string | null;
       city: string | null;
+      plan: string;
+      stripe_subscription_id: string | null;
+      subscription_status: string | null;
       categories: { name: string } | null;
     }>();
 
@@ -57,7 +63,8 @@ export async function sendBusinessListingInvitationEmailOnce({
     businessSlug,
     businessDetails: [business?.categories?.name, address]
       .filter(Boolean)
-      .join(" · ")
+      .join(" · "),
+    offersFreeMonth: Boolean(business && canReceiveFreeMonth(business))
   });
 
   const delivery = {
