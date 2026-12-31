@@ -118,18 +118,26 @@ function getCurrentMonthToDatePeriod(
 
 async function getAllEligibleBusinesses(): Promise<FreeBusiness[]> {
   const businesses: FreeBusiness[] = [];
+  // As fichas criadas pela Montra ainda não têm dono a quem enviar o relatório.
+  const adminUserId = process.env.ADMIN_USER_ID;
   let from = 0;
 
   while (true) {
     const to = from + BUSINESS_BATCH_SIZE - 1;
 
-    const { data, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("businesses")
       .select(
         "id, user_id, name, slug, description, logo_url, phone, email, website, is_24_hours, plan, primary_cta_type"
       )
       .eq("is_visible", true)
-      .not("user_id", "is", null)
+      .not("user_id", "is", null);
+
+    if (adminUserId) {
+      query = query.neq("user_id", adminUserId);
+    }
+
+    const { data, error } = await query
       .order("id", {
         ascending: true
       })
