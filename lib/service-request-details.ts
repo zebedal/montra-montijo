@@ -108,6 +108,20 @@ export function hasDetail(details: string, option: string) {
   return details.split(SEPARATOR).includes(option);
 }
 
+const PROPER_NAMES = ["Português", "Inglês", "IRS"];
+
+/** "Casa, todas as semanas": só a primeira opção começa por maiúscula. */
+export function formatDetails(details: string) {
+  return details
+    .split(SEPARATOR)
+    .map((option, index) =>
+      index === 0 || PROPER_NAMES.includes(option)
+        ? option
+        : option.charAt(0).toLocaleLowerCase("pt-PT") + option.slice(1)
+    )
+    .join(SEPARATOR);
+}
+
 /** Uma frase para identificar o pedido, mesmo quando a pessoa não escreveu. */
 export function getRequestTitle(request: {
   description: string;
@@ -116,7 +130,7 @@ export function getRequestTitle(request: {
 }) {
   return (
     request.description.trim() ||
-    request.details ||
+    formatDetails(request.details) ||
     getRequestService(request.service)?.label ||
     ""
   );

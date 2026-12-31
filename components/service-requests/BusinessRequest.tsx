@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Eye, Phone, X } from "lucide-react";
 
-import RequestNote from "@/components/service-requests/RequestNote";
+import RequestCard from "@/components/service-requests/RequestCard";
 import {
   readRequest,
   readTestBusiness,
@@ -20,6 +20,7 @@ import {
   parseRequestPhone,
   POPULAR_REQUEST_SERVICES
 } from "@/lib/service-request";
+import { hasLink } from "@/lib/service-request-filter";
 import {
   canSeePhone,
   type RequestRecipient
@@ -53,6 +54,7 @@ function BusinessRequest() {
   );
   const [business, setBusiness] = useState(() => readTestBusiness(example?.id));
   const [message, setMessage] = useState(business.message ?? "");
+  const [messageError, setMessageError] = useState("");
   const phone = parseRequestPhone(request.phone);
   const isChoosing = request.contactMode === "choose";
   const showsPhone = canSeePhone(request.contactMode, business);
@@ -159,6 +161,12 @@ function BusinessRequest() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
+            if (hasLink(message)) {
+              setMessageError(
+                "Retire o link. O cliente já vê a página do seu negócio."
+              );
+              return;
+            }
             updateBusiness({
               response: "interested",
               message: message.trim()
@@ -182,10 +190,26 @@ function BusinessRequest() {
             id="business-message"
             maxLength={160}
             value={message}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) => {
+              setMessage(event.target.value);
+              setMessageError("");
+            }}
+            aria-invalid={Boolean(messageError)}
+            aria-describedby={
+              messageError ? "business-message-error" : undefined
+            }
             placeholder="Por exemplo: posso ir ver na quinta"
-            className="mt-2 h-14 w-full rounded-2xl border border-brand-ink/20 bg-white px-4 text-base outline-none placeholder:text-muted-foreground focus-visible:border-green-600 focus-visible:ring-3 focus-visible:ring-green-600/25"
+            className="mt-2 h-14 w-full rounded-2xl border border-brand-ink/20 bg-white px-4 text-base outline-none placeholder:text-muted-foreground focus-visible:border-green-600 focus-visible:ring-3 focus-visible:ring-green-600/25 aria-invalid:border-destructive"
           />
+          {messageError && (
+            <p
+              id="business-message-error"
+              role="alert"
+              className="mt-2 text-sm font-medium text-destructive"
+            >
+              {messageError}
+            </p>
+          )}
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Button
               type="submit"
@@ -251,7 +275,7 @@ function BusinessRequest() {
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
         Pode fazer este serviço?
       </h1>
-      <RequestNote
+      <RequestCard
         draft={request}
         hiddenPhone={
           showsPhone

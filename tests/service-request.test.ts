@@ -14,13 +14,12 @@ import {
   isServiceOpen
 } from "../lib/service-request-routing";
 import { getDetailOptions, getRequestTitle, toggleDetail } from "../lib/service-request-details";
-import { getReviewReasons } from "../lib/service-request-filter";
+import { getTextErrors, hasLink, isHealthRequest } from "../lib/service-request-filter";
 import { canSeePhone, getReceivedStatus, summarizeRecipients } from "../lib/service-request-tracking";
 import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
   getStepErrors,
-  isHealthRequest,
   isServiceRequestPreviewEnabled,
   parseRequestPhone,
   parseServiceRequestDraft,
@@ -223,25 +222,34 @@ test("as opções rápidas escolhem uma por linha e dão nome ao pedido", () => 
   assert.equal(toggleDetail("limpezas", both, "Loja"), "Loja, Todas as semanas");
   assert.equal(toggleDetail("limpezas", both, "Casa"), "Todas as semanas");
   const request = { service: "limpezas", description: " ", details: both };
-  assert.equal(getRequestTitle(request), both);
+  assert.equal(getRequestTitle(request), "Casa, todas as semanas");
   assert.equal(getRequestTitle({ ...request, details: "" }), "Limpezas");
 });
 
-test("o filtro só retém os pedidos suspeitos", () => {
-  const reasons = (description: string) => getReviewReasons({ name: "Ana", description });
-  REQUEST_SERVICES.forEach(({ example }) => assert.deepEqual(reasons(example), [], example));
-  ["", "Sala com 25 m2, até 1.500 euros", "Pode ser dia 12-01-2027 às 10:30", "Tenho 2 quartos.Preciso de pintar"].forEach(
-    (text) => assert.deepEqual(reasons(text), [], text)
-  );
+test("o texto que não pode seguir é explicado a quem escreve", () => {
+  const error = (description: string) => getTextErrors({ name: "Ana", description }).description;
+  REQUEST_SERVICES.forEach(({ example }) => assert.equal(error(example), undefined, example));
   [
-    "Visite www.exemplo.pt",
-    "Veja exemplo.com",
-    "Ligue 912 345 678",
-    "Escreva para ana@example.com",
-    "Somos uma empresa de limpezas",
-    "Ganhe dinheiro em casa",
-    "Preciso de uma consulta"
-  ].forEach((text) => assert.ok(reasons(text).length > 0, text));
+    "",
+    "Sala com 25 m2, até 1.500 euros",
+    "Pode ser dia 12-01-2027 às 10:30",
+    "Tenho 2 quartos.Preciso de pintar",
+    "Somos uma empresa e precisamos de limpezas",
+    "Folhetos com as promoções da loja",
+    "Uma consulta com um advogado"
+  ].forEach((text) => assert.equal(error(text), undefined, text));
+  assert.match(error("Visite www.exemplo.pt") ?? "", /link/);
+  assert.match(error("Veja exemplo.com") ?? "", /link/);
+  assert.match(error("Ligue 912 345 678") ?? "", /telefone/);
+  assert.match(error("Escreva para ana@example.com") ?? "", /email/);
+  assert.match(error("Prestamos serviços de limpeza") ?? "", /anúncio/);
+  assert.match(error("Preciso de um dentista") ?? "", /saúde/);
+  assert.ok(hasLink("Veja em https://exemplo.pt"));
+
+  const withLink = { ...complete, description: "Pintar, ver www.exemplo.pt" };
+  assert.deepEqual(Object.keys(getStepErrors(1, withLink)), ["description"]);
+  assert.equal(getAllowedStep(4, withLink), 1);
+  assert.deepEqual(Object.keys(getStepErrors(4, { ...complete, name: "Ana 912 345 678" })), ["name"]);
 });
 
 test("o negócio vê o estado de cada pedido recebido", () => {

@@ -13,7 +13,6 @@ import {
   type QuoteRequestTiming
 } from "../quote-request";
 import { getRequestTitle } from "../service-request-details";
-import { getReviewReasons } from "../service-request-filter";
 import {
   getRequestService,
   requestCallTimeLabels,
@@ -52,9 +51,7 @@ export function buildServiceRequestConfirmationEmail(
         describeRequest(request),
         emailParagraph(
           [
-            getReviewReasons(request).length > 0
-              ? "Vamos confirmar o pedido antes de o enviar a quem faz este serviço."
-              : "O pedido já seguiu para quem faz este serviço.",
+            "O pedido já seguiu para quem faz este serviço.",
             request.contactMode === "choose"
               ? "O seu telefone fica escondido. Avisamos quando houver interessados."
               : "Pode ver quantos já o viram e quem vai falar consigo."
@@ -70,7 +67,7 @@ export function buildServiceRequestConfirmationEmail(
 }
 
 /**
- * O que cada negócio recebe quando o pedido passa no filtro. Não leva o
+ * O que cada negócio recebe quando o pedido segue. Não leva o
  * telefone: o negócio abre o pedido na Montra e é aí que conta como visto.
  */
 export function buildServiceRequestEmail(
