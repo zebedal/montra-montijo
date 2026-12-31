@@ -53,6 +53,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `RESEND_API_KEY` | Envio de emails. Secreta |
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
 | `META_ACCESS_TOKEN` | Publicação no Facebook e no Instagram. Sem ela, nada é publicado. Secreta |
+| `NEARBY_MAP_ENABLED` | Facultativa. `true` mostra "Perto de mim" no site público, `false` esconde-o em todo o lado. Sem ela, só aparece fora de produção. Ver [docs/perto-de-mim.md](docs/perto-de-mim.md) |
 | `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
 
 `DATABASE_URL` só é lida pela configuração do Prisma. O script de importação lê `.env`, não `.env.local`.
