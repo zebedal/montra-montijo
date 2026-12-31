@@ -33,15 +33,6 @@ import {
 } from "@/lib/pending-business-form";
 
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxInput
-} from "@/components/ui/combobox";
-
-import {
   businessSchema,
   BusinessFormData,
   normalizeOpeningHours
@@ -233,7 +224,6 @@ export default function BusinessForm({
   const [logoPreview, setLogoPreview] = useState<string | null>(
     mode === "edit" ? (initialData?.logo ?? null) : null
   );
-  const [categorySearch, setCategorySearch] = useState<string>("");
   const [showSocials, setShowSocials] = useState(false);
   const [creationStep, setCreationStep] = useState(0);
   const [existingBusinessCheck, setExistingBusinessCheck] = useState<{
@@ -972,7 +962,6 @@ export default function BusinessForm({
         setCategorias(data);
 
         if (currentCategory) {
-          setCategorySearch(currentCategory.name);
           setSelectedSectorId(currentCategory.sector?.id ?? "");
         }
       } finally {
@@ -1171,7 +1160,6 @@ export default function BusinessForm({
     const selected = categorias.find((c) => c.id === selectedCategoryId);
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCategorySearch(selected?.name ?? "");
     setSelectedSectorId(selected?.sector?.id ?? "");
   }, [selectedCategoryId, categorias]);
 
@@ -1511,7 +1499,6 @@ export default function BusinessForm({
                             shouldDirty: true,
                             shouldValidate: false
                           });
-                          setCategorySearch("");
                           setSpecialties([]);
                         }
                       }}
@@ -1546,67 +1533,39 @@ export default function BusinessForm({
                   name="category_id"
                   render={({ field, fieldState }) => (
                     <>
-                      <Combobox
-                        items={availableCategories}
+                      <Select
                         value={field.value}
                         onValueChange={(value) => {
-                          field.onChange(value);
-
-                          const selectedCategory = availableCategories.find(
-                            (category) => category.id === value
-                          );
-
-                          setCategorySearch(selectedCategory?.name ?? "");
+                          // O select nativo do Radix pode emitir "" ao trocar as opções.
+                          if (value) field.onChange(value);
                         }}
+                        disabled={hasSectorTaxonomy && !selectedSectorId}
                       >
-                        <ComboboxInput
-                          name="category_id"
-                          value={categorySearch}
-                          onChange={(event) => {
-                            const searchValue = event.target.value;
-
-                            setCategorySearch(searchValue);
-
-                            const selectedCategory = availableCategories.find(
-                              (category) => category.id === field.value
-                            );
-
-                            /*
-                             * Se o utilizador alterar manualmente o texto depois de ter
-                             * selecionado uma categoria, a seleção deixa de ser válida.
-                             */
-                            if (
-                              field.value &&
-                              searchValue !== (selectedCategory?.name ?? "")
-                            ) {
-                              field.onChange("");
-                            }
-                          }}
+                        <SelectTrigger
+                          ref={field.ref}
+                          name={field.name}
+                          className="w-full"
                           onBlur={field.onBlur}
-                          placeholder={
-                            hasSectorTaxonomy && !selectedSectorId
-                              ? "Seleciona primeiro um setor"
-                              : "Seleciona uma categoria *"
-                          }
-                          disabled={hasSectorTaxonomy && !selectedSectorId}
+                          aria-label="Categoria do negócio"
                           aria-invalid={fieldState.invalid}
                           aria-describedby="category-help"
-                        />
-
-                        <ComboboxContent>
-                          <ComboboxEmpty>
-                            Nenhuma categoria encontrada
-                          </ComboboxEmpty>
-
-                          <ComboboxList>
-                            {(item) => (
-                              <ComboboxItem key={item.id} value={item.id}>
-                                {item.name}
-                              </ComboboxItem>
-                            )}
-                          </ComboboxList>
-                        </ComboboxContent>
-                      </Combobox>
+                        >
+                          <SelectValue
+                            placeholder={
+                              hasSectorTaxonomy && !selectedSectorId
+                                ? "Seleciona primeiro um setor"
+                                : "Seleciona uma categoria *"
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableCategories.map((category) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
 
                       {fieldState.error && (
                         <p className="text-sm text-red-500">
