@@ -1,0 +1,26 @@
+# Publicações nas redes sociais
+
+A rota `/api/cron/publish-social-posts` publica na página de Facebook e na conta de Instagram da Montra o que estiver aprovado para o dia. Corre às 17:00 e às 19:00 UTC; no plano Hobby, a Vercel pode atrasar até 59 minutos. A segunda passagem só publica o que falhou na primeira.
+
+## Acrescentar uma publicação
+
+1. Junta a publicação a `lib/social/posts.ts`, com `approved: false`.
+2. Cria a imagem com `npx tsx scripts/social/render-images.mjs` e vê-a antes de a mostrar. Para refazer uma, junta o `id` ao comando.
+3. Mostra o texto e a imagem ao Sérgio. Depois do sim, muda para `approved: true` e publica o site.
+
+Para cancelar, volta a `approved: false` ou apaga a entrada, e publica o site antes das 17:00 UTC desse dia.
+
+O texto guardado é só a parte escrita. O link, a identificação no Instagram, o convite a reivindicar e os hashtags são acrescentados por `buildCaption`, em `lib/social/post.ts`. O convite só aparece enquanto a ficha for da Montra. Se a ficha deixar de estar visível, a publicação não sai.
+
+## Ligação à Meta
+
+Só é preciso `META_ACCESS_TOKEN`, na Vercel, em Production. Deve ser o token de um utilizador do sistema do portefólio empresarial da Montra, com acesso só à página e à conta de Instagram da Montra, e com estas permissões: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic` e `instagram_content_publish`.
+
+A app da Meta tem de estar no modo ativo ("Live"). Em desenvolvimento, as publicações podem ficar visíveis só para quem tem um papel na app.
+
+Se o token deixar de funcionar, a rota responde 500 e o erro fica nos registos da Vercel.
+
+## Limites da Meta
+
+- **Facebook:** identificar outras páginas exige a funcionalidade Page Mentioning, que obriga a verificação da empresa e a uma aprovação da Meta. Por isso, o texto leva o nome e o link da ficha. A identificação pode ser feita à mão, depois de publicado.
+- **Instagram:** a conta indicada em `business.instagram` é identificada no texto e recebe uma notificação. As imagens têm de ser JPEG, entre 4:5 e 1.91:1.

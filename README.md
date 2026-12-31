@@ -49,6 +49,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `STRIPE_SEPA_DEBIT_ENABLED` | `true` para oferecer débito direto além do cartão. Só depois de o ativar no Stripe e de juntar `checkout.session.async_payment_failed` aos avisos do webhook |
 | `RESEND_API_KEY` | Envio de emails. Secreta |
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
+| `META_ACCESS_TOKEN` | Publicação no Facebook e no Instagram. Sem ela, nada é publicado. Secreta |
 | `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
 
 `DATABASE_URL` só é lida pela configuração do Prisma. O script de importação lê `.env`, não `.env.local`.
@@ -73,6 +74,7 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 | `send-monthly-free-business-reports` | Relatório mensal por email | Dia 1, às 09:00 |
 | `send-incomplete-business-profile-reminders` | Lembrete a páginas incompletas | Todos os dias, às 10:00 |
 | `sync-montijo-events` | Importa eventos do RSS da Câmara do Montijo | Todos os dias, às 05:00 |
+| `publish-social-posts` | Publica no Facebook e no Instagram o que estiver aprovado para o dia: ver [docs/redes-sociais.md](docs/redes-sociais.md) | Todos os dias, às 17:00 e às 19:00 |
 | `send-approved-listing-invitations` | Convite único às 12 fichas aprovadas, só a 04/01/2027 | Não: agendar nesse dia, depois de consultar a lista da DGC |
 | `cleanup-orphan-draft-images` | Apaga imagens temporárias | Não |
 

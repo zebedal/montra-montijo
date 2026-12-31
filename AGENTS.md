@@ -62,6 +62,10 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 - Os emails `...Once` registam o envio em `transactional_email_deliveries`. Mantém essa proteção nos emails novos.
 - Não envies emails reais em testes.
 
+## Redes sociais
+
+- As publicações estão em `lib/social/posts.ts` e saem sozinhas no dia marcado. Só passam a `approved: true` depois de o Sérgio ver o texto e a imagem: ver `docs/redes-sociais.md`.
+
 ## Cuidados com dados de produção
 
 - Não apliques migrações nem corras scripts contra produção sem autorização expressa.
