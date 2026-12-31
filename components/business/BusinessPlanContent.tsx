@@ -327,7 +327,7 @@ export default function BusinessPlanContent({
 
             <div>
               <div className="flex items-end gap-2">
-                <span className="text-4xl font-bold">0 €</span>
+                <span className="text-4xl font-bold">0&nbsp;€</span>
                 <span className="pb-1 text-muted-foreground">para sempre</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -404,7 +404,7 @@ export default function BusinessPlanContent({
 
             <div>
               <div className="flex items-end gap-2">
-                <span className="text-4xl font-bold">4,99€</span>
+                <span className="text-4xl font-bold">4,99&nbsp;€</span>
 
                 <span className="pb-1 text-muted-foreground">/ mês</span>
               </div>
@@ -486,7 +486,7 @@ export default function BusinessPlanContent({
               Plano Premium
             </CardTitle>
             <div>
-              <div className="flex items-end gap-2"><span className="text-4xl font-bold">9,99€</span><span className="pb-1 text-white/60">/ mês</span></div>
+              <div className="flex items-end gap-2"><span className="text-4xl font-bold">9,99&nbsp;€</span><span className="pb-1 text-white/60">/ mês</span></div>
               <p className="mt-2 text-sm text-white/65">Promove ofertas e eventos com campanhas. Sem fidelização.</p>
             </div>
           </CardHeader>

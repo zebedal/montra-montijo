@@ -24,7 +24,7 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `business_drafts` | Rascunhos antes da publicação | `id`, `user_id`\*, `data`\* (jsonb), `published`\*, `created_at`, `updated_at` |
 | `business_draft_images` | Imagens temporárias dos rascunhos | `id`, `draft_id`\*, `user_id`, `path`\*, `finalized_at`, `created_at` |
 | `stripe_checkouts` | Pagamentos iniciados | `session_id` (text, chave), `draft_id`\*, `business_id`, `status`\*, `error`, `processed_at`, `created_at` |
-| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
+| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
 | `subscriptions` | Existe na base de dados, mas o código não a usa | A subscrição fica em `businesses` |
 | `stripe_events` | Existe na base de dados, mas o código não a usa | `id` (text, chave), `type`\*, `processed_at`\* |
 
@@ -85,11 +85,14 @@ As colunas e as regras completas estão nos ficheiros SQL.
 
 ## Migrações
 
-As primeiras 19 migrações foram aplicadas à mão e não constam do histórico da Supabase. O histórico começa em 30/12/2026, com três entradas:
+As primeiras 19 migrações foram aplicadas à mão e não constam do histórico da Supabase. O histórico começa em 30/12/2026, com estas entradas:
 
 - `20261230123415_enable_rls_on_exposed_tables`
 - `20261230123416_add_offer_campaign_type`, que aplicou o conteúdo de `20260728190000_add_offer_campaign_type.sql`
 - `20261230124034_protect_business_plans_and_media`
+- `20261231073222_add_missing_categories`
+
+`20261231073500_remove_generic_stores_category.sql` ainda não foi aplicada: apaga a categoria "Lojas locais", que está vazia.
 
 Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
 

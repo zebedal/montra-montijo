@@ -107,7 +107,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
     ? `O perfil está bem preenchido. Mantenha a informação atualizada para aproveitar a visibilidade do Plano ${getBusinessPlanLabel(plan)}.`
     : "O perfil está bem preenchido. Mantenha a informação atualizada para quem o visita.";
   const suggestionTitle = "Quer chegar a mais pessoas?";
-  const suggestionText = `A sua página teve ${activitySummary} neste período. Com o Plano Destaque, aparece antes das páginas gratuitas nas listagens, roda na página inicial e vê como os clientes o contactam. Custa 4,99 € por mês, sem fidelização.`;
+  const suggestionText = `A sua página teve ${activitySummary} neste período. Com o Plano Destaque, aparece antes das páginas gratuitas nas listagens, roda na página inicial e vê como os clientes o contactam. Custa 4,99\u00a0€ por mês, sem fidelização.`;
   // A primeira melhoria do perfil é gratuita e vem antes de qualquer plano.
   const mainAction =
     recommendations.length > 0

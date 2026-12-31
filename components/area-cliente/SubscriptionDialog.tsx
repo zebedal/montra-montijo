@@ -314,7 +314,7 @@ export default function SubscriptionDialog({
                         <Crown className="size-5 fill-amber-400" />
                       </span>
                       <div className="text-right">
-                        <strong className="text-xl text-green-950">4,99 €</strong>
+                        <strong className="text-xl text-green-950">4,99&nbsp;€</strong>
                         <p className="text-xs text-green-800/65">por mês</p>
                       </div>
                     </div>
@@ -347,7 +347,7 @@ export default function SubscriptionDialog({
                         <Megaphone className="size-5" />
                       </span>
                       <div className="text-right">
-                        <strong className="text-xl">9,99 €</strong>
+                        <strong className="text-xl">9,99&nbsp;€</strong>
                         <p className="text-xs text-white/55">por mês</p>
                       </div>
                     </div>
@@ -438,7 +438,7 @@ export default function SubscriptionDialog({
               Cobramos agora, no método de pagamento já associado, apenas a
               diferença entre os dois planos pelos dias que faltam até{" "}
               {formatDate(business.current_period_end)}. A partir daí, o plano
-              Premium custa 9,99 € por mês, sem fidelização.
+              Premium custa 9,99&nbsp;€ por mês, sem fidelização.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

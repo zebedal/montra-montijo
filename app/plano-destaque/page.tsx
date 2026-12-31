@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 const plans = [
   {
     name: "Gratuito",
-    price: "0 €",
+    price: "0\u00a0€",
     description: "Para criar uma presença local completa e começar a ser encontrado.",
     features: ["Página pública do negócio", "Contactos, fotografias e horários", "Presença nas categorias e pesquisas"],
     cta: "Começar gratuitamente",
@@ -57,7 +57,7 @@ const plans = [
   },
   {
     name: "Destaque",
-    price: "4,99 €",
+    price: "4,99\u00a0€",
     description: "Para ganhar prioridade e transformar visitas em ações de potenciais clientes.",
     features: ["Tudo do plano Gratuito", "Rotação na homepage e prioridade", "Badge Destaque", "Botão de ação personalizado", "Estatísticas detalhadas"],
     cta: "Escolher Destaque",
@@ -68,7 +68,7 @@ const plans = [
   },
   {
     name: "Premium",
-    price: "9,99 €",
+    price: "9,99\u00a0€",
     description: "Para transformar ofertas, eventos e novidades em campanhas com grande visibilidade local.",
     features: ["Tudo do Plano Destaque", "Criação de campanhas", "Exposição no carrossel da homepage", "Campanha na página do negócio", "Métricas de visualizações e cliques"],
     cta: "Escolher Premium",
@@ -92,7 +92,7 @@ const comparisonRows = [
 ];
 
 const faqItems = [
-  { question: "Quanto custam os planos?", answer: "O Plano Destaque custa 4,99 € por mês e o Plano Premium custa 9,99 € por mês. O plano Gratuito não tem qualquer custo." },
+  { question: "Quanto custam os planos?", answer: "O Plano Destaque custa 4,99\u00a0€ por mês e o Plano Premium custa 9,99\u00a0€ por mês. O plano Gratuito não tem qualquer custo." },
   { question: "O que distingue o Premium do Destaque?", answer: "O Premium inclui todas as vantagens do Destaque e acrescenta a criação de campanhas, com exposição na página do negócio e no carrossel de campanhas da homepage." },
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
   { question: "Posso começar gratuitamente?", answer: "Sim. Pode publicar gratuitamente e ativar um plano pago mais tarde através da área de cliente." },
@@ -141,11 +141,11 @@ export default function PlansPage() {
               <CardContent className="space-y-4">
                 <Link href="#planos" className="flex items-center justify-between gap-4 rounded-2xl border border-green-200 bg-green-50 p-4 transition hover:border-green-400">
                   <div><p className="flex items-center gap-2 font-semibold"><Crown className="h-4 w-4 fill-amber-400 text-amber-500" /> Destaque</p><p className="mt-1 text-sm text-muted-foreground">Prioridade, CTA e estatísticas</p></div>
-                  <div className="text-right"><span className="text-2xl font-bold">4,99 €</span><p className="text-xs text-muted-foreground">por mês</p></div>
+                  <div className="text-right"><span className="text-2xl font-bold">4,99&nbsp;€</span><p className="text-xs text-muted-foreground">por mês</p></div>
                 </Link>
                 <Link href="#planos" className="flex items-center justify-between gap-4 rounded-2xl bg-emerald-950 p-4 text-white shadow-lg transition hover:bg-emerald-900">
                   <div><p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-emerald-300" /> Premium</p><p className="mt-1 text-sm text-white/65">Tudo do Destaque + campanhas</p></div>
-                  <div className="text-right"><span className="text-2xl font-bold">9,99 €</span><p className="text-xs text-white/55">por mês</p></div>
+                  <div className="text-right"><span className="text-2xl font-bold">9,99&nbsp;€</span><p className="text-xs text-white/55">por mês</p></div>
                 </Link>
                 <p className="text-center text-xs text-muted-foreground">Sem fidelização. Cancele quando quiser.</p>
               </CardContent>
