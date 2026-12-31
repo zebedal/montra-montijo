@@ -5,12 +5,17 @@ import { notFound } from "next/navigation";
 
 import CategoryBusinessesView from "@/components/categorias/CategoryBusinessView";
 import CategoryHero from "@/components/categorias/CategoryHero";
+import CategoryRequestBanner from "@/components/service-requests/CategoryRequestBanner";
 
 import { getBusinessesByCategory } from "@/lib/queries/business";
 import { createClient } from "@/lib/supabase/server";
 
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import CollectionPageJsonLd from "@/components/seo/CollectionPageJsonLd";
+import {
+  getRequestService,
+  isServiceRequestPreviewEnabled
+} from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
 
 type Props = {
@@ -104,6 +109,10 @@ export default async function CategoryPage({ params }: Props) {
 
   const businesses = await getCategoryBusinesses(category.slug);
 
+  const requestService = isServiceRequestPreviewEnabled()
+    ? getRequestService(category.slug)
+    : null;
+
   const siteUrl = getSiteUrl();
 
   const categoryUrl = `${siteUrl}/categorias/${category.slug}`;
@@ -155,6 +164,8 @@ export default async function CategoryPage({ params }: Props) {
           businessCount={businesses.length}
           sector={sector}
         />
+
+        {requestService && <CategoryRequestBanner service={requestService} />}
 
         <section
           aria-labelledby="category-businesses-heading"
