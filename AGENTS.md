@@ -66,6 +66,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 ## Redes sociais
 
 - As publicações estão em `lib/social/posts.ts` e saem sozinhas no dia marcado. Só passam a `approved: true` depois de o Sérgio ver o texto e a imagem: ver `docs/redes-sociais.md`.
+- Uma publicação sobre um negócio leva sempre uma fotografia real dele, posta na ficha pelo dono. Sem fotografia, não há publicação.
 
 ## Cuidados com dados de produção
 

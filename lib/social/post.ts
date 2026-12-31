@@ -13,11 +13,18 @@ export type SocialPost = {
   };
   text: string;
   image: {
-    /** Ícone do lucide-react, ou um dos desenhados no script das imagens. */
-    icon: string;
-    category: string;
-    facts: string[];
-    address?: string;
+    /**
+     * Fotografia real do próprio negócio, posta na ficha pelo dono: o caminho
+     * em `business_images.url`. Sem negócio, um JPEG da pasta `public`.
+     */
+    photo: string;
+    /** Zona da fotografia a mostrar, como em `background-position`. */
+    position?: string;
+    /** Logótipo da ficha: o caminho em `businesses.logo_url`. */
+    logo?: string;
+    /** Rua ou zona, por baixo do nome. */
+    place?: string;
+    headline: string;
   };
 };
 

@@ -10,50 +10,57 @@ import type { SocialPost } from "@/lib/social/post";
  */
 export const SOCIAL_POSTS: SocialPost[] = [
   {
-    id: "2027-01-07-sapataria-guadiana",
+    id: "2027-01-07-formiga-gulosa",
     date: "2027-01-07",
     approved: false,
-    business: { slug: "sapataria-guadiana-montijo", name: "Sapataria Guadiana" },
-    text: "Desde 1973 a calçar o Montijo. 👠\n\nNa Sapataria Guadiana, na Rua Joaquim de Almeida, encontra calçado, malas e acessórios de senhora. E se os seus sapatos preferidos precisam de arranjo, também tem oficina de reparação.",
+    business: {
+      slug: "formiga-gulosa-montijo",
+      name: "Formiga Gulosa",
+      instagram: "formiggulosa"
+    },
+    text: "Difícil é comer só um. 🐜\n\nA Formiga Gulosa faz doçaria artesanal no Montijo desde 2017. A especialidade são os brigadeiros e o bolo de mousse, por encomenda. Para encomendar, basta enviar-lhe uma mensagem privada.",
     image: {
-      icon: "shoe",
-      category: "Calçado e reparação",
-      facts: ["Aberta desde 1973", "Calçado, malas e acessórios", "Oficina de reparação"],
-      address: "Rua Joaquim de Almeida, 72"
+      photo: "businesses/3d920bcd-6f21-48a1-bf1a-1141dc5dd122/images/304706ff-6d59-41ab-ba03-c071e7125bb2.webp",
+      position: "50% 60%",
+      logo: "businesses/3d920bcd-6f21-48a1-bf1a-1141dc5dd122/logo/3f71a15e-727f-4570-bfd1-66d7de20025c.webp",
+      place: "Doçaria artesanal, Montijo",
+      headline: "Difícil é comer só um."
     }
   },
   {
-    id: "2027-01-12-barbearia-guerreiro",
+    id: "2027-01-12-bubbles-n-roses",
     date: "2027-01-12",
     approved: false,
     business: {
-      slug: "barbearia-guerreiro-montijo",
-      name: "Barbearia Guerreiro",
-      instagram: "guerreiro_barber"
+      slug: "lavandaria-bubbles-n-roses-montijo",
+      name: "Bubbles n’ Roses",
+      instagram: "lavandaria_bubbles_n_roses"
     },
-    text: "Corte clássico, moderno ou só acertar a barba? 💈\n\nA Barbearia Guerreiro fica na Rua Joaquim de Almeida, no centro do Montijo. Recebe homens e crianças, faz barba com toalha quente e aceita marcações online.",
+    text: "O edredão não cabe na máquina lá de casa? 🧺\n\nNa Bubbles n’ Roses, na Rua das Forças Armadas, há máquinas industriais de 16 kg para lavar e secar edredões, colchas, cobertores e mantas. É self-service: põe a roupa, escolhe o programa e já está.",
     image: {
-      icon: "Scissors",
-      category: "No centro do Montijo",
-      facts: ["Homens e crianças", "Barba com toalha quente", "Marcações online"],
-      address: "Rua Joaquim de Almeida, 161"
+      photo: "businesses/cd5e9ecf-67dd-4c77-a7ac-82a0c7cba544/images/ca10d669-c033-4cf7-9839-6b202885613e.webp",
+      position: "50% 75%",
+      logo: "businesses/cd5e9ecf-67dd-4c77-a7ac-82a0c7cba544/logo/d47337c6-eb27-4817-b442-1eecaee2e43f.webp",
+      place: "Rua das Forças Armadas, 31C",
+      headline: "O edredão não cabe na máquina? Aqui cabe."
     }
   },
   {
-    id: "2027-01-14-bless-bar",
+    id: "2027-01-14-glow-lounge",
     date: "2027-01-14",
     approved: false,
     business: {
-      slug: "bless-bar-montijo",
-      name: "Bless Bar",
-      instagram: "blessbar_friends"
+      slug: "glow-lounge-montijo",
+      name: "Glow Lounge",
+      instagram: "glowlounge_beautycare"
     },
-    text: "Torradas de manhã, cocktails à noite. ☕🍸\n\nO Bless Bar fica na Praça 5 de Outubro e tem esplanada. Durante o dia é café, à noite há cocktails e noites de DJ. Não aceita reservas, é chegar e sentar.",
+    text: "Janeiro também pode ter cor. 💅\n\nA Glow Lounge trata de unhas, pestanas e sobrancelhas, e também faz cuidados de pele, massagens de relaxamento e depilação a laser. Fica na Rua José Vito da Silva e trabalha só por marcação.",
     image: {
-      icon: "Coffee",
-      category: "Café e bar",
-      facts: ["Esplanada na praça", "Torradas e tostas", "Cocktails e noites de DJ"],
-      address: "Praça 5 de Outubro, 27"
+      photo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/images/fd5d1b11-b228-458d-8c04-3c90be2dc181.webp",
+      position: "50% 55%",
+      logo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/logo/cc62c66d-5a56-4f16-8524-88a7094340e2.webp",
+      place: "Rua José Vito da Silva, 2",
+      headline: "Janeiro também pode ter cor."
     }
   }
 ];
