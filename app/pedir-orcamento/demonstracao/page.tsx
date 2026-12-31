@@ -4,13 +4,11 @@ import { notFound, redirect } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import RequestDemo from "@/components/service-requests/RequestDemo";
-import { getBusinessesByCategory } from "@/lib/queries/business";
+import { getRequestBusinesses } from "@/lib/queries/request-businesses";
 import {
   getRequestService,
   isServiceRequestPreviewEnabled
 } from "@/lib/service-request";
-import { getRequestRecipients } from "@/lib/service-request-routing";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "O que acontece ao pedido",
@@ -31,25 +29,8 @@ export default async function ServiceRequestDemoPage({ searchParams }: Props) {
   );
   if (!service) redirect("/pedir-orcamento");
 
-  const supabase = await createClient();
-  const [businesses, owners] = await Promise.all([
-    Promise.all(service.categories.map(getBusinessesByCategory)),
-    supabase
-      .from("businesses")
-      .select("user_id, plan, is_visible, category:categories!inner(slug)")
-      .in("category.slug", service.categories)
-      .eq("is_visible", true)
-  ]);
-
-  if (owners.error) {
-    console.error("Erro ao obter os donos dos negócios:", owners.error);
-  }
-
-  const adminUserId = process.env.ADMIN_USER_ID;
-  const recipientCount =
-    owners.data && adminUserId
-      ? getRequestRecipients(owners.data, adminUserId).length
-      : null;
+  const businesses =
+    (await getRequestBusinesses([service]))?.[service.slug] ?? [];
 
   return (
     <main className="min-h-[70vh] bg-white">
@@ -60,9 +41,7 @@ export default async function ServiceRequestDemoPage({ searchParams }: Props) {
         </h1>
         <RequestDemo
           service={service}
-          recipientCount={recipientCount}
           alternatives={businesses
-            .flat()
             .flatMap(({ name, phone }) => (phone ? [{ name, phone }] : []))
             .slice(0, 5)}
         />

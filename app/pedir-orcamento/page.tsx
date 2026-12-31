@@ -6,11 +6,8 @@ import FirstStepOnly from "@/components/service-requests/FirstStepOnly";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import RequestExplainer from "@/components/service-requests/RequestExplainer";
 import RequestForm from "@/components/service-requests/RequestFormLoader";
-import {
-  isServiceRequestPreviewEnabled,
-  REQUEST_SERVICES
-} from "@/lib/service-request";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestBusinesses } from "@/lib/queries/request-businesses";
+import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
 
 export const dynamic = "force-dynamic";
 
@@ -36,28 +33,7 @@ export const metadata: Metadata = {
 export default async function ServiceRequestPage() {
   if (!isServiceRequestPreviewEnabled()) notFound();
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("categories")
-    .select("slug, businesses(id)")
-    .in("slug", REQUEST_SERVICES.flatMap((service) => service.categories))
-    .eq("businesses.is_visible", true);
-
-  if (error) {
-    console.error("Erro ao contar negócios para os pedidos:", error);
-  }
-
-  // Sem resposta da base de dados, não se afirma que não há negócios.
-  const businessCounts = Object.fromEntries(
-    REQUEST_SERVICES.map(({ slug, categories }) => [
-      slug,
-      data
-        ? data
-            .filter((category) => categories.includes(category.slug))
-            .reduce((total, { businesses }) => total + businesses.length, 0)
-        : 1
-    ])
-  );
+  const businessesByService = await getRequestBusinesses();
 
   return (
     <main className="min-h-[70vh] bg-white">
@@ -69,11 +45,11 @@ export default async function ServiceRequestPage() {
               Peça orçamento a negócios do Montijo
             </h1>
             <p className="mt-3 text-lg text-brand-ink/75">
-              Escreva o pedido uma vez. Quem puder ajudar fala consigo.
+              Um pedido, até quatro negócios, e sabe sempre em que ponto está.
             </p>
           </div>
         </FirstStepOnly>
-        <RequestForm businessCounts={businessCounts} />
+        <RequestForm businessesByService={businessesByService ?? {}} />
       </PageContainer>
       <FirstStepOnly>
         <RequestExplainer />

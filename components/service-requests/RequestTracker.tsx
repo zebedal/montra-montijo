@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Check, Eye, PhoneCall, Send } from "lucide-react";
 
+import BusinessPhones from "@/components/service-requests/BusinessPhones";
 import RequestNote from "@/components/service-requests/RequestNote";
 import {
   clearRequest,
@@ -18,6 +19,7 @@ import {
   summarizeRecipients,
   type RequestRecipient
 } from "@/lib/service-request-tracking";
+import type { RequestBusinessOption } from "@/lib/service-request-routing";
 import { cn } from "@/lib/utils";
 
 const example = (
@@ -31,12 +33,21 @@ const example = (
 });
 
 // Dados inventados, para experimentar cada momento do pedido.
-const EXAMPLES: { label: string; recipients: RequestRecipient[] | null }[] = [
+const EXAMPLES: {
+  label: string;
+  recipients: RequestRecipient[] | null;
+  isOverdue?: boolean;
+}[] = [
   { label: "Por aprovar", recipients: null },
   { label: "Enviado", recipients: [example("A"), example("B"), example("C")] },
   {
     label: "Visto",
     recipients: [example("A", true), example("B", true), example("C")]
+  },
+  {
+    label: "24 horas sem resposta",
+    recipients: [example("A", true), example("B"), example("C")],
+    isOverdue: true
   },
   {
     label: "Vão contactar",
@@ -56,7 +67,10 @@ const EXAMPLES: { label: string; recipients: RequestRecipient[] | null }[] = [
   }
 ];
 
-function getHeadline(summary: ReturnType<typeof summarizeRecipients> | null) {
+function getHeadline(
+  summary: ReturnType<typeof summarizeRecipients> | null,
+  isOverdue: boolean
+) {
   if (!summary) {
     return {
       title: "Estamos a ler o seu pedido",
@@ -76,7 +90,13 @@ function getHeadline(summary: ReturnType<typeof summarizeRecipients> | null) {
   if (summary.allDeclined) {
     return {
       title: "Desta vez, nenhum negócio pode",
-      text: "Pode ligar a outros negócios da Montra ou fechar o pedido."
+      text: "Pode ligar a outro negócio ou fechar o pedido."
+    };
+  }
+  if (isOverdue) {
+    return {
+      title: "Ainda ninguém respondeu",
+      text: "Já passaram 24 horas. Não espere mais: ligue a outro negócio."
     };
   }
   if (summary.seen > 0) {
@@ -94,10 +114,15 @@ function getHeadline(summary: ReturnType<typeof summarizeRecipients> | null) {
   };
 }
 
-function RequestTracker() {
+function RequestTracker({
+  businesses
+}: {
+  /** Negócios do mesmo serviço, para quando ninguém responde. */
+  businesses: RequestBusinessOption[];
+}) {
   const [request] = useState(() => readRequest("sent"));
   const [isClosed, setIsClosed] = useState(() => Boolean(readRequest("closed")));
-  const [stage, setStage] = useState(3);
+  const [stage, setStage] = useState(4);
 
   if (!request) {
     return (
@@ -116,13 +141,14 @@ function RequestTracker() {
   }
 
   const recipients = EXAMPLES[stage].recipients;
+  const isOverdue = Boolean(EXAMPLES[stage].isOverdue);
   const summary = recipients ? summarizeRecipients(recipients) : null;
   const headline = isClosed
     ? {
         title: "Pedido fechado",
         text: "Os negócios já não conseguem ver o seu contacto na Montra. Quem já o tinha visto pode tê-lo guardado."
       }
-    : getHeadline(summary);
+    : getHeadline(summary, isOverdue);
   const category = getRequestService(request.service)?.categories[0];
   const rows = summary
     ? [
@@ -213,6 +239,15 @@ function RequestTracker() {
               ))}
             </ul>
           )}
+
+          {!isClosed &&
+            (isOverdue || summary?.allDeclined) &&
+            businesses.length > 0 && (
+              <section className="mt-9">
+                <h2 className="text-lg font-bold">Outros contactos</h2>
+                <BusinessPhones businesses={businesses} />
+              </section>
+            )}
 
           {isClosed ? (
             <Button

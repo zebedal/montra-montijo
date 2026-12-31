@@ -17,7 +17,6 @@ import {
 } from "@/lib/emails/service-request";
 import {
   EMPTY_SERVICE_REQUEST,
-  getServiceBusinessesLabel,
   type RequestService
 } from "@/lib/service-request";
 import { cn } from "@/lib/utils";
@@ -26,7 +25,7 @@ const TABS = [
   { id: "confirmacao", label: "1. Confirmação" },
   { id: "aprovar", label: "2. A Montra aprova" },
   { id: "negocio", label: "3. O negócio recebe" },
-  { id: "seguimento", label: "4. Dois dias depois" }
+  { id: "seguimento", label: "4. Sem resposta em 24 horas" }
 ] as const;
 
 // No lançamento, cada link leva um código próprio.
@@ -38,8 +37,6 @@ type TabId = (typeof TABS)[number]["id"];
 
 type Props = {
   service: RequestService;
-  /** `null` quando não foi possível saber. */
-  recipientCount: number | null;
   alternatives: RequestAlternative[];
 };
 
@@ -60,7 +57,7 @@ function EmailFrame({ subject, html }: { subject: string; html: string }) {
   );
 }
 
-function RequestDemo({ service, recipientCount, alternatives }: Props) {
+function RequestDemo({ service, alternatives }: Props) {
   const [tab, setTab] = useState<TabId>("confirmacao");
   const [rejected, setRejected] = useState(false);
   const [request] = useState(() => {
@@ -79,7 +76,6 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
         };
   });
   const hasEmail = Boolean(request.email.trim());
-  const businessesLabel = getServiceBusinessesLabel(service);
 
   return (
     <>
@@ -123,21 +119,8 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
         {tab === "aprovar" && (
           <>
             <p className="mb-5 leading-7">
-              É isto que a Montra vê antes de o pedido seguir.{" "}
-              {service.categories.length === 0 ? (
-                <strong>
-                  Este serviço ainda não tem categoria no site. É a Montra que
-                  escolhe para que negócios segue.
-                </strong>
-              ) : (
-                recipientCount !== null && (
-                  <strong>
-                    {recipientCount === 0
-                      ? `Hoje, não há ${businessesLabel} com dono registado, por isso ninguém o receberia.`
-                      : `Hoje, seguiria para ${recipientCount} dos ${businessesLabel}.`}
-                  </strong>
-                )
-              )}
+              É isto que a Montra vê antes de o pedido seguir para os negócios
+              que a pessoa escolheu.
             </p>
             <RequestNote draft={request} />
             {rejected ? (
@@ -181,7 +164,7 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
         {tab === "negocio" && (
           <>
             <p className="mb-5 leading-7">
-              Todos os negócios com dono recebem este email ao mesmo tempo, em
+              Os negócios escolhidos recebem este email ao mesmo tempo, em
               qualquer plano. O telefone não vai no email.{" "}
               <Link
                 href="/pedir-orcamento/negocio"
@@ -203,9 +186,10 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
         {tab === "seguimento" && (
           <>
             <p className="mb-5 leading-7">
-              Só segue se o pedido ainda estiver aberto.
+              Sai sozinho 24 horas depois de o pedido seguir, só se nenhum
+              negócio tiver marcado “Vou contactar”.
               {!hasEmail &&
-                " Este pedido não tem email, por isso a pessoa não receberia esta mensagem. Os mesmos contactos aparecem-lhe logo depois de enviar."}
+                " Este pedido não tem email, por isso a pessoa não receberia esta mensagem. Vê os mesmos contactos na página do pedido."}
             </p>
             <EmailFrame
               {...buildServiceRequestFollowUpEmail(

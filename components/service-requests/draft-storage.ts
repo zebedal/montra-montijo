@@ -29,6 +29,31 @@ export function saveRequest(key: Key, draft: ServiceRequestDraft) {
   }
 }
 
+const RECIPIENTS_KEY = "montra:pedido:negocios";
+
+/** `null` enquanto a pessoa não mexer na lista. */
+export function readRecipients(): string[] | null {
+  try {
+    const parsed: unknown = JSON.parse(
+      window.sessionStorage.getItem(RECIPIENTS_KEY) ?? "null"
+    );
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRecipients(ids: string[] | null) {
+  try {
+    if (ids) window.sessionStorage.setItem(RECIPIENTS_KEY, JSON.stringify(ids));
+    else window.sessionStorage.removeItem(RECIPIENTS_KEY);
+  } catch {
+    // Sem armazenamento, volta-se à lista proposta.
+  }
+}
+
 export function clearRequest(key: Key) {
   try {
     window.sessionStorage.removeItem(KEYS[key]);
