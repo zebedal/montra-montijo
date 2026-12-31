@@ -14,17 +14,22 @@ type SendSubscriptionCancelledEmailParams = {
   businessName: string;
   businessSlug: string;
   plan: PaidBusinessPlan;
+  paymentFailed: boolean;
 };
 
 export async function sendSubscriptionCancelledEmail({
   email,
   businessName,
   businessSlug,
-  plan
+  plan,
+  paymentFailed
 }: SendSubscriptionCancelledEmailParams) {
   const businessUrl = `https://www.montramontijo.pt/negocio/${businessSlug}`;
   const clientAreaUrl = "https://www.montramontijo.pt/area-cliente";
   const planLabel = getBusinessPlanLabel(plan);
+  const reasonText = paymentFailed
+    ? " porque não foi possível cobrar o pagamento. Pode voltar a ativar um plano quando quiser, na área de cliente"
+    : "";
   const safeBusinessName = escapeHtml(businessName);
 
   const { data, error } = await resend.emails.send({
@@ -36,7 +41,7 @@ export async function sendSubscriptionCancelledEmail({
       preheader: `A subscrição ${planLabel} de ${safeBusinessName} terminou.`,
       content: [
         emailParagraph(
-          `A subscrição ${planLabel} do negócio <strong>${safeBusinessName}</strong> terminou.`
+          `A subscrição ${planLabel} do negócio <strong>${safeBusinessName}</strong> terminou${reasonText}.`
         ),
         emailParagraph(
           `O negócio continuará publicado na Montra Montijo com o plano gratuito, mas deixará de beneficiar das funcionalidades e do destaque associados ao plano ${planLabel}.`
@@ -50,7 +55,7 @@ export async function sendSubscriptionCancelledEmail({
     text: `
 A sua subscrição ${planLabel} terminou
 
-A subscrição ${planLabel} do negócio ${businessName} terminou.
+A subscrição ${planLabel} do negócio ${businessName} terminou${reasonText}.
 
 O negócio continuará publicado na Montra Montijo com o plano gratuito, mas deixará de beneficiar das funcionalidades e do destaque associados ao plano ${planLabel}.
 

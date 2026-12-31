@@ -8,7 +8,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 import {
   canActivateFromCheckout,
-  hasSubscriptionToCancel
+  hasSubscriptionToCancel,
+  isCheckoutPaymentAccepted
 } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 
@@ -32,7 +33,7 @@ export async function activateExistingBusinessCheckout(
     throw new Error("A sessão de ativação não é uma subscrição.");
   }
 
-  if (session.payment_status !== "paid") {
+  if (!isCheckoutPaymentAccepted(session)) {
     throw new Error("O pagamento da ativação Premium ainda não foi confirmado.");
   }
 

@@ -23,6 +23,29 @@ export function canActivateFromCheckout(status: string) {
   return status === "active" || status === "trialing";
 }
 
+/**
+ * No débito direto, o checkout termina com o pagamento ainda por confirmar pelo
+ * banco. O plano fica logo ativo e termina se o débito for recusado.
+ */
+export function isCheckoutPaymentAccepted(session: {
+  status: string | null;
+  payment_status: string;
+}) {
+  return session.status === "complete" || session.payment_status === "paid";
+}
+
+/** Marca, no Stripe, uma subscrição terminada porque o primeiro débito falhou. */
+export const FIRST_PAYMENT_FAILED = "first_payment_failed";
+
+export function endedByFailedPayment(
+  details: { reason: string | null; comment: string | null } | null
+) {
+  return (
+    details?.reason === "payment_failed" ||
+    details?.comment === FIRST_PAYMENT_FAILED
+  );
+}
+
 export function hasSubscriptionToCancel(business: BusinessSubscription) {
   return Boolean(
     business.stripe_subscription_id &&

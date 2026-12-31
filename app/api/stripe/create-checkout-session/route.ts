@@ -3,6 +3,7 @@ import { stripe } from "@/lib/stripe/server";
 import { createClient } from "@/lib/supabase/server";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
+import { subscriptionPaymentOptions } from "@/lib/stripe/paymentMethods";
 import { isHoneypotTriggered } from "@/lib/honeypot";
 
 export async function POST(req: Request) {
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      payment_method_types: ["card"],
+      ...subscriptionPaymentOptions,
       customer_email: user.email,
 
       line_items: [

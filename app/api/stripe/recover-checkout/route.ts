@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { fulfillBusinessCheckout } from "@/lib/stripe/fulfillBusinessCheckout";
+import { isCheckoutPaymentAccepted } from "@/lib/stripe/subscription-status";
 import { stripe } from "@/lib/stripe/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -146,7 +147,7 @@ export async function POST(req: Request) {
     /*
      * Não publicamos nada sem confirmação do Stripe.
      */
-    if (session.status !== "complete" || session.payment_status !== "paid") {
+    if (!isCheckoutPaymentAccepted(session)) {
       return NextResponse.json(
         {
           status: "pending",

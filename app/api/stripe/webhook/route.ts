@@ -8,7 +8,11 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
 import { sendSubscriptionCancellationScheduledEmailOnce } from "@/lib/resend/sendSubscriptionCancellationScheduledEmailOnce";
 import { resetSubscriptionEmails } from "@/lib/resend/resetSubscriptionEmails";
-import { getPlanForSubscriptionStatus } from "@/lib/stripe/subscription-status";
+import {
+  endedByFailedPayment,
+  FIRST_PAYMENT_FAILED,
+  getPlanForSubscriptionStatus
+} from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 
 export async function POST(req: Request) {
@@ -71,6 +75,36 @@ export async function POST(req: Request) {
             businessId: result.businessId
           }
         );
+
+        return NextResponse.json({
+          ok: true
+        });
+      }
+
+      /*
+       * O banco recusou o primeiro débito direto. Terminamos a subscrição e o
+       * aviso "customer.subscription.deleted" devolve o negócio ao Gratuito.
+       */
+      case "checkout.session.async_payment_failed": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const subscriptionId =
+          typeof session.subscription === "string"
+            ? session.subscription
+            : session.subscription?.id;
+
+        if (subscriptionId) {
+          const subscription =
+            await stripe.subscriptions.retrieve(subscriptionId);
+
+          if (
+            subscription.status !== "canceled" &&
+            subscription.status !== "incomplete_expired"
+          ) {
+            await stripe.subscriptions.cancel(subscriptionId, {
+              cancellation_details: { comment: FIRST_PAYMENT_FAILED }
+            });
+          }
+        }
 
         return NextResponse.json({
           ok: true
@@ -243,7 +277,10 @@ export async function POST(req: Request) {
             plan:
               getBusinessPlanFromPriceId(
                 subscription.items.data[0]?.price.id
-              ) ?? "featured"
+              ) ?? "featured",
+            paymentFailed: endedByFailedPayment(
+              subscription.cancellation_details
+            )
           });
 
           console.log(

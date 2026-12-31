@@ -4,9 +4,11 @@ import test from "node:test";
 import {
   canActivateFromCheckout,
   canStartSubscription,
+  endedByFailedPayment,
   getPlanForSubscriptionStatus,
   hasActiveRenewal,
-  hasSubscriptionToCancel
+  hasSubscriptionToCancel,
+  isCheckoutPaymentAccepted
 } from "../lib/stripe/subscription-status";
 
 const cancelled = {
@@ -103,4 +105,34 @@ test("ao apagar, termina no Stripe tudo o que ainda não terminou", () => {
   );
   assert.equal(hasSubscriptionToCancel(cancelled), false);
   assert.equal(hasSubscriptionToCancel(assignedByMontra), false);
+});
+
+test("um débito direto por confirmar já ativa o plano", () => {
+  const session = (status: string, payment_status: string) => ({
+    status,
+    payment_status
+  });
+  assert.equal(isCheckoutPaymentAccepted(session("complete", "paid")), true);
+  assert.equal(isCheckoutPaymentAccepted(session("complete", "unpaid")), true);
+  assert.equal(isCheckoutPaymentAccepted(session("open", "unpaid")), false);
+  assert.equal(isCheckoutPaymentAccepted(session("expired", "unpaid")), false);
+});
+
+test("distingue o fim por falta de pagamento de um cancelamento", () => {
+  const details = (reason: string | null, comment: string | null) => ({
+    reason,
+    comment
+  });
+  assert.equal(endedByFailedPayment(details("payment_failed", null)), true);
+  assert.equal(
+    endedByFailedPayment(
+      details("cancellation_requested", "first_payment_failed")
+    ),
+    true
+  );
+  assert.equal(
+    endedByFailedPayment(details("cancellation_requested", null)),
+    false
+  );
+  assert.equal(endedByFailedPayment(null), false);
 });
