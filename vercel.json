@@ -28,6 +28,10 @@
     {
       "path": "/api/cron/publish-social-posts",
       "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/send-approved-listing-invitations",
+      "schedule": "0 15 1 1 *"
     }
   ]
 }
