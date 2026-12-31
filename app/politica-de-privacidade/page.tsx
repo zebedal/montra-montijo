@@ -90,7 +90,8 @@ export default function PrivacyPolicyPage() {
           </li>
 
           <li>
-            dados relacionados com subscrições, pagamentos e estado do plano;
+            dados relacionados com subscrições, pagamentos e estado do plano,
+            incluindo o nome, a morada e o NIF para faturação;
           </li>
 
           <li>negócios guardados como favoritos;</li>
@@ -218,6 +219,8 @@ export default function PrivacyPolicyPage() {
           </li>
 
           <li>serviços de processamento de pagamentos, como a Stripe;</li>
+
+          <li>serviços de emissão de faturas, como o InvoiceXpress;</li>
 
           <li>serviços de envio de emails transacionais;</li>
 

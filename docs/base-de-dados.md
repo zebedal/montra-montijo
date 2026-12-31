@@ -74,6 +74,7 @@ As colunas e as regras completas estão nos ficheiros SQL.
 | `business_sectors` | Setores que agrupam as categorias |
 | `business_campaigns` | Campanhas; só são públicas se ativas, dentro das datas, e de um negócio visível e Premium |
 | `business_quote_requests` | Pedidos de orçamento; cada dono só vê os seus |
+| `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. **Ainda não existe em produção**: ver [faturacao.md](faturacao.md) |
 
 ## Funções e ficheiros
 
