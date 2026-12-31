@@ -35,6 +35,30 @@ const getSectorBySlug = cache(async (slug: string) => {
   return data;
 });
 
+const getSectorCategories = cache(async (sectorId: string) => {
+  const supabase = await createClient();
+  const adminPreviewUserId = await getAdminPreviewUserId();
+  let categoriesQuery = supabase
+    .from("categories")
+    .select("id,name,slug,businesses(id)")
+    .eq("sector_id", sectorId);
+
+  if (!adminPreviewUserId) {
+    categoriesQuery = categoriesQuery.eq("businesses.is_visible", true);
+  }
+
+  const { data, error } = await categoriesQuery.order("name");
+
+  if (error) console.error("Erro ao obter categorias do setor:", error);
+
+  return (data ?? []).map((category) => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    businessCount: category.businesses?.length ?? 0
+  }));
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const sector = await getSectorBySlug(slug);
@@ -45,6 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false }
     };
   }
+
+  const categories = await getSectorCategories(sector.id);
 
   const title = `${sector.name} no Montijo`;
   const description = `${sector.description} Explore categorias e negócios locais no concelho do Montijo.`;
@@ -74,8 +100,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [image]
     },
+    // Um setor sem negócios só entra no Google quando tiver o primeiro.
     robots: {
-      index: true,
+      index: categories.some((category) => category.businessCount > 0),
       follow: true
     }
   };
@@ -87,27 +114,7 @@ export default async function SectorPage({ params }: Props) {
 
   if (!sector) notFound();
 
-  const supabase = await createClient();
-  const adminPreviewUserId = await getAdminPreviewUserId();
-  let categoriesQuery = supabase
-    .from("categories")
-    .select("id,name,slug,businesses(id)")
-    .eq("sector_id", sector.id);
-
-  if (!adminPreviewUserId) {
-    categoriesQuery = categoriesQuery.eq("businesses.is_visible", true);
-  }
-
-  const { data, error } = await categoriesQuery.order("name");
-
-  if (error) console.error("Erro ao obter categorias do setor:", error);
-
-  const categories = (data ?? []).map((category) => ({
-    id: category.id,
-    name: category.name,
-    slug: category.slug,
-    businessCount: category.businesses?.length ?? 0
-  }));
+  const categories = await getSectorCategories(sector.id);
   const businessCount = categories.reduce(
     (total, category) => total + category.businessCount,
     0

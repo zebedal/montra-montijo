@@ -333,11 +333,10 @@ export default async function Home() {
 
       <FeaturedBusinesses businesses={featuredBusinesses} />
       <CampaignCarouselSection campaigns={campaigns} />
-      <div className="h-2 bg-background" />
+      <UpcomingEventsSection />
       <NewBusinesses businesses={newBusinesses} />
 
       <WhyMontra />
-      <UpcomingEventsSection />
       <BusinessCta />
     </main>
   );

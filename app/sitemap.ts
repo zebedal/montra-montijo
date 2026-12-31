@@ -6,7 +6,9 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const siteUrl = getSiteUrl();
 
-export const revalidate = 3600;
+// Gerado a cada pedido: com revalidate, a versão em cache ficava parada desde a
+// publicação e os eventos e negócios novos não chegavam ao Google.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
@@ -27,6 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${siteUrl}/eventos`,
+      changeFrequency: "daily",
+      priority: 0.8
+    },
+    {
+      url: `${siteUrl}/eventos/fim-de-semana`,
       changeFrequency: "daily",
       priority: 0.8
     },
@@ -58,11 +65,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const [categoriesResult, sectorsResult, businessesResult, eventsResult] = await Promise.all([
-    supabaseAdmin.from("categories").select("slug").not("slug", "is", null),
+    // Só categorias e setores com negócios visíveis: as páginas vazias têm noindex.
+    supabaseAdmin
+      .from("categories")
+      .select("slug, businesses!inner(id)")
+      .eq("businesses.is_visible", true)
+      .not("slug", "is", null),
 
     supabaseAdmin
       .from("business_sectors")
-      .select("slug")
+      .select("slug, categories!inner(businesses!inner(id))")
+      .eq("categories.businesses.is_visible", true)
       .not("slug", "is", null),
 
     supabaseAdmin
@@ -89,26 +102,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
   ]);
 
-  if (categoriesResult.error) {
-    console.error(
-      "Erro ao obter categorias para o sitemap:",
-      categoriesResult.error
-    );
-  }
+  // Um sitemap incompleto parece ao Google que as páginas foram retiradas.
+  // Com um erro, ele mantém a versão anterior e volta a tentar.
+  const error =
+    categoriesResult.error ??
+    sectorsResult.error ??
+    businessesResult.error ??
+    eventsResult.error;
 
-  if (businessesResult.error) {
-    console.error(
-      "Erro ao obter negócios para o sitemap:",
-      businessesResult.error
-    );
-  }
-
-  if (sectorsResult.error) {
-    console.error("Erro ao obter setores para o sitemap:", sectorsResult.error);
-  }
-
-  if (eventsResult.error) {
-    console.error("Erro ao obter eventos para o sitemap:", eventsResult.error);
+  if (error) {
+    throw new Error(`Erro ao gerar o sitemap: ${error.message}`);
   }
 
   const categoryPages: MetadataRoute.Sitemap =

@@ -6,9 +6,12 @@ import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 
 import EventCard from "@/components/events/EventCard";
 import PageContainer from "@/components/PageContainer";
+import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
+import CollectionPageJsonLd from "@/components/seo/CollectionPageJsonLd";
 import { Button } from "@/components/ui/button";
 
 import { getUpcomingEvents } from "@/lib/queries/getUpcomingEvents";
+import { getSiteUrl } from "@/lib/site-url";
 
 type Props = {
   searchParams: Promise<{
@@ -24,9 +27,12 @@ export async function generateMetadata({
   const { page: pageParam } = await searchParams;
   const parsedPage = Number(pageParam ?? "1");
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
-  const title = page > 1 ? `Agenda do Montijo — Página ${page}` : "Agenda do Montijo";
+  const title = 
+    page > 1
+      ? `Agenda cultural do Montijo — Página ${page}`
+      : "Agenda cultural e eventos no Montijo";
   const description =
-    "Descubra os próximos eventos, espetáculos, atividades culturais, festas e iniciativas no concelho do Montijo.";
+    "Veja o que fazer no Montijo: próximos eventos, concertos, teatro, festas e atividades para crianças, com datas e ligação à fonte oficial.";
   const canonical = page > 1 ? `/eventos?page=${page}` : "/eventos";
 
   return {
@@ -72,12 +78,30 @@ export default async function EventsPage({ searchParams }: Props) {
     redirect(`/eventos?page=${totalPages}`);
   }
 
+  const siteUrl = getSiteUrl();
+
   const previousHref = page === 2 ? "/eventos" : `/eventos?page=${page - 1}`;
 
   const nextHref = `/eventos?page=${page + 1}`;
 
   return (
     <main>
+      <CollectionPageJsonLd
+        name="Agenda cultural do Montijo"
+        description="Próximos eventos no concelho do Montijo."
+        url={`${siteUrl}${page > 1 ? `/eventos?page=${page}` : "/eventos"}`}
+        items={events.map((event) => ({
+          name: event.title,
+          url: `${siteUrl}/eventos/${event.slug}`
+        }))}
+      />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Início", url: siteUrl },
+          { name: "Agenda", url: `${siteUrl}/eventos` }
+        ]}
+      />
+
       <section className="border-b bg-muted/20">
         <PageContainer className="py-14 sm:py-18">
           <div className="max-w-3xl">
@@ -90,13 +114,22 @@ export default async function EventsPage({ searchParams }: Props) {
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              Agenda do Montijo
+              Agenda cultural do Montijo
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Descubra espetáculos, atividades culturais, festas, iniciativas
-              desportivas e outros eventos no concelho.
+              Os próximos eventos no Montijo: concertos, teatro, festas,
+              atividades para crianças e outras iniciativas no concelho. A
+              agenda é atualizada todos os dias com a informação da Câmara
+              Municipal.
             </p>
+
+            <Button asChild className="mt-7">
+              <Link href="/eventos/fim-de-semana">
+                Este fim de semana
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </PageContainer>
       </section>
