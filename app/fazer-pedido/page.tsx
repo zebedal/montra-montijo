@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import FirstStepOnly from "@/components/service-requests/FirstStepOnly";
-import HeroSwitch from "@/components/service-requests/HeroSwitch";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import RequestExplainer from "@/components/service-requests/RequestExplainer";
 import RequestForm from "@/components/service-requests/RequestFormLoader";
@@ -38,9 +37,6 @@ export default async function ServiceRequestPage() {
   return (
     <main className="min-h-[70vh] bg-brand-mint-light">
       <PreviewNotice />
-      <FirstStepOnly>
-        <HeroSwitch />
-      </FirstStepOnly>
       <RequestForm businessesByService={businessesByService ?? {}} />
       <FirstStepOnly>
         <RequestExplainer />

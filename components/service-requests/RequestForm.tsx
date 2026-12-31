@@ -10,9 +10,8 @@ import PageContainer from "@/components/PageContainer";
 import ClosedService from "@/components/service-requests/ClosedService";
 import PhotoField from "@/components/service-requests/PhotoField";
 import RecipientPicker from "@/components/service-requests/RecipientPicker";
-import RequestHero, {
-  getHeroVariant
-} from "@/components/service-requests/RequestHero";
+import RequestExamples from "@/components/service-requests/RequestExamples";
+import RequestHero from "@/components/service-requests/RequestHero";
 import RequestNote from "@/components/service-requests/RequestNote";
 import {
   clearRequest,
@@ -177,7 +176,6 @@ export default function RequestForm({ businessesByService }: Props) {
     ({ id }) => !excluded.includes(id)
   ).length;
   const isChoosing = draft.contactMode === "choose";
-  const heroVariant = getHeroVariant(searchParams.get("topo"));
   const suggestions = suggestServices(draft.description);
   // "Outro serviço" fica sempre à vista, para ninguém desistir do pedido.
   const visibleServices = [
@@ -218,11 +216,7 @@ export default function RequestForm({ businessesByService }: Props) {
   }
 
   function goToStep(nextStep: number) {
-    window.history.pushState(
-      null,
-      "",
-      `/fazer-pedido?passo=${nextStep}&topo=${heroVariant}`
-    );
+    window.history.pushState(null, "", `/fazer-pedido?passo=${nextStep}`);
   }
 
   function updateDescription(description: string) {
@@ -330,55 +324,59 @@ export default function RequestForm({ businessesByService }: Props) {
     return (
       <form noValidate onSubmit={handleSubmit}>
         <RequestHero
-          variant={heroVariant}
-          field={
-            <div className="space-y-3">
-              <div>
-                <label htmlFor="request-description" className="sr-only">
-                  De que precisa?
-                </label>
-                <textarea
-                  id="request-description"
-                  name="description"
-                  rows={3}
-                  maxLength={600}
-                  value={draft.description}
-                  onChange={(event) => updateDescription(event.target.value)}
-                  aria-invalid={Boolean(errors.description)}
-                  aria-describedby={
-                    errors.description ? "description-error" : undefined
-                  }
-                  placeholder={`Por exemplo: ${(service ?? POPULAR_REQUEST_SERVICES[0]).example.toLocaleLowerCase("pt-PT")}`}
-                  className={cn(FIELD_CLASS, "resize-none py-4 leading-7")}
-                />
-                <FieldError
-                  id="description-error"
-                  message={errors.description}
-                  className="w-fit rounded-lg bg-white px-3 py-1"
-                />
-                {isHealthRequest(draft.description) && (
-                  <p className="mt-3 rounded-2xl bg-white p-4 text-sm leading-6 text-brand-ink">
-                    Se for um pedido de saúde, não o escreva aqui. Fale
-                    diretamente com um dos{" "}
-                    <Link
-                      href="/setores/saude"
-                      className="font-semibold text-green-800 underline underline-offset-4"
-                    >
-                      negócios de saúde na Montra
-                    </Link>
-                    .
-                  </p>
-                )}
-              </div>
-              <PhotoField
-                photo={draft.photo}
-                onChange={(photo) => update({ photo })}
-              />
-            </div>
+          aside={
+            <RequestExamples
+              onPick={({ slug, example }) => {
+                update({ service: slug, description: example });
+                document.getElementById("request-description")?.focus();
+              }}
+            />
           }
-          aside={note}
         >
-          <div className="space-y-7">
+          <div className="space-y-3">
+            <div>
+              <label htmlFor="request-description" className="sr-only">
+                De que precisa?
+              </label>
+              <textarea
+                id="request-description"
+                name="description"
+                rows={3}
+                maxLength={600}
+                value={draft.description}
+                onChange={(event) => updateDescription(event.target.value)}
+                aria-invalid={Boolean(errors.description)}
+                aria-describedby={
+                  errors.description ? "description-error" : undefined
+                }
+                placeholder={`Por exemplo: ${(service ?? POPULAR_REQUEST_SERVICES[0]).example.toLocaleLowerCase("pt-PT")}`}
+                className={cn(FIELD_CLASS, "resize-none py-4 leading-7")}
+              />
+              <FieldError
+                id="description-error"
+                message={errors.description}
+                className="w-fit rounded-lg bg-white px-3 py-1"
+              />
+              {isHealthRequest(draft.description) && (
+                <p className="mt-3 rounded-2xl bg-white p-4 text-sm leading-6 text-brand-ink">
+                  Se for um pedido de saúde, não o escreva aqui. Fale
+                  diretamente com um dos{" "}
+                  <Link
+                    href="/setores/saude"
+                    className="font-semibold text-green-800 underline underline-offset-4"
+                  >
+                    negócios de saúde na Montra
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+            <PhotoField
+              photo={draft.photo}
+              onChange={(photo) => update({ photo })}
+            />
+          </div>
+          <div className="mt-7 space-y-7">
             <fieldset>
               <legend className="font-semibold">
                 {service && !chosen

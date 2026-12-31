@@ -4,9 +4,7 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 
 import PageContainer from "@/components/PageContainer";
-import RequestHero, {
-  getHeroVariant
-} from "@/components/service-requests/RequestHero";
+import RequestHero from "@/components/service-requests/RequestHero";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Já traz o título, para o Google e para a página não saltar. */
@@ -18,11 +16,8 @@ function RequestFormFallback() {
       <Skeleton className="h-112 max-w-2xl rounded-3xl" />
     </PageContainer>
   ) : (
-    <RequestHero
-      variant={getHeroVariant(searchParams.get("topo"))}
-      field={<div className="h-44 rounded-2xl bg-white" />}
-      aside={null}
-    >
+    <RequestHero aside={null}>
+      <div className="mb-7 h-44 rounded-2xl border" />
       <Skeleton className="h-64 w-full rounded-2xl" />
     </RequestHero>
   );
