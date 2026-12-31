@@ -20,6 +20,9 @@ type Params = {
   businessDetails?: string;
 };
 
+const PHOTO_REQUEST =
+  "Quer que a sua página tenha fotografias? Responda a este email com 3 a 5 fotos do seu negócio, de preferência sem clientes reconhecíveis, e com a frase: «Tenho direito a usar estas fotografias e autorizo a Montra Montijo a publicá-las na página do meu negócio.» Pode pedir para as retirar quando quiser. Se reivindicar a página, também pode carregá-las diretamente.";
+
 export async function sendBusinessListingInvitationEmail({
   email,
   businessId,
@@ -47,6 +50,8 @@ Se é o responsável, pode ficar com a ficha gratuitamente e passar a gerir as f
 Reivindicar a minha ficha:
 ${claimUrl}
 
+${PHOTO_REQUEST}
+
 Se algo estiver errado, responda a este email e nós corrigimos.
 
 Com os melhores cumprimentos,
@@ -70,6 +75,7 @@ Este é o único convite que lhe enviamos. Usámos o contacto público do negóc
           "Se é o responsável, pode ficar com a ficha gratuitamente e passar a gerir as fotografias, os horários e os contactos. Basta criar uma conta e enviar o pedido. Nós confirmamos e passamos-lhe o acesso."
         ),
         emailButton("Reivindicar a minha ficha", claimUrl),
+        emailParagraph(PHOTO_REQUEST),
         emailParagraph(
           "Se algo estiver errado, responda a este email e nós corrigimos."
         ),
