@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 const STEPS = [
   {
     title: "Escreve o que precisa",
-    text: "O serviço, a zona, para quando e um contacto."
+    text: "O serviço, a zona, para quando e o seu telefone."
   },
   {
     title: "A Montra mostra o pedido",
@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     title: "Quem puder ajudar fala consigo",
-    text: "Combina o preço e o trabalho diretamente com o negócio que escolher."
+    text: "Vê a quantos negócios chegou, quantos viram e quem vai falar consigo. O preço e o trabalho são combinados entre os dois."
   }
 ];
 
@@ -27,7 +27,12 @@ const QUESTIONS = [
   {
     question: "Quem vê o meu contacto?",
     answer:
-      "A Montra e os negócios que recebem o seu pedido. O pedido e o contacto não ficam públicos no site."
+      "A Montra e os negócios que abrem o seu pedido. Não fica público no site. Quando fechar o pedido, os negócios deixam de o poder ver."
+  },
+  {
+    question: "Posso saber se alguém viu o pedido?",
+    answer:
+      "Sim. Depois de enviar, recebe um link só seu. Mostra a quantos negócios o pedido chegou, quantos viram o seu contacto e o nome dos que disseram que vão falar consigo."
   },
   {
     question: "Sou obrigado a aceitar um orçamento?",
@@ -47,7 +52,7 @@ const QUESTIONS = [
 ];
 
 const OWNER_POINTS = [
-  "Recebe por email os pedidos do serviço que faz.",
+  "Recebe um email por cada pedido do serviço que faz e abre-o para ver o contacto.",
   "Está incluído em todos os planos, também no Gratuito. Não paga por pedido nem por contacto.",
   "Responde diretamente ao cliente e só aos pedidos que lhe interessam."
 ];

@@ -6,10 +6,12 @@ import { CheckCircle2, Phone } from "lucide-react";
 import PageContainer from "@/components/PageContainer";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import SentRequest from "@/components/service-requests/SentRequest";
+import TrackingLink from "@/components/service-requests/TrackingLink";
 import { Button } from "@/components/ui/button";
 import { getBusinessesByCategory } from "@/lib/queries/business";
 import {
   getRequestService,
+  getServiceBusinessesLabel,
   isServiceRequestPreviewEnabled
 } from "@/lib/service-request";
 
@@ -31,18 +33,23 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
   );
   if (!service) redirect("/pedir-orcamento");
 
-  const businesses = (await getBusinessesByCategory(service.slug)).filter(
-    (business) => business.phone
-  );
-  const serviceName = service.label.toLocaleLowerCase("pt-PT");
+  const businesses = (
+    await Promise.all(service.categories.map(getBusinessesByCategory))
+  )
+    .flat()
+    .filter((business) => business.phone);
+  const hasCategory = service.categories.length > 0;
+  const businessesLabel = getServiceBusinessesLabel(service);
   const nextSteps = [
     "A Montra lê o pedido, para não passar publicidade nem enganos.",
-    `Segue para negócios de ${serviceName} do concelho.`,
-    "Quem puder ajudar contacta-o diretamente. Compara e escolhe."
+    hasCategory
+      ? `Segue para ${businessesLabel} do concelho.`
+      : "Se houver negócios do concelho que façam este serviço, segue para eles.",
+    "Quem puder ajudar liga-lhe. Compara e escolhe."
   ];
 
   return (
-    <main className="min-h-[70vh] bg-brand-cream-soft">
+    <main className="min-h-[70vh] bg-white">
       <PreviewNotice />
       <PageContainer size="lg" className="py-10 sm:py-14">
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
@@ -70,9 +77,11 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
               ))}
             </ol>
 
+            <TrackingLink />
+
             <Link
               href={`/pedir-orcamento/demonstracao?servico=${service.slug}`}
-              className="mt-7 inline-block rounded-lg bg-amber-200 px-4 py-3 font-semibold text-amber-950 underline underline-offset-4"
+              className="mt-7 inline-block text-sm font-medium underline underline-offset-4"
             >
               Versão de teste: ver a aprovação e os emails
             </Link>
@@ -81,7 +90,7 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
               <section className="mt-12">
                 <h2 className="text-lg font-bold">Tem pressa? Ligue já</h2>
                 <p className="mt-1 text-muted-foreground">
-                  Negócios de {serviceName} que estão na Montra.
+                  Alguns {businessesLabel} que estão na Montra.
                 </p>
                 <ul className="mt-4 divide-y divide-brand-line border-y border-brand-line">
                   {businesses.slice(0, 5).map((business) => (
@@ -120,9 +129,10 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
                 </ul>
               </section>
             ) : (
-              <p className="mt-10 rounded-2xl bg-amber-100 p-5 leading-7 text-amber-950">
-                Ainda não há negócios de {serviceName} na Montra, por isso o
-                pedido pode ficar sem resposta.
+              <p className="mt-10 rounded-2xl bg-muted p-5 leading-7">
+                {hasCategory
+                  ? `Ainda não há ${businessesLabel} na Montra, por isso o pedido pode ficar sem resposta.`
+                  : "Ainda temos poucos negócios deste serviço na Montra, por isso o pedido pode ficar sem resposta."}
               </p>
             )}
           </div>

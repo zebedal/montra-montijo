@@ -1,17 +1,24 @@
 import type { LucideIcon } from "lucide-react";
 
 import {
+  AirVent,
   Apple,
+  Armchair,
   Baby,
   Beef,
+  Blinds,
   BookOpen,
   Brain,
+  BrushCleaning,
+  Bug,
   Building2,
   CalendarDays,
   Camera,
   Car,
   CarFront,
   Cake,
+  CircleDot,
+  CircleEllipsis,
   Coffee,
   Disc3,
   Droplets,
@@ -19,15 +26,18 @@ import {
   Flower2,
   GraduationCap,
   HandCoins,
+  HandHeart,
   Hammer,
   HardHat,
   HeartPulse,
   Hotel,
+  KeyRound,
   Laptop,
   Paintbrush,
   PawPrint,
   Pill,
   Plug,
+  Refrigerator,
   Scissors,
   Shirt,
   ShoppingCart,
@@ -53,7 +63,8 @@ import {
   ShieldCheck,
   Smartphone,
   Sofa,
-  Trophy
+  Trophy,
+  Truck
 } from "lucide-react";
 
 export const categoryIcons: Record<string, LucideIcon> = {
@@ -103,7 +114,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   // Automóvel
   stands: CarFront,
   oficinas: Wrench,
-  pneus: Car,
+  pneus: CircleDot,
   "lavagem-auto": Car,
   tecnologia: Laptop,
 
@@ -114,7 +125,8 @@ export const categoryIcons: Record<string, LucideIcon> = {
   reparacoes: Hammer,
   "construcao-remodelacoes": HardHat,
   jardinagem: Trees,
-  mudancas: Building2,
+  mudancas: Truck,
+  limpezas: BrushCleaning,
 
   // Comércio
   "lojas-especializadas": Store,
@@ -164,5 +176,18 @@ export const categoryIcons: Record<string, LucideIcon> = {
   "escolas-conducao": CarFront,
   "escolas-musica-danca": Music,
   "clubes-modalidades": Trophy,
-  "informatica-telemoveis": Smartphone
+  "informatica-telemoveis": Smartphone,
+
+  // Tipos de pedido sem categoria própria (lib/service-request.ts)
+  "janelas-estores": Blinds,
+  "serralharia-chaves": KeyRound,
+  "carpintaria-moveis": Armchair,
+  "ar-condicionado": AirVent,
+  desinfestacao: Bug,
+  eletrodomesticos: Refrigerator,
+  "apoio-idosos-criancas": HandHeart,
+  costura: Scissors,
+  "engomar-lavandaria": Shirt,
+  "cabelo-maquilhagem": Sparkles,
+  outro: CircleEllipsis
 };

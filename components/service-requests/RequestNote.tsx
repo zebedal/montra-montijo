@@ -7,7 +7,7 @@ import {
 } from "@/lib/quote-request";
 import {
   getRequestService,
-  parseRequestContact,
+  parseRequestPhone,
   type ServiceRequestDraft
 } from "@/lib/service-request";
 import { cn } from "@/lib/utils";
@@ -17,14 +17,15 @@ const STRIPES = Array.from({ length: 9 }, (_, index) => index % 2 === 0);
 /** O pedido como o negócio o vai ler, com o toldo dos emails da Montra. */
 export default function RequestNote({
   draft,
+  isPhoneHidden = false,
   className
 }: {
   draft: ServiceRequestDraft;
+  isPhoneHidden?: boolean;
   className?: string;
 }) {
   const service = getRequestService(draft.service);
   const Icon = service ? categoryIcons[service.slug] : null;
-  const contact = parseRequestContact(draft.contact);
   const rows = [
     { icon: MapPin, label: "Zona", value: draft.locality },
     {
@@ -33,7 +34,8 @@ export default function RequestNote({
       value: quoteRequestTimingLabels[draft.timing as QuoteRequestTiming]
     },
     { icon: UserRound, label: "Nome", value: draft.name.trim() },
-    { icon: Phone, label: "Contacto", value: contact?.value }
+    { icon: Phone, label: "Telefone",
+      value: isPhoneHidden ? "Escondido" : parseRequestPhone(draft.phone) }
   ];
 
   return (

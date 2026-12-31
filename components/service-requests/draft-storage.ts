@@ -6,7 +6,8 @@ import {
 // O rascunho fica só neste separador do browser e desaparece ao fechá-lo.
 const KEYS = {
   draft: "montra:pedido:rascunho",
-  sent: "montra:pedido:enviado"
+  sent: "montra:pedido:enviado",
+  closed: "montra:pedido:fechado"
 } as const;
 
 type Key = keyof typeof KEYS;

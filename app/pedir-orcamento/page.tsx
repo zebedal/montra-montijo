@@ -40,7 +40,7 @@ export default async function ServiceRequestPage() {
   const { data, error } = await supabase
     .from("categories")
     .select("slug, businesses(id)")
-    .in("slug", REQUEST_SERVICES.map((service) => service.slug))
+    .in("slug", REQUEST_SERVICES.flatMap((service) => service.categories))
     .eq("businesses.is_visible", true);
 
   if (error) {
@@ -49,17 +49,18 @@ export default async function ServiceRequestPage() {
 
   // Sem resposta da base de dados, não se afirma que não há negócios.
   const businessCounts = Object.fromEntries(
-    REQUEST_SERVICES.map(({ slug }) => [
+    REQUEST_SERVICES.map(({ slug, categories }) => [
       slug,
       data
-        ? (data.find((category) => category.slug === slug)?.businesses.length ??
-          0)
+        ? data
+            .filter((category) => categories.includes(category.slug))
+            .reduce((total, { businesses }) => total + businesses.length, 0)
         : 1
     ])
   );
 
   return (
-    <main className="min-h-[70vh] bg-brand-cream-soft">
+    <main className="min-h-[70vh] bg-white">
       <PreviewNotice />
       <PageContainer size="lg" className="py-8 sm:py-14">
         <FirstStepOnly>

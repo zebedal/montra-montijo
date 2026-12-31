@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Info, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -22,9 +23,15 @@ import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
   getRequestService,
+  getServiceBusinessesLabel,
   getStepErrors,
+  isHealthRequest,
+  OTHER_REQUEST_SERVICE,
+  POPULAR_REQUEST_SERVICES,
+  REQUEST_SERVICE_GROUPS,
   REQUEST_SERVICES,
   suggestServices,
+  type RequestService,
   type ServiceRequestDraft,
   type ServiceRequestErrors
 } from "@/lib/service-request";
@@ -117,18 +124,14 @@ export default function RequestForm({ businessCounts }: Props) {
   const step = getAllowedStep(Number(searchParams.get("passo")), draft);
   const service = getRequestService(draft.service);
   const suggestions = suggestServices(draft.description);
-  const visibleServices = showAll
-    ? REQUEST_SERVICES
-    : [
-        ...new Set([
-          ...(service ? [service] : []),
-          ...(suggestions.length > 0
-            ? suggestions
-            : service
-              ? []
-              : REQUEST_SERVICES.slice(0, 6))
-        ])
-      ];
+  // "Outro serviço" fica sempre à vista, para ninguém desistir do pedido.
+  const visibleServices = [
+    ...new Set([
+      ...(suggestions.length > 0 ? suggestions : POPULAR_REQUEST_SERVICES),
+      ...(service ? [service] : []),
+      OTHER_REQUEST_SERVICE
+    ])
+  ];
   const hasNoBusinesses = Boolean(
     service && (businessCounts[service.slug] ?? 0) === 0
   );
@@ -189,7 +192,32 @@ export default function RequestForm({ businessCounts }: Props) {
       return;
     }
     clearRequest("draft");
+    clearRequest("closed");
     router.push(`/pedir-orcamento/enviado?servico=${draft.service}`);
+  }
+
+  function renderService(option: RequestService) {
+    const Icon = categoryIcons[option.slug];
+    return (
+      <label
+        key={option.slug}
+        className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-brand-ink/20 bg-white px-4 text-base font-medium transition-colors hover:border-green-500 has-checked:border-green-700 has-checked:bg-green-700 has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-green-600/30"
+      >
+        <input
+          type="radio"
+          name="service"
+          value={option.slug}
+          checked={draft.service === option.slug}
+          onChange={() => {
+            setChosen(true);
+            update({ service: option.slug });
+          }}
+          className="sr-only"
+        />
+        {Icon && <Icon className="size-4" aria-hidden="true" />}
+        {option.label}
+      </label>
+    );
   }
 
   return (
@@ -237,10 +265,23 @@ export default function RequestForm({ businessCounts }: Props) {
                 aria-describedby={
                   errors.description ? "description-error" : undefined
                 }
-                placeholder={`Por exemplo: ${(service ?? REQUEST_SERVICES[2]).example.toLocaleLowerCase("pt-PT")}`}
+                placeholder={`Por exemplo: ${(service ?? POPULAR_REQUEST_SERVICES[0]).example.toLocaleLowerCase("pt-PT")}`}
                 className={cn(FIELD_CLASS, "resize-none py-4 leading-7")}
               />
               <FieldError id="description-error" message={errors.description} />
+              {isHealthRequest(draft.description) && (
+                <p className="mt-3 rounded-2xl bg-muted p-4 text-sm leading-6">
+                  Se for um pedido de saúde, não o escreva aqui. Fale diretamente
+                  com um dos{" "}
+                  <Link
+                    href="/setores/saude"
+                    className="font-semibold text-green-800 underline underline-offset-4"
+                  >
+                    negócios de saúde na Montra
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
 
             <fieldset>
@@ -250,39 +291,37 @@ export default function RequestForm({ businessCounts }: Props) {
                   : "Tipo de serviço"}
               </legend>
               <div className="mt-3 flex flex-wrap gap-2">
-                {visibleServices.map((option) => {
-                  const Icon = categoryIcons[option.slug];
-                  return (
-                    <label
-                      key={option.slug}
-                      className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-brand-ink/20 bg-white px-4 text-base font-medium transition-colors hover:border-green-500 has-checked:border-green-700 has-checked:bg-green-700 has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-green-600/30"
-                    >
-                      <input
-                        type="radio"
-                        name="service"
-                        value={option.slug}
-                        checked={draft.service === option.slug}
-                        onChange={() => {
-                          setChosen(true);
-                          update({ service: option.slug });
-                        }}
-                        className="sr-only"
-                      />
-                      {Icon && <Icon className="size-4" aria-hidden="true" />}
-                      {option.label}
-                    </label>
-                  );
-                })}
-                {!showAll && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll(true)}
-                    className="min-h-12 cursor-pointer rounded-full px-4 text-base font-medium text-green-800 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-green-600/30"
-                  >
-                    Ver todos
-                  </button>
-                )}
+                {visibleServices.map(renderService)}
+                <button
+                  type="button"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll((current) => !current)}
+                  className="min-h-12 cursor-pointer rounded-full px-4 text-base font-medium text-green-800 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-green-600/30"
+                >
+                  {showAll ? "Ver menos" : "Ver todos"}
+                </button>
               </div>
+              {showAll && (
+                <div className="mt-6 space-y-6">
+                  {REQUEST_SERVICE_GROUPS.map((group) => {
+                    const options = REQUEST_SERVICES.filter(
+                      (option) =>
+                        option.group === group &&
+                        !visibleServices.includes(option)
+                    );
+                    return options.length > 0 ? (
+                      <div key={group} role="group" aria-label={group}>
+                        <p className="mb-2 text-sm font-medium text-muted-foreground">
+                          {group}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {options.map(renderService)}
+                        </div>
+                      </div>
+                    ) : null;
+                  })}
+                </div>
+              )}
               <FieldError id="service-error" message={errors.service} />
             </fieldset>
           </div>
@@ -335,27 +374,50 @@ export default function RequestForm({ businessCounts }: Props) {
               <FieldError id="name-error" message={errors.name} />
             </div>
             <div>
-              <label htmlFor="request-contact" className="font-semibold">
-                Telefone ou email
+              <label htmlFor="request-phone" className="font-semibold">
+                Telefone
               </label>
               <input
-                id="request-contact"
-                name="contact"
+                id="request-phone"
+                name="phone"
+                type="tel"
                 autoComplete="tel"
-                autoCapitalize="none"
-                maxLength={160}
-                value={draft.contact}
-                onChange={(event) => update({ contact: event.target.value })}
-                aria-invalid={Boolean(errors.contact)}
-                aria-describedby={
-                  errors.contact ? "contact-error" : "contact-help"
-                }
+                maxLength={30}
+                value={draft.phone}
+                onChange={(event) => update({ phone: event.target.value })}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? "phone-error" : "phone-help"}
                 className={cn(FIELD_CLASS, "mt-2 h-14")}
               />
-              <FieldError id="contact-error" message={errors.contact} />
-              {!errors.contact && (
-                <p id="contact-help" className="mt-2 text-sm text-muted-foreground">
-                  Basta um. Escolha aquele em que responde mais depressa.
+              <FieldError id="phone-error" message={errors.phone} />
+              {!errors.phone && (
+                <p id="phone-help" className="mt-2 text-sm text-muted-foreground">
+                  É por aqui que os negócios falam consigo.
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="request-email" className="font-semibold">
+                Email{" "}
+                <span className="font-normal text-muted-foreground">(facultativo)</span>
+              </label>
+              <input
+                id="request-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={160}
+                value={draft.email}
+                onChange={(event) => update({ email: event.target.value })}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : "email-help"}
+                className={cn(FIELD_CLASS, "mt-2 h-14")}
+              />
+              <FieldError id="email-error" message={errors.email} />
+              {!errors.email && (
+                <p id="email-help" className="mt-2 text-sm text-muted-foreground">
+                  Para receber a confirmação e o link do pedido. Não é mostrado aos
+                  negócios.
                 </p>
               )}
             </div>
@@ -371,8 +433,8 @@ export default function RequestForm({ businessCounts }: Props) {
                 <ul className="mt-3 space-y-2 leading-7">
                   {[
                     "É grátis e não o obriga a contratar ninguém.",
-                    `O seu contacto é mostrado só à Montra e aos negócios de ${service.label.toLocaleLowerCase("pt-PT")} que recebem o pedido.`,
-                    "São os negócios que falam consigo. Pode não haver resposta."
+                    "O seu telefone é mostrado só à Montra e aos negócios que abrem o pedido.",
+                    "Pode ver quantos negócios viram o pedido e fechá-lo quando quiser."
                   ].map((point) => (
                     <li key={point} className="flex gap-3">
                       <Check
@@ -387,11 +449,11 @@ export default function RequestForm({ businessCounts }: Props) {
             )}
 
             {hasNoBusinesses && service && (
-              <p className="flex gap-3 rounded-2xl bg-amber-100 p-4 text-sm leading-6 text-amber-950">
+              <p className="flex gap-3 rounded-2xl bg-muted p-4 text-sm leading-6">
                 <Info className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                Ainda não há negócios de {service.label.toLocaleLowerCase("pt-PT")} na
-                Montra. Pode deixar o pedido, mas o mais provável é ficar sem
-                resposta.
+                {service.categories.length > 0
+                  ? `Ainda não há ${getServiceBusinessesLabel(service)} na Montra. Pode deixar o pedido, mas o mais provável é ficar sem resposta.`
+                  : "Ainda temos poucos negócios deste serviço na Montra. Pode deixar o pedido, mas pode ficar sem resposta."}
               </p>
             )}
           </div>
@@ -427,8 +489,8 @@ export default function RequestForm({ businessCounts }: Props) {
 
         {step === 3 && service && (
           <p className="mt-4 max-w-prose text-sm leading-6 text-muted-foreground">
-            Ao enviar, autoriza a Montra Montijo a partilhar este pedido e o seu
-            contacto com esses negócios.
+            Ao enviar, autoriza a Montra Montijo a partilhar este pedido, o
+            seu nome e o seu telefone com esses negócios.
           </p>
         )}
       </form>

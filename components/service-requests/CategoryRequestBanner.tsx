@@ -10,7 +10,7 @@ export default function CategoryRequestBanner({
   service: RequestService;
 }) {
   return (
-    <aside className="border-b border-brand-line bg-brand-sand">
+    <aside className="border-b border-green-200 bg-brand-mint">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div>
           <p className="font-heading text-lg font-bold text-brand-ink">
