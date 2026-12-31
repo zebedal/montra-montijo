@@ -44,7 +44,16 @@ import {
   Beer,
   School,
   Dog,
-  Plane
+  Plane,
+  Calculator,
+  Music,
+  PenTool,
+  Printer,
+  Scale,
+  ShieldCheck,
+  Smartphone,
+  Sofa,
+  Trophy
 } from "lucide-react";
 
 export const categoryIcons: Record<string, LucideIcon> = {
@@ -108,7 +117,6 @@ export const categoryIcons: Record<string, LucideIcon> = {
   mudancas: Building2,
 
   // Comércio
-  "lojas-locais": Store,
   "lojas-especializadas": Store,
   "grossistas-distribuicao": ShoppingCart,
   roupa: Shirt,
@@ -145,5 +153,16 @@ export const categoryIcons: Record<string, LucideIcon> = {
   hoteis: Hotel,
   "lojas-animais": PawPrint,
   "pet-shop": Dog,
-  "agencias-viagem": Plane
+  "agencias-viagem": Plane,
+  "moveis-decoracao": Sofa,
+  "materiais-construcao": Hammer,
+  "graficas-publicidade": Printer,
+  "advogados-solicitadores": Scale,
+  seguros: ShieldCheck,
+  contabilidade: Calculator,
+  "tatuagens-piercings": PenTool,
+  "escolas-conducao": CarFront,
+  "escolas-musica-danca": Music,
+  "clubes-modalidades": Trophy,
+  "informatica-telemoveis": Smartphone
 };
