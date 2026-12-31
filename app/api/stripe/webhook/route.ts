@@ -11,6 +11,7 @@ import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
 import { sendSubscriptionCancellationScheduledEmailOnce } from "@/lib/resend/sendSubscriptionCancellationScheduledEmailOnce";
+import { sendRenewalFailedEmailOnce } from "@/lib/resend/sendRenewalFailedEmailOnce";
 import { resetSubscriptionEmails } from "@/lib/resend/resetSubscriptionEmails";
 import {
   endedByFailedPayment,
@@ -171,6 +172,20 @@ export async function POST(req: Request) {
           await resetSubscriptionEmails(business.id, [
             "subscription_cancellation_scheduled"
           ]);
+        }
+
+        if (
+          business &&
+          currentPeriodEnd &&
+          subscription.status === "past_due" &&
+          !subscription.cancel_at_period_end
+        ) {
+          await sendRenewalFailedEmailOnce({
+            businessId: business.id,
+            subscriptionId: subscription.id,
+            plan,
+            currentPeriodEnd
+          });
         }
 
         /*

@@ -24,7 +24,7 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `business_drafts` | Rascunhos antes da publicação | `id`, `user_id`\*, `data`\* (jsonb), `published`\*, `created_at`, `updated_at` |
 | `business_draft_images` | Imagens temporárias dos rascunhos | `id`, `draft_id`\*, `user_id`, `path`\*, `finalized_at`, `created_at` |
 | `stripe_checkouts` | Pagamentos iniciados | `session_id` (text, chave), `draft_id`\*, `business_id`, `status`\*, `error`, `processed_at`, `created_at` |
-| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
+| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` e a mensalidade em falta usa `renewal_failed:<subscrição>:<fim do período>` | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
 | `subscriptions` | Existe na base de dados, mas o código não a usa | A subscrição fica em `businesses` |
 | `stripe_events` | Existe na base de dados, mas o código não a usa | `id` (text, chave), `type`\*, `processed_at`\* |
 
