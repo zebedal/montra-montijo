@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { stripe } from "@/lib/stripe/server";
+import { sendPlanActivatedEmailOnce } from "@/lib/resend/sendPlanActivatedEmailOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
 
@@ -38,14 +39,22 @@ export async function POST(request: Request) {
       metadata: { ...subscription.metadata, businessId: business.id, userId: user.id, plan: "premium" }
     });
 
-    const currentPeriodEnd = updated.items.data[0]?.current_period_end ?? null;
+    const periodEnd = updated.items.data[0]?.current_period_end;
+    const currentPeriodEnd = periodEnd ? new Date(periodEnd * 1000).toISOString() : null;
     const { error } = await supabaseAdmin.from("businesses").update({
       plan: "premium",
       subscription_status: updated.status,
       cancel_at_period_end: updated.cancel_at_period_end,
-      current_period_end: currentPeriodEnd ? new Date(currentPeriodEnd * 1000).toISOString() : null
+      current_period_end: currentPeriodEnd
     }).eq("id", business.id);
     if (error) throw error;
+
+    await sendPlanActivatedEmailOnce({
+      businessId: business.id,
+      subscriptionId: updated.id,
+      plan: "premium",
+      currentPeriodEnd
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {

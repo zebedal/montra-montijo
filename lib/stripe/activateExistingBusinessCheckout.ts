@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 
 import { stripe } from "@/lib/stripe/server";
 import { resetSubscriptionEmails } from "@/lib/resend/resetSubscriptionEmails";
+import { sendPlanActivatedEmailOnce } from "@/lib/resend/sendPlanActivatedEmailOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 import {
@@ -58,8 +59,10 @@ export async function activateExistingBusinessCheckout(
     throw new Error("A subscrição deste pagamento já não está ativa.");
   }
 
-  const currentPeriodEnd =
-    subscription.items.data[0]?.current_period_end ?? null;
+  const periodEnd = subscription.items.data[0]?.current_period_end;
+  const currentPeriodEnd = periodEnd
+    ? new Date(periodEnd * 1000).toISOString()
+    : null;
 
   const { data: currentBusiness, error: currentBusinessError } =
     await supabaseAdmin
@@ -87,8 +90,6 @@ export async function activateExistingBusinessCheckout(
       subscription_status: subscription.status,
       cancel_at_period_end: subscription.cancel_at_period_end,
       current_period_end: currentPeriodEnd
-        ? new Date(currentPeriodEnd * 1000).toISOString()
-        : null
     })
     .eq("id", businessId)
     .eq("user_id", userId)
@@ -114,6 +115,13 @@ export async function activateExistingBusinessCheckout(
       console.error("Não foi possível terminar a subscrição anterior:", error);
     }
   }
+
+  await sendPlanActivatedEmailOnce({
+    businessId,
+    subscriptionId: subscription.id,
+    plan,
+    currentPeriodEnd
+  });
 
   return activatedBusiness;
 }
