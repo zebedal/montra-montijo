@@ -28,7 +28,7 @@ yarn lint
 yarn next typegen && yarn tsc --noEmit
 ```
 
-Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem um aviso conhecido em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form.
+Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem dois avisos conhecidos: em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form, e em `components/business/BusinessForm.tsx`, por causa do `window.location.assign()`.
 
 Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. Coloca a lógica nova testável em `lib/`. Correm também em cada pull request (`.github/workflows/testes.yml`).
 

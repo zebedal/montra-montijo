@@ -18,6 +18,7 @@ import {
   EMAIL_NOT_CONFIRMED_NOTICE,
   getAuthNotice
 } from "@/lib/auth/auth-link-error";
+import { getSafeNextPath } from "@/lib/auth/safe-next-path";
 import { loginSchema } from "@/lib/schemas/loginSchema";
 import { signupSchema } from "@/lib/schemas/signupSchema";
 import { supabase } from "@/lib/supabase/client";
@@ -48,12 +49,10 @@ export default function AuthPage() {
 
   const { user, loading } = useUser();
 
-  const nextPath = searchParams.get("next");
-
-  const redirectPath =
-    nextPath?.startsWith("/") && !nextPath.startsWith("//")
-      ? nextPath
-      : Routes.AREA_CLIENTE;
+  const redirectPath = getSafeNextPath(
+    searchParams.get("next"),
+    Routes.AREA_CLIENTE
+  );
 
   const linkNotice = getAuthNotice(
     searchParams.get("error"),

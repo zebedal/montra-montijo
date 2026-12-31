@@ -39,11 +39,13 @@ Todas as tabelas do esquema `public` têm RLS ativa. O servidor, com a service r
 | `profiles`, `favorites`, `business_claims`, `business_drafts` | Cada utilizador acede só aos seus |
 | `business_draft_images`, `stripe_checkouts` | Cada utilizador consulta e cria só os seus |
 | `business_events` | Cada dono consulta os dos seus negócios |
-| `transactional_email_deliveries`, `stripe_events`, `subscriptions` | Nenhum: só o servidor |
+| `transactional_email_deliveries`, `stripe_events`, `subscriptions`, `customer_invoices` | Nenhum: só o servidor |
 
 Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
 
-Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_path` têm de estar na pasta `businesses/<id do negócio>/`. No Storage, cada utilizador só carrega ficheiros para os seus negócios ou para rascunhos, e só apaga os seus.
+Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_path` têm de estar na pasta `businesses/<id do negócio>/`. No Storage, cada utilizador só carrega ficheiros para os seus negócios ou para rascunhos, e só apaga os seus. `business_draft_images.path` tem de estar em `drafts/<id do rascunho>/`. O bucket `business-media` só aceita WebP, JPEG e PNG até 5 MB, e a lista de ficheiros não é pública (as imagens abrem na mesma pelo endereço).
+
+Quem reivindica só pode criar pedidos `pending` e cancelá-los. O dono de um negócio só pode mudar o `status` dos pedidos de orçamento. Visitantes sem sessão não têm permissão de escrita em nenhuma tabela.
 
 ### Colunas de `businesses`
 
