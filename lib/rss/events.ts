@@ -123,7 +123,14 @@ export function parseMontijoEvents(xml: string): MontijoRssEvent[] {
     const sourceGuid = normalizeGuid(item.guid) ?? sourceUrl;
     const descriptionHtml = item.description?.trim() ?? "";
 
-    if (!title || !sourceUrl || !sourceGuid || !item.pubDate) {
+    // O endereço é usado num link: só http(s), nunca "javascript:".
+    if (
+      !title ||
+      !sourceUrl ||
+      !/^https?:\/\//i.test(sourceUrl) ||
+      !sourceGuid ||
+      !item.pubDate
+    ) {
       return [];
     }
 

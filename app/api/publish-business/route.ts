@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 
+import {
+  hoursAgo,
+  isDraftTooLarge,
+  MAX_BUSINESSES_PER_DAY
+} from "@/lib/abuse-limits";
 import { moveDraftAssets, publishBusiness } from "@/lib/helpers";
 import { sendBusinessPublishedEmailOnce } from "@/lib/resend/sendBusinessPublishedEmailOnce";
 import { sendNewBusinessNotificationEmailOnce } from "@/lib/resend/sendNewBusinessNotificationEmailOnce";
@@ -67,6 +72,30 @@ export async function POST(req: Request) {
         { error: "Não foi possível publicar o negócio." },
         { status: 400 }
       );
+    }
+
+    if (isDraftTooLarge(draft.data)) {
+      return NextResponse.json(
+        { error: "O formulário tem demasiado texto ou demasiadas imagens." },
+        { status: 400 }
+      );
+    }
+
+    if (user.id !== process.env.ADMIN_USER_ID) {
+      const { count, error: countError } = await supabaseAdmin
+        .from("businesses")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", hoursAgo(24));
+
+      if (!countError && (count ?? 0) >= MAX_BUSINESSES_PER_DAY) {
+        return NextResponse.json(
+          {
+            error: `Só pode publicar ${MAX_BUSINESSES_PER_DAY} negócios por dia. Tente novamente amanhã.`
+          },
+          { status: 429 }
+        );
+      }
     }
 
     /**

@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
+import {
+  hoursAgo,
+  MAX_QUOTE_CONFIRMATIONS_PER_DAY,
+  MAX_QUOTE_REQUESTS_PER_HOUR
+} from "@/lib/abuse-limits";
 import { quoteRequestSchema } from "@/lib/quote-request";
 import { sendQuoteRequestConfirmationEmailOnce } from "@/lib/resend/sendQuoteRequestConfirmationEmailOnce";
 import { sendQuoteRequestNotificationEmail } from "@/lib/resend/sendQuoteRequestNotificationEmail";
@@ -13,6 +18,18 @@ function getRequesterHash(request: Request) {
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "montra-montijo";
 
   return createHash("sha256").update(`${secret}:${address}`).digest("hex");
+}
+
+/** Evita que usem o formulário para encher de emails a caixa de outra pessoa. */
+async function canConfirmTo(email: string) {
+  const { count, error } = await supabaseAdmin
+    .from("business_quote_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("requester_email", email)
+    .gte("created_at", hoursAgo(24));
+
+  // O pedido atual já está guardado e entra na contagem.
+  return Boolean(error) || (count ?? 0) <= MAX_QUOTE_CONFIRMATIONS_PER_DAY;
 }
 
 export async function POST(request: Request) {
@@ -57,6 +74,20 @@ export async function POST(request: Request) {
       .gte("created_at", rateLimitStart);
 
     if (!rateLimitError && (count ?? 0) >= 3) {
+      return NextResponse.json(
+        { error: "Foram enviados vários pedidos. Tente novamente mais tarde." },
+        { status: 429 }
+      );
+    }
+
+    // Sem olhar ao negócio, para ninguém enviar o mesmo pedido a todos.
+    const { count: hourlyCount, error: hourlyError } = await supabaseAdmin
+      .from("business_quote_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("requester_ip_hash", requesterIpHash)
+      .gte("created_at", hoursAgo(1));
+
+    if (!hourlyError && (hourlyCount ?? 0) >= MAX_QUOTE_REQUESTS_PER_HOUR) {
       return NextResponse.json(
         { error: "Foram enviados vários pedidos. Tente novamente mais tarde." },
         { status: 429 }
@@ -113,7 +144,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (parsed.data.email) {
+    if (parsed.data.email && (await canConfirmTo(parsed.data.email))) {
       try {
         await sendQuoteRequestConfirmationEmailOnce({
           requestId: quoteRequest.id,
