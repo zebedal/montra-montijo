@@ -45,10 +45,3 @@ join public.categories as old_category on old_category.slug = moves.old_slug
 join public.categories as new_category on new_category.slug = moves.new_slug
 where businesses.slug = moves.business_slug
   and businesses.category_id = old_category.id;
-
--- "Lojas locais" era genérica e nunca teve negócios.
-delete from public.categories
-where slug = 'lojas-locais'
-  and not exists (
-    select 1 from public.businesses where businesses.category_id = categories.id
-  );

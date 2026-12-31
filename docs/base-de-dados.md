@@ -90,7 +90,9 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261230123415_enable_rls_on_exposed_tables`
 - `20261230123416_add_offer_campaign_type`, que aplicou o conteúdo de `20260728190000_add_offer_campaign_type.sql`
 - `20261230124034_protect_business_plans_and_media`
-- `add_missing_categories`, que aplicou o conteúdo de `20261231073000_add_missing_categories.sql`
+- `20261231073222_add_missing_categories`
+
+`20261231073500_remove_generic_stores_category.sql` ainda não foi aplicada: apaga a categoria "Lojas locais", que está vazia.
 
 Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
 
