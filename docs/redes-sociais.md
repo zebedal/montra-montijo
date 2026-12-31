@@ -2,6 +2,10 @@
 
 A rota `/api/cron/publish-social-posts` publica na página de Facebook e na conta de Instagram da Montra o que estiver aprovado para o dia. Corre às 17:00 e às 19:00 UTC; no plano Hobby, a Vercel pode atrasar até 59 minutos. A segunda passagem só publica o que falhou na primeira.
 
+## Fotografias
+
+Uma publicação sobre um negócio leva sempre uma fotografia real dele. Usa só as que o dono pôs na ficha: não servem as fichas que ainda são da Montra, nem imagens tiradas do site, do Google ou das redes do negócio. Os termos autorizam a mostrar essas imagens enquanto a ficha estiver ativa. Por isso, se o dono apagar a fotografia, a publicação não sai. Evita fotografias em que se reconheçam clientes.
+
 ## Acrescentar uma publicação
 
 1. Junta a publicação a `lib/social/posts.ts`, com `approved: false`.

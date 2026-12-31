@@ -60,8 +60,9 @@ export async function GET(request: NextRequest) {
   if (post.business) {
     const { data, error } = await supabaseAdmin
       .from("businesses")
-      .select("user_id")
+      .select("user_id, business_images!inner(url)")
       .eq("slug", post.business.slug)
+      .eq("business_images.url", post.image.photo)
       .eq("is_visible", true)
       .maybeSingle();
 
@@ -74,9 +75,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Quem pediu para sair, ou foi escondido, não é publicado.
+    // Quem saiu, foi escondido ou apagou a fotografia da ficha não é publicado.
     if (!data) {
-      return NextResponse.json({ skipped: "O negócio já não está visível." });
+      return NextResponse.json({
+        skipped: "O negócio ou a fotografia já não estão na ficha."
+      });
     }
 
     canBeClaimed = data.user_id === process.env.ADMIN_USER_ID;

@@ -12,7 +12,7 @@ const post = {
   approved: true,
   business: { slug: "cafe-teste", name: "Café Teste", instagram: "cafeteste" },
   text: "Primeira linha.\n\nSegunda.",
-  image: { icon: "Coffee", category: "Café", facts: [] }
+  image: { photo: "businesses/1/images/1.webp", headline: "Título" }
 };
 
 test("só sai o que está aprovado para o próprio dia", () => {
@@ -64,5 +64,11 @@ test("as publicações guardadas são válidas", () => {
 
     const caption = buildCaption({ post: item, network: "instagram", siteUrl, canBeClaimed: true });
     assert.ok(caption.length <= 2200, item.id);
+  }
+});
+
+test("as publicações sobre negócios usam uma fotografia da própria ficha", () => {
+  for (const { id, business, image } of SOCIAL_POSTS) {
+    if (business) assert.match(image.photo, /^businesses\/[^/]+\/images\//, id);
   }
 });
