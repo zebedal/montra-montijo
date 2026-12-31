@@ -223,7 +223,7 @@ test("as opções rápidas escolhem uma por linha e dão nome ao pedido", () => 
   assert.equal(toggleDetail("limpezas", both, "Loja"), "Loja, Todas as semanas");
   assert.equal(toggleDetail("limpezas", both, "Casa"), "Todas as semanas");
   const request = { service: "limpezas", description: " ", details: both };
-  assert.equal(getRequestTitle(request), both);
+  assert.equal(getRequestTitle(request), "Casa, todas as semanas");
   assert.equal(getRequestTitle({ ...request, details: "" }), "Limpezas");
 });
 
