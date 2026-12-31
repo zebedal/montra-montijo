@@ -6,14 +6,18 @@ import {
   buildServiceRequestEmail,
   buildServiceRequestFollowUpEmail
 } from "../lib/emails/service-request";
+import { categoryIcons } from "../lib/category-icons";
 import { getRequestRecipients } from "../lib/service-request-routing";
+import { summarizeRecipients } from "../lib/service-request-tracking";
 import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
   getStepErrors,
+  isHealthRequest,
   isServiceRequestPreviewEnabled,
-  parseRequestContact,
+  parseRequestPhone,
   parseServiceRequestDraft,
+  REQUEST_SERVICES,
   suggestServices
 } from "../lib/service-request";
 
@@ -23,7 +27,8 @@ const complete = {
   locality: "Montijo",
   timing: "this_month",
   name: "Ana",
-  contact: "912 345 678"
+  phone: "912 345 678",
+  email: ""
 };
 
 test("os pedidos ficam escondidos no site público", () => {
@@ -45,7 +50,18 @@ test("o texto livre sugere o serviço certo", () => {
     ["Fiquei sem luz na cozinha", "eletricidade"],
     ["o carro faz barulho a travar", "oficinas"],
     ["Limpar o quintal", "limpezas"],
-    ["Ecrã do telemóvel partido", "informatica-telemoveis"]
+    ["Ecrã do telemóvel partido", "informatica-telemoveis"],
+    ["Arranjar a máquina de lavar", "eletrodomesticos"],
+    ["Limpar o ar-condicionado", "ar-condicionado"],
+    ["Mudança de óleo", "oficinas"],
+    ["Perdi as chaves de casa", "serralharia-chaves"],
+    ["Arranjar a torneira", "canalizacao"],
+    ["Alguém para passear a cadela", "animais"],
+    ["Preciso de uma ama para o meu filho", "apoio-idosos-criancas"],
+    ["Quem passa a ferro? Procuro engomadoria", "engomar-lavandaria"],
+    ["Instalar um painel solar", "eletricidade"],
+    ["Pintura para amanhã", "pintura"],
+    ["Procuro o pintor mais barato", "pintura"]
   ];
   cases.forEach(([text, slug]) =>
     assert.equal(suggestServices(text)[0]?.slug, slug, text)
@@ -54,18 +70,46 @@ test("o texto livre sugere o serviço certo", () => {
   assert.deepEqual(suggestServices(" !? "), []);
 });
 
-test("o mesmo campo aceita telefone ou email", () => {
-  assert.deepEqual(parseRequestContact("+351 912345678"), {
-    type: "phone",
-    value: "912 345 678"
+test("cada tipo de serviço tem ícone e o exemplo sugere-o", () => {
+  REQUEST_SERVICES.forEach(({ slug, example, keywords }) => {
+    assert.ok(categoryIcons[slug], slug);
+    if (keywords.length > 0 && slug !== "apoio-idosos-criancas") {
+      assert.equal(suggestServices(example)[0]?.slug, slug, example);
+    }
   });
-  assert.deepEqual(parseRequestContact(" Ana@Example.com "), {
-    type: "email",
-    value: "ana@example.com"
-  });
-  ["", "91234567", "123456789", "ana@", "912345678 ana"].forEach((value) =>
-    assert.equal(parseRequestContact(value), null, value)
+  const slugs = REQUEST_SERVICES.map(({ slug }) => slug);
+  assert.equal(new Set(slugs).size, slugs.length);
+});
+
+test("os pedidos de saúde são encaminhados para fora do formulário", () => {
+  assert.ok(isHealthRequest("Procuro uma fisioterapeuta"));
+  assert.ok(!isHealthRequest("Preciso de um mecânico"));
+});
+
+test("o telefone é obrigatório e o email facultativo", () => {
+  assert.equal(parseRequestPhone("+351 912345678"), "912 345 678");
+  ["", "91234567", "123456789", "ana@example.com", "912345678 ana"].forEach(
+    (value) => assert.equal(parseRequestPhone(value), null, value)
   );
+  assert.deepEqual(getStepErrors(3, { ...complete, email: "" }), {});
+  assert.deepEqual(getStepErrors(3, { ...complete, email: " ana@example.com " }), {});
+  assert.deepEqual(Object.keys(getStepErrors(3, { ...complete, email: "ana@" })), ["email"]);
+});
+
+test("a pessoa só vê o nome de quem a vai contactar", () => {
+  const summary = summarizeRecipients([
+    { name: "A", hasSeenContact: true, response: "will_contact" },
+    { name: "B", hasSeenContact: true, response: null },
+    { name: "C", hasSeenContact: false, response: "declined" },
+    { name: "D", hasSeenContact: false, response: null }
+  ]);
+  assert.deepEqual(summary, {
+    sent: 4,
+    seen: 3,
+    contacting: ["A"],
+    allDeclined: false
+  });
+  assert.equal(summarizeRecipients([]).allDeclined, false);
 });
 
 test("não se salta um passo com dados em falta", () => {
@@ -73,15 +117,15 @@ test("não se salta um passo com dados em falta", () => {
   assert.equal(getAllowedStep(3, { ...complete, locality: "" }), 2);
   assert.equal(getAllowedStep(3, complete), 3);
   assert.equal(getAllowedStep(Number.NaN, complete), 1);
-  assert.deepEqual(Object.keys(getStepErrors(3, { ...complete, contact: "x" })), [
-    "contact"
+  assert.deepEqual(Object.keys(getStepErrors(3, { ...complete, phone: "x" })), [
+    "phone"
   ]);
 });
 
 test("um rascunho estragado não parte o formulário", () => {
   assert.equal(parseServiceRequestDraft("{"), null);
   assert.equal(parseServiceRequestDraft("null"), null);
-  assert.deepEqual(parseServiceRequestDraft('{"name":"Ana","contact":5}'), {
+  assert.deepEqual(parseServiceRequestDraft('{"name":"Ana","phone":5}'), {
     ...EMPTY_SERVICE_REQUEST,
     name: "Ana"
   });
@@ -115,14 +159,15 @@ test("no lançamento, todos os negócios com dono recebem ao mesmo tempo", () =>
 
 test("os emails protegem o que a pessoa escreveu", () => {
   const request = { ...complete, description: "<script>x</script>", name: "<b>Ana</b>" };
-  const email = buildServiceRequestEmail(request, "Tintas & Filhos");
+  const email = buildServiceRequestEmail(request, "Tintas & Filhos", "https://example.com/n");
   assert.ok(!email.html.includes("<script>"));
   assert.ok(!email.html.includes("<b>Ana"));
-  assert.ok(email.html.includes("tel:+351912345678"));
+  assert.ok(!email.html.replace(/\D/g, "").includes("912345678"), "sem telefone");
+  assert.ok(email.html.includes("https://example.com/n"));
 
   const followUp = buildServiceRequestFollowUpEmail(request, [
     { name: "A & B", phone: "212 345 678" }
-  ]);
+  ], "https://example.com/p");
   assert.ok(!followUp.html.includes("<script>"));
   assert.ok(followUp.html.includes("tel:212345678"));
 });

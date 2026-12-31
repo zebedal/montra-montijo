@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import CollectionPageJsonLd from "@/components/seo/CollectionPageJsonLd";
 import {
-  getRequestService,
+  getRequestServiceByCategory,
   isServiceRequestPreviewEnabled
 } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
@@ -110,7 +110,7 @@ export default async function CategoryPage({ params }: Props) {
   const businesses = await getCategoryBusinesses(category.slug);
 
   const requestService = isServiceRequestPreviewEnabled()
-    ? getRequestService(category.slug)
+    ? getRequestServiceByCategory(category.slug)
     : null;
 
   const siteUrl = getSiteUrl();

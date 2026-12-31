@@ -16,105 +16,306 @@ export function isServiceRequestPreviewEnabled(
     : env.NODE_ENV !== "production";
 }
 
+export const REQUEST_SERVICE_GROUPS = [
+  "Casa e jardim",
+  "Carro e aparelhos",
+  "Família e animais",
+  "Festas e imagem",
+  "Documentos e seguros"
+] as const;
+
 export type RequestService = {
-  /** Igual ao `slug` da categoria. */
+  /** Igual ao `slug` da categoria principal, quando existe. */
   slug: string;
   label: string;
+  /** Vazio só em "Outro serviço". */
+  group: (typeof REQUEST_SERVICE_GROUPS)[number] | null;
+  /** Categorias que recebem o pedido. Sem nenhuma, a Montra escolhe à mão. */
+  categories: string[];
   example: string;
   /** Inícios de palavras, sem acentos. Com espaço, procura a expressão. */
   keywords: string[];
 };
 
-/** Só categorias em que faz sentido pedir o mesmo a vários negócios. */
+/** Para nunca perder um pedido que não cabe nos outros tipos. */
+export const OTHER_REQUEST_SERVICE: RequestService = {
+  slug: "outro",
+  label: "Outro serviço",
+  group: null,
+  categories: [],
+  example: "Afinar um piano",
+  keywords: []
+};
+
+/**
+ * Os primeiros aparecem logo no formulário; os restantes em "Ver todos". A
+ * ordem segue os pedidos de 2026 em grupos do Montijo no Facebook.
+ */
 export const REQUEST_SERVICES: RequestService[] = [
+  {
+    slug: "construcao-remodelacoes",
+    label: "Obras e remodelações",
+    group: "Casa e jardim",
+    categories: ["construcao-remodelacoes"],
+    example: "Quero remodelar a casa de banho",
+    keywords: ["obra", "remodel", "renov", "constru", "azulej", "pladur", "telhado", "pavimento", "ladrilh", "pedreiro", "mosaico", "impermeabiliz", "demoli"]
+  },
+  {
+    slug: "limpezas",
+    label: "Limpezas",
+    group: "Casa e jardim",
+    categories: ["limpezas"],
+    example: "Limpeza da casa, uma vez por semana",
+    keywords: ["limp", "aspirar"]
+  },
   {
     slug: "canalizacao",
     label: "Canalização",
+    group: "Casa e jardim",
+    categories: ["canalizacao"],
     example: "Tenho uma torneira a pingar na cozinha",
     keywords: ["canaliz", "torneir", "cano", "esgot", "sanita", "autoclism", "entupi", "desentup", "esquentador", "fuga de agua", "ralo", "lavatorio"]
   },
   {
     slug: "eletricidade",
     label: "Eletricidade",
+    group: "Casa e jardim",
+    categories: ["eletricidade"],
     example: "Preciso de instalar duas tomadas na sala",
-    keywords: ["eletric", "electric", "tomada", "disjuntor", "curto", "candeeiro", "interruptor", "quadro eletrico", "sem luz", "luzes"]
-  },
-  {
-    slug: "pintura",
-    label: "Pintura",
-    example: "Quero pintar a sala e o corredor",
-    keywords: ["pint", "tinta"]
-  },
-  {
-    slug: "construcao-remodelacoes",
-    label: "Obras e remodelações",
-    example: "Quero remodelar a casa de banho",
-    keywords: ["obra", "remodel", "renov", "constru", "azulej", "pladur", "telhado", "pavimento", "ladrilh", "pedreiro", "mosaico"]
-  },
-  {
-    slug: "reparacoes",
-    label: "Reparações em casa",
-    example: "Preciso de arranjar um estore",
-    keywords: ["estore", "arranj", "repar", "fechadura", "montar", "montagem", "prateleira", "dobradica", "persiana"]
-  },
-  {
-    slug: "limpezas",
-    label: "Limpezas",
-    example: "Limpeza da casa, uma vez por semana",
-    keywords: ["limp", "aspirar", "engomar"]
-  },
-  {
-    slug: "jardinagem",
-    label: "Jardinagem",
-    example: "Cortar a relva e podar duas árvores",
-    keywords: ["jardi", "relva", "poda", "sebe", "arvore", "quintal", "rega"]
-  },
-  {
-    slug: "mudancas",
-    label: "Mudanças",
-    example: "Mudança de um T2 dentro do Montijo",
-    keywords: ["mudanca", "mudar de casa", "transportar", "transporte"]
-  },
-  {
-    slug: "oficinas",
-    label: "Oficinas",
-    example: "O carro faz barulho a travar",
-    keywords: ["carro", "automovel", "travo", "travar", "oleo", "motor", "embraiagem", "mecanic", "oficina", "revisao", "mota", "inspecao"]
-  },
-  {
-    slug: "informatica-telemoveis",
-    label: "Informática e telemóveis",
-    example: "Trocar o ecrã partido do telemóvel",
-    keywords: ["computador", "portatil", "telemovel", "ecra", "impressora", "informatic", "tablet", "wifi", "virus"]
-  },
-  {
-    slug: "fotografia",
-    label: "Fotografia",
-    example: "Fotógrafo para um batizado em maio",
-    keywords: ["fotograf", "fotos"]
+    keywords: ["eletricid", "eletricist", "electric", "tomada", "disjuntor", "curto circuito", "candeeiro", "interruptor", "quadro eletrico", "sem luz", "luzes", "paineis solares", "alarme", "painel solar"]
   },
   {
     slug: "eventos",
     label: "Festas e eventos",
+    group: "Festas e imagem",
+    categories: ["eventos", "dj"],
     example: "Festa de anos para 20 crianças",
-    keywords: ["festa", "evento", "casamento", "batizado", "aniversario", "insuflav", "catering"]
+    keywords: ["festa", "evento", "casamento", "batizado", "aniversario", "insuflav", "catering", "dj", "bolo", "salgados", "espaco para"]
+  },
+  {
+    slug: "mudancas",
+    label: "Mudanças e transportes",
+    group: "Casa e jardim",
+    categories: ["mudancas"],
+    example: "Mudança de um T2 dentro do Montijo",
+    keywords: ["mudanca", "mudar de casa", "transport"]
+  },
+  {
+    slug: "engomar-lavandaria",
+    label: "Engomar e lavandaria",
+    group: "Casa e jardim",
+    categories: ["lavandarias"],
+    example: "Passar a ferro um cesto de roupa por semana",
+    keywords: ["engom", "passar a ferro", "passar roupa", "lavandaria", "lavar roupa", "lavar tapete"]
+  },
+  {
+    slug: "apoio-idosos-criancas",
+    label: "Apoio a idosos e crianças",
+    group: "Família e animais",
+    categories: [],
+    example: "Companhia para a minha mãe durante a tarde",
+    keywords: ["idos", "bebe", "babysit", "baby sit", "cuidador", "crianca", "acamad", "apoio domiciliario", "ama "]
+  },
+  {
+    slug: "pintura",
+    label: "Pintura",
+    group: "Casa e jardim",
+    categories: ["pintura"],
+    example: "Quero pintar a sala e o corredor",
+    keywords: ["pint", "tinta"]
+  },
+  {
+    slug: "jardinagem",
+    label: "Jardinagem",
+    group: "Casa e jardim",
+    categories: ["jardinagem"],
+    example: "Cortar a relva e podar duas árvores",
+    keywords: ["jardi", "relva", "poda", "sebe", "arvore", "quintal", "rega", "terreno"]
+  },
+  {
+    slug: "reparacoes",
+    label: "Reparações em casa",
+    group: "Casa e jardim",
+    categories: ["reparacoes"],
+    example: "Montar uma prateleira e fixar um espelho",
+    keywords: ["arranj", "repar", "montar", "montagem", "prateleira", "dobradica"]
+  },
+  {
+    slug: "janelas-estores",
+    label: "Janelas e estores",
+    group: "Casa e jardim",
+    categories: [],
+    example: "O estore do quarto não sobe",
+    keywords: ["janela", "estore", "persiana", "marquise", "caixilh", "mosquiteir", "vidro", "vidrac", "fechar varanda", "fechar a varanda"]
+  },
+  {
+    slug: "serralharia-chaves",
+    label: "Serralharia e chaves",
+    group: "Casa e jardim",
+    categories: [],
+    example: "Fiquei com a porta trancada",
+    keywords: ["serralh", "fechadura", "chave", "trancad", "portao", "portoes", "corrimao", "gradeamento", "solda", "abrir a porta", "abrir porta"]
+  },
+  {
+    slug: "carpintaria-moveis",
+    label: "Carpintaria e móveis",
+    group: "Casa e jardim",
+    categories: [],
+    example: "Quero um roupeiro à medida",
+    keywords: ["carpint", "marcen", "movel", "moveis", "armario", "roupeiro", "soalho", "rodape", "madeira"]
+  },
+  {
+    slug: "ar-condicionado",
+    label: "Ar condicionado e aquecimento",
+    group: "Casa e jardim",
+    categories: [],
+    example: "Instalar ar condicionado no quarto",
+    keywords: ["ar condicionado", "climatiz", "aquecimento", "bomba de calor", "caldeira", "lareira", "recuperador de calor"]
+  },
+  {
+    slug: "desinfestacao",
+    label: "Desinfestação",
+    group: "Casa e jardim",
+    categories: [],
+    example: "Tenho baratas na cozinha",
+    keywords: ["desinfest", "desbarat", "baratas", "rato", "praga", "formiga", "percevejo", "vespa", "pulga"]
+  },
+  {
+    slug: "eletrodomesticos",
+    label: "Eletrodomésticos",
+    group: "Carro e aparelhos",
+    categories: [],
+    example: "A máquina de lavar não centrifuga",
+    keywords: ["eletrodomestic", "frigorific", "maquina de lavar", "maquina da roupa", "maquina da loica", "maquina de secar", "forno", "fogao", "microondas", "micro ondas", "arca", "exaustor", "televis"]
+  },
+  {
+    slug: "informatica-telemoveis",
+    label: "Informática e telemóveis",
+    group: "Carro e aparelhos",
+    categories: ["informatica-telemoveis"],
+    example: "Trocar o ecrã partido do telemóvel",
+    keywords: ["computador", "portatil", "telemovel", "telemoveis", "ecra", "impressora", "informatic", "tablet", "wifi", "virus"]
+  },
+  {
+    slug: "oficinas",
+    label: "Oficinas",
+    group: "Carro e aparelhos",
+    categories: ["oficinas"],
+    example: "O carro faz barulho a travar",
+    keywords: ["carro", "automovel", "travo", "travar", "oleo", "mudanca de oleo", "motor", "embraiagem", "mecanic", "oficina", "revisao", "mota", "inspecao", "reboque", "bate chapa"]
+  },
+  {
+    slug: "pneus",
+    label: "Pneus",
+    group: "Carro e aparelhos",
+    categories: ["pneus"],
+    example: "Trocar os quatro pneus do carro",
+    keywords: ["pneu", "alinhamento da direcao", "jantes"]
   },
   {
     slug: "explicacoes",
-    label: "Explicações",
+    label: "Explicações e aulas",
+    group: "Família e animais",
+    categories: ["explicacoes", "centros-estudo"],
     example: "Explicações de Matemática do 9.º ano",
-    keywords: ["explica", "matematica", "exame", "estudar"]
+    keywords: ["explica", "matematica", "exame nacional", "estudar", "aula", "professor", "centro de estudo"]
+  },
+  {
+    slug: "animais",
+    label: "Animais",
+    group: "Família e animais",
+    categories: [],
+    example: "Passear o cão durante a semana",
+    keywords: ["cao", "caes", "cadela", "gato", "gata", "animal", "animais", "tosquia", "petsit", "pet sit", "canin"]
+  },
+  {
+    slug: "costura",
+    label: "Costura e arranjos",
+    group: "Família e animais",
+    categories: [],
+    example: "Fazer a bainha de umas calças",
+    keywords: ["costur", "bainha", "vestido", "calcas", "alfaiat", "modista", "cortinad"]
+  },
+  {
+    slug: "fotografia",
+    label: "Fotografia e vídeo",
+    group: "Festas e imagem",
+    categories: ["fotografia", "video"],
+    example: "Fotógrafo para um batizado em maio",
+    keywords: ["fotograf", "fotos", "video", "filmar", "filmagem"]
+  },
+  {
+    slug: "graficas-publicidade",
+    label: "Gráficas e publicidade",
+    group: "Festas e imagem",
+    categories: ["graficas-publicidade"],
+    example: "Cem cartões de visita para o meu negócio",
+    keywords: ["grafica", "cartoes de visita", "flyer", "folheto", "panfleto", "lona", "estampa", "imprimir", "logotipo"]
   },
   {
     slug: "contabilidade",
     label: "Contabilidade",
+    group: "Documentos e seguros",
+    categories: ["contabilidade"],
     example: "Contabilista para uma pequena empresa",
     keywords: ["contabil", "irs", "iva", "impostos", "recibos verdes"]
-  }
+  },
+  {
+    slug: "advogados-solicitadores",
+    label: "Advogados e solicitadores",
+    group: "Documentos e seguros",
+    categories: ["advogados-solicitadores"],
+    example: "Ajuda com os papéis de uma herança",
+    keywords: ["advogad", "solicitador", "divorcio", "heranca", "testamento", "escritura"]
+  },
+  {
+    slug: "seguros",
+    label: "Seguros",
+    group: "Documentos e seguros",
+    categories: ["seguros"],
+    example: "Seguro para a casa",
+    keywords: ["seguro"]
+  },
+  {
+    slug: "cabelo-maquilhagem",
+    label: "Cabelo e maquilhagem",
+    group: "Festas e imagem",
+    categories: ["cabeleireiros", "estetica"],
+    example: "Penteado e maquilhagem para uma noiva",
+    keywords: ["cabel", "pentead", "maquilh", "manicure", "unhas"]
+  },
+  OTHER_REQUEST_SERVICE
 ];
+
+export const POPULAR_REQUEST_SERVICES = REQUEST_SERVICES.slice(0, 8);
+
+const HEALTH_WORDS =
+  /^(medic[oa]s?|consultas?|fisioterap|podolog|dentista|psicolog|endocrin|dermatolog|enfermeir|nutricion|ginecolog|pediatr|ortoped|cardiolog|oftalmolog)/;
+
+/** Pedidos de saúde não devem passar por aqui: o texto teria dados de saúde. */
+export function isHealthRequest(text: string) {
+  return normalizeText(text)
+    .split(/[^a-z0-9]+/)
+    .some((word) => HEALTH_WORDS.test(word));
+}
 
 export function getRequestService(slug: string | null | undefined) {
   return REQUEST_SERVICES.find((service) => service.slug === slug) ?? null;
+}
+
+export function getRequestServiceByCategory(categorySlug: string) {
+  return (
+    REQUEST_SERVICES.find(({ categories }) =>
+      categories.includes(categorySlug)
+    ) ?? null
+  );
+}
+
+/** "negócios de pintura", para usar a meio de uma frase. */
+export function getServiceBusinessesLabel(service: RequestService) {
+  return service.slug === OTHER_REQUEST_SERVICE.slug
+    ? "negócios que façam este serviço"
+    : `negócios de ${service.label.toLocaleLowerCase("pt-PT")}`;
 }
 
 /** Sugere serviços a partir do que a pessoa escreveu, do mais ao menos provável. */
@@ -126,43 +327,47 @@ export function suggestServices(text: string, limit = 3): RequestService[] {
   const phrase = ` ${normalized} `;
 
   return REQUEST_SERVICES.map((service) => {
-    // A primeira palavra reconhecida costuma ser a ação: "pintar", "limpar".
-    const positions = service.keywords.flatMap((keyword) => {
-      if (keyword.includes(" ")) {
-        const index = phrase.indexOf(` ${keyword}`);
-        return index < 0
-          ? []
-          : [phrase.slice(0, index).split(" ").filter(Boolean).length];
-      }
-      const index = words.findIndex((word) => word.startsWith(keyword));
-      return index < 0 ? [] : [index];
+    let score = 0;
+    let first = Infinity;
+    service.keywords.forEach((keyword) => {
+      const isPhrase = keyword.includes(" ");
+      const index = isPhrase
+        ? phrase.indexOf(` ${keyword}`)
+        : words.findIndex((word) => word.startsWith(keyword));
+      if (index < 0) return;
+      // Uma expressão ("ar condicionado") diz mais do que uma palavra solta.
+      score += isPhrase ? 2 : 1;
+      first = Math.min(
+        first,
+        isPhrase
+          ? phrase.slice(0, index).split(" ").filter(Boolean).length
+          : index
+      );
     });
-    return { service, hits: positions.length, first: Math.min(...positions) };
+    return { service, score, first };
   })
-    .filter(({ hits }) => hits > 0)
-    .sort((a, b) => b.hits - a.hits || a.first - b.first)
+    .filter(({ score }) => score > 0)
+    .sort(
+      (a, b) =>
+        // "Arranjar" e "montar" servem para tudo: só contam se não houver melhor.
+        Number(a.service.slug === "reparacoes") -
+          Number(b.service.slug === "reparacoes") ||
+        b.score - a.score ||
+        a.first - b.first
+    )
     .slice(0, limit)
     .map(({ service }) => service);
 }
 
-export type RequestContact = { type: "phone" | "email"; value: string };
-
-/** Um só campo para telefone ou email: percebe qual dos dois foi escrito. */
-export function parseRequestContact(input: string): RequestContact | null {
+/** Número português com 9 algarismos, com ou sem indicativo. */
+export function parseRequestPhone(input: string) {
   const value = input.trim();
-  if (value.length > 160) return null;
+  if (value.length > 30 || /[^\d\s+().-]/.test(value)) return null;
 
-  if (value.includes("@")) {
-    return z.string().email().safeParse(value).success
-      ? { type: "email", value: value.toLowerCase() }
-      : null;
-  }
-
-  if (/[^\d\s+().-]/.test(value)) return null;
   const digits = value.replace(/\D/g, "").replace(/^(00)?351(?=\d{9}$)/, "");
-  if (!/^[239]\d{8}$/.test(digits)) return null;
-
-  return { type: "phone", value: digits.replace(/(\d{3})(?=\d)/g, "$1 ") };
+  return /^[239]\d{8}$/.test(digits)
+    ? digits.replace(/(\d{3})(?=\d)/g, "$1 ")
+    : null;
 }
 
 export const requestNeedSchema = z.object({
@@ -187,12 +392,16 @@ export const requestContactSchema = z.object({
     .trim()
     .min(2, "Escreva o seu nome.")
     .max(120, "O nome não pode ter mais de 120 caracteres."),
-  contact: z
+  phone: z
     .string()
     .refine(
-      (value) => parseRequestContact(value),
-      "Escreva um telefone com 9 algarismos ou um email válido."
-    )
+      (value) => parseRequestPhone(value),
+      "Escreva um telefone com 9 algarismos."
+    ),
+  email: z.union([
+    z.string().trim().length(0),
+    z.string().trim().max(160).email()
+  ], { message: "Confirme o email ou deixe em branco." })
 });
 
 export type ServiceRequestDraft = {
@@ -201,7 +410,8 @@ export type ServiceRequestDraft = {
   locality: string;
   timing: string;
   name: string;
-  contact: string;
+  phone: string;
+  email: string;
 };
 
 export type ServiceRequestErrors = Partial<
@@ -214,7 +424,8 @@ export const EMPTY_SERVICE_REQUEST: ServiceRequestDraft = {
   locality: "",
   timing: "",
   name: "",
-  contact: ""
+  phone: "",
+  email: ""
 };
 
 export const REQUEST_STEPS = [

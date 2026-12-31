@@ -32,7 +32,7 @@ export default function RequestStarter() {
   return (
     <section
       aria-labelledby="request-starter-title"
-      className="border-b border-brand-line bg-brand-sand"
+      className="border-b border-green-200 bg-brand-mint"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-12">
         <div>

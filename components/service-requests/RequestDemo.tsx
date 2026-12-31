@@ -10,26 +10,34 @@ import { readRequest } from "@/components/service-requests/draft-storage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  buildServiceRequestConfirmationEmail,
   buildServiceRequestEmail,
   buildServiceRequestFollowUpEmail,
   type RequestAlternative
 } from "@/lib/emails/service-request";
 import {
   EMPTY_SERVICE_REQUEST,
-  parseRequestContact
+  getServiceBusinessesLabel,
+  type RequestService
 } from "@/lib/service-request";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { id: "aprovar", label: "1. A Montra aprova" },
-  { id: "negocio", label: "2. O negócio recebe" },
-  { id: "seguimento", label: "3. Dois dias depois" }
+  { id: "confirmacao", label: "1. Confirmação" },
+  { id: "aprovar", label: "2. A Montra aprova" },
+  { id: "negocio", label: "3. O negócio recebe" },
+  { id: "seguimento", label: "4. Dois dias depois" }
 ] as const;
+
+// No lançamento, cada link leva um código próprio.
+const TRACKING_URL =
+  "https://www.montramontijo.pt/pedir-orcamento/acompanhar";
+const BUSINESS_URL = "https://www.montramontijo.pt/pedir-orcamento/negocio";
 
 type TabId = (typeof TABS)[number]["id"];
 
 type Props = {
-  service: { slug: string; label: string; example: string };
+  service: RequestService;
   /** `null` quando não foi possível saber. */
   recipientCount: number | null;
   alternatives: RequestAlternative[];
@@ -53,7 +61,7 @@ function EmailFrame({ subject, html }: { subject: string; html: string }) {
 }
 
 function RequestDemo({ service, recipientCount, alternatives }: Props) {
-  const [tab, setTab] = useState<TabId>("aprovar");
+  const [tab, setTab] = useState<TabId>("confirmacao");
   const [rejected, setRejected] = useState(false);
   const [request] = useState(() => {
     const sent = readRequest("sent");
@@ -66,11 +74,12 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
           locality: "Montijo",
           timing: "this_week",
           name: "Ana (exemplo)",
-          contact: "ana@example.com"
+          phone: "210 000 000",
+          email: "ana@example.com"
         };
   });
-  const hasEmail = parseRequestContact(request.contact)?.type === "email";
-  const serviceName = service.label.toLocaleLowerCase("pt-PT");
+  const hasEmail = Boolean(request.email.trim());
+  const businessesLabel = getServiceBusinessesLabel(service);
 
   return (
     <>
@@ -98,18 +107,36 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
       </div>
 
       <div className="mt-8 max-w-2xl" aria-live="polite">
+        {tab === "confirmacao" && (
+          <>
+            <p className="mb-5 leading-7">
+              {hasEmail
+                ? "A pessoa recebe este email logo depois de enviar."
+                : "Este pedido não tem email, por isso a pessoa não recebe esta mensagem. Fica com o link que aparece depois de enviar."}
+            </p>
+            <EmailFrame
+              {...buildServiceRequestConfirmationEmail(request, TRACKING_URL)}
+            />
+          </>
+        )}
+
         {tab === "aprovar" && (
           <>
             <p className="mb-5 leading-7">
               É isto que a Montra vê antes de o pedido seguir.{" "}
-              {recipientCount !== null && (
+              {service.categories.length === 0 ? (
                 <strong>
-                  {recipientCount === 0
-                    ? `Hoje, nenhum negócio de ${serviceName} tem dono registado, por isso ninguém o receberia.`
-                    : recipientCount === 1
-                      ? `Hoje, seguiria para 1 negócio de ${serviceName}.`
-                      : `Hoje, seguiria para ${recipientCount} negócios de ${serviceName}.`}
+                  Este serviço ainda não tem categoria no site. É a Montra que
+                  escolhe para que negócios segue.
                 </strong>
+              ) : (
+                recipientCount !== null && (
+                  <strong>
+                    {recipientCount === 0
+                      ? `Hoje, não há ${businessesLabel} com dono registado, por isso ninguém o receberia.`
+                      : `Hoje, seguiria para ${recipientCount} dos ${businessesLabel}.`}
+                  </strong>
+                )
               )}
             </p>
             <RequestNote draft={request} />
@@ -155,10 +182,20 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
           <>
             <p className="mb-5 leading-7">
               Todos os negócios com dono recebem este email ao mesmo tempo, em
-              qualquer plano.
+              qualquer plano. O telefone não vai no email.{" "}
+              <Link
+                href="/pedir-orcamento/negocio"
+                className="font-semibold text-green-800 underline underline-offset-4"
+              >
+                Abrir o pedido como negócio
+              </Link>
             </p>
             <EmailFrame
-              {...buildServiceRequestEmail(request, "O seu negócio")}
+              {...buildServiceRequestEmail(
+                request,
+                "O seu negócio",
+                BUSINESS_URL
+              )}
             />
           </>
         )}
@@ -166,13 +203,16 @@ function RequestDemo({ service, recipientCount, alternatives }: Props) {
         {tab === "seguimento" && (
           <>
             <p className="mb-5 leading-7">
-              A Montra não sabe quem respondeu, por isso pergunta e dá outros
-              contactos.
+              Só segue se o pedido ainda estiver aberto.
               {!hasEmail &&
-                " Este pedido só tem telefone, por isso a pessoa não receberia este email. Os mesmos contactos aparecem-lhe logo depois de enviar."}
+                " Este pedido não tem email, por isso a pessoa não receberia esta mensagem. Os mesmos contactos aparecem-lhe logo depois de enviar."}
             </p>
             <EmailFrame
-              {...buildServiceRequestFollowUpEmail(request, alternatives)}
+              {...buildServiceRequestFollowUpEmail(
+                request,
+                alternatives,
+                TRACKING_URL
+              )}
             />
           </>
         )}

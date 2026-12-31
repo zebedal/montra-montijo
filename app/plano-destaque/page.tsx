@@ -113,8 +113,8 @@ const faqItems = [
     : []),
   ...(hasServiceRequests
     ? [
-        { question: "Como recebo pedidos de orçamento?", answer: "Quando alguém pede um serviço que o seu negócio faz, recebe o pedido e o contacto da pessoa por email. Responde diretamente, só se lhe interessar. Está incluído em todos os planos e não paga por pedido nem por contacto." },
-        { question: "Que negócios recebem esses pedidos?", answer: `Os negócios com dono registado nestas categorias: ${REQUEST_SERVICES.map((service) => service.label).join(", ")}. A Montra só põe em contacto: o preço, o pagamento e o trabalho são combinados entre o negócio e o cliente.` }
+        { question: "Como recebo pedidos de orçamento?", answer: "Quando alguém pede um serviço que o seu negócio faz, recebe um email com o pedido e abre-o para ver o contacto da pessoa. Responde diretamente, só se lhe interessar. Está incluído em todos os planos e não paga por pedido nem por contacto." },
+        { question: "Que negócios recebem esses pedidos?", answer: `Os negócios com dono registado que fazem estes serviços: ${REQUEST_SERVICES.filter((service) => service.categories.length > 0).map((service) => service.label).join(", ")}. A Montra só põe em contacto: o preço, o pagamento e o trabalho são combinados entre o negócio e o cliente.` }
       ]
     : []),
   { question: "Cada plano aplica-se a quantos negócios?", answer: "Cada subscrição está associada a um negócio. Se gerir vários negócios, pode escolher o plano adequado individualmente para cada um." }

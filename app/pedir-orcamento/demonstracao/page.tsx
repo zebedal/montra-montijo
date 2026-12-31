@@ -33,11 +33,11 @@ export default async function ServiceRequestDemoPage({ searchParams }: Props) {
 
   const supabase = await createClient();
   const [businesses, owners] = await Promise.all([
-    getBusinessesByCategory(service.slug),
+    Promise.all(service.categories.map(getBusinessesByCategory)),
     supabase
       .from("businesses")
       .select("user_id, plan, is_visible, category:categories!inner(slug)")
-      .eq("category.slug", service.slug)
+      .in("category.slug", service.categories)
       .eq("is_visible", true)
   ]);
 
@@ -52,20 +52,17 @@ export default async function ServiceRequestDemoPage({ searchParams }: Props) {
       : null;
 
   return (
-    <main className="min-h-[70vh] bg-brand-cream-soft">
+    <main className="min-h-[70vh] bg-white">
       <PreviewNotice />
       <PageContainer size="lg" className="py-10 sm:py-14">
         <h1 className="mb-7 text-3xl font-bold tracking-tight sm:text-4xl">
           O que acontece ao pedido
         </h1>
         <RequestDemo
-          service={{
-            slug: service.slug,
-            label: service.label,
-            example: service.example
-          }}
+          service={service}
           recipientCount={recipientCount}
           alternatives={businesses
+            .flat()
             .flatMap(({ name, phone }) => (phone ? [{ name, phone }] : []))
             .slice(0, 5)}
         />
