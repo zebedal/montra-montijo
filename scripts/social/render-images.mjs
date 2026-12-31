@@ -62,7 +62,7 @@ footer b{display:block;font:800 64px/1.15 A;letter-spacing:-.02em}
 <div class=sign><b>${escape(name)}</b><span>${escape(image.category)}</span></div>
 <div class=awning>${stripes}</div>
 <div class=front><div class=window>${icon(image.icon)}</div><ul>${[...image.facts, image.address].filter(Boolean).map((fact) => `<li>${escape(fact)}</li>`).join("")}</ul></div>
-<footer>${business ? "Descubra mais negócios da nossa terra" : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></footer>`;
+<footer>${business ? "Descubra mais negócios do Montijo" : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></footer>`;
 }
 
 const only = process.argv[2];

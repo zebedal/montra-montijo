@@ -56,14 +56,14 @@ export function buildCaption({
   if (network === "facebook") {
     parts.push(
       business
-        ? `Conheça este e outros negócios da nossa terra: ${link}`
+        ? `Conheça este e outros negócios do Montijo: ${link}`
         : `Saiba mais: ${link}`
     );
   } else {
     if (business?.instagram) parts.push(`📍 @${business.instagram}`);
     parts.push(
       business
-        ? "Descubra outros negócios da nossa terra em www.montramontijo.pt"
+        ? "Descubra outros negócios do Montijo em www.montramontijo.pt"
         : "Saiba mais em www.montramontijo.pt"
     );
   }
