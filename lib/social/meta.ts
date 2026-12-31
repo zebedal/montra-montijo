@@ -63,18 +63,17 @@ const PERMISSIONS = [
 /** Confirma que o token serve para publicar nas duas redes, sem publicar nada. */
 export async function checkMetaConnection(token: string) {
   const { data } = await graph<{
-    data: { is_valid: boolean; expires_at?: number; scopes?: string[] };
-  }>("debug_token", token, { input_token: token });
+    data: { permission: string; status: string }[];
+  }>("me/permissions", token, {});
   const missing = PERMISSIONS.filter(
-    (permission) => !data.scopes?.includes(permission)
+    (name) =>
+      !data.some(
+        ({ permission, status }) => permission === name && status === "granted"
+      )
   );
 
-  if (!data.is_valid || missing.length > 0) {
-    throw new Error(
-      data.is_valid
-        ? `Faltam permissões ao token da Meta: ${missing.join(", ")}.`
-        : "O token da Meta já não é válido."
-    );
+  if (missing.length > 0) {
+    throw new Error(`Faltam permissões ao token da Meta: ${missing.join(", ")}.`);
   }
 
   const page = await getMontraPage(token);
@@ -87,12 +86,6 @@ export async function checkMetaConnection(token: string) {
   // As mesmas leituras que antecedem cada publicação.
   await graph(`${page.id}/published_posts`, page.access_token, { limit: "1" });
   await graph(`${account}/media`, page.access_token, { limit: "1" });
-
-  return {
-    expires: data.expires_at
-      ? new Date(data.expires_at * 1000).toISOString().slice(0, 10)
-      : "nunca"
-  };
 }
 
 type Publication = { caption: string; imageUrl: string };

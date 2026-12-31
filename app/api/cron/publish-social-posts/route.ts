@@ -44,8 +44,8 @@ export async function GET(request: NextRequest) {
   // Nos dias sem publicação, confirma que a ligação continua boa.
   if (!post) {
     try {
-      const { expires } = await checkMetaConnection(token);
-      console.log("Ligação à Meta confirmada. Validade do token:", expires);
+      await checkMetaConnection(token);
+      console.log("Ligação à Meta confirmada.");
 
       return NextResponse.json({ skipped: "Sem publicação aprovada para hoje." });
     } catch (error) {
