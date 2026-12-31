@@ -135,13 +135,7 @@ function RequestDemo({ service, alternatives }: Props) {
           <>
             <p className="mb-5 leading-7">
               Todos os negócios do serviço com dono recebem este email ao mesmo
-              tempo, em qualquer plano. O telefone não vai no email.{" "}
-              <Link
-                href="/fazer-pedido/negocio"
-                className="font-semibold text-green-800 underline underline-offset-4"
-              >
-                Abrir o pedido como negócio
-              </Link>
+              tempo, em qualquer plano. O telefone não vai no email.
             </p>
             <EmailFrame
               {...buildServiceRequestEmail(

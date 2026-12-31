@@ -80,6 +80,7 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 | `sync-montijo-events` | Importa eventos do RSS da Câmara do Montijo | Todos os dias, às 05:00 |
 | `publish-social-posts` | Publica no Facebook e no Instagram o que estiver aprovado para o dia: ver [docs/redes-sociais.md](docs/redes-sociais.md) | Todos os dias, às 17:00 e às 19:00 |
 | `send-approved-listing-invitations` | Convite único às fichas aprovadas: 16 a 01/01/2027, 12 a 04/01/2027 e 6 a 11/01/2027 | A 01/01, a partir das 15:00. Para os outros dias, agendar na própria manhã, depois de consultar a lista da DGC |
+| `purge-service-requests` | Apaga os pedidos de serviço fora de prazo | Todos os dias, às 06:30 |
 | `cleanup-orphan-draft-images` | Apaga imagens temporárias | Não |
 
 ## Publicação

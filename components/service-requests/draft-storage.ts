@@ -2,13 +2,11 @@ import {
   parseServiceRequestDraft,
   type ServiceRequestDraft
 } from "@/lib/service-request";
-import type { RequestRecipient } from "@/lib/service-request-tracking";
 
 // O rascunho fica só neste separador do browser e desaparece ao fechá-lo.
 const KEYS = {
   draft: "montra:pedido:rascunho",
-  sent: "montra:pedido:enviado",
-  closed: "montra:pedido:fechado"
+  sent: "montra:pedido:enviado"
 } as const;
 
 type Key = keyof typeof KEYS;
@@ -57,17 +55,17 @@ const RECIPIENTS_KEY = "montra:pedido:negocios";
 export type RecipientChoice = {
   /** Negócios que a pessoa tirou da lista. */
   excluded: string[];
-  /** Só na versão de teste: continuar com negócios inventados. */
-  usesExamples: boolean;
+  /** Só na versão de teste: incluir negócios que ainda não têm dono. */
+  includesUnowned: boolean;
 };
 
 export function readRecipientChoice(): RecipientChoice {
-  const { excluded, usesExamples } = readJson(RECIPIENTS_KEY);
+  const { excluded, includesUnowned } = readJson(RECIPIENTS_KEY);
   return {
     excluded: Array.isArray(excluded)
       ? excluded.filter((id): id is string => typeof id === "string")
       : [],
-    usesExamples: usesExamples === true
+    includesUnowned: includesUnowned === true
   };
 }
 
@@ -75,28 +73,28 @@ export function saveRecipientChoice(choice: RecipientChoice | null) {
   saveJson(RECIPIENTS_KEY, choice);
 }
 
-const TEST_BUSINESS_KEY = "montra:pedido:negocio-de-teste";
+const ACCESS_KEY = "montra:pedido:codigos";
 
-/** Liga os dois lados na versão de teste: o que faz como negócio vê-se no pedido. */
-export function readTestBusiness(id = ""): RequestRecipient {
-  const saved = readJson(TEST_BUSINESS_KEY + id);
-  const response = saved.response;
-  return {
-    name: "O seu negócio de teste",
-    hasSeenContact: saved.hasSeenContact === true,
-    response:
-      response === "will_contact" ||
-      response === "interested" ||
-      response === "declined"
-        ? response
-        : null,
-    message: typeof saved.message === "string" ? saved.message : "",
-    isChosen: saved.isChosen === true
-  };
+export type RequestAccess = {
+  token: string;
+  /** Só na versão de teste: abre o pedido como um dos negócios. */
+  testBusinessToken?: string;
+};
+
+/** Os códigos do último pedido feito neste separador. */
+export function readRequestAccess(): RequestAccess | null {
+  const { token, testBusinessToken } = readJson(ACCESS_KEY);
+  return typeof token === "string"
+    ? {
+        token,
+        testBusinessToken:
+          typeof testBusinessToken === "string" ? testBusinessToken : undefined
+      }
+    : null;
 }
 
-export function saveTestBusiness(recipient: RequestRecipient | null, id = "") {
-  saveJson(TEST_BUSINESS_KEY + id, recipient);
+export function saveRequestAccess(access: RequestAccess) {
+  saveJson(ACCESS_KEY, access);
 }
 
 export function clearRequest(key: Key) {

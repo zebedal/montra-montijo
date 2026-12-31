@@ -3,70 +3,37 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Eye, Phone, X } from "lucide-react";
 
 import RequestCard from "@/components/service-requests/RequestCard";
-import {
-  readRequest,
-  readTestBusiness,
-  saveTestBusiness
-} from "@/components/service-requests/draft-storage";
-import { RECEIVED_EXAMPLES } from "@/components/service-requests/example-requests";
+import { readRequestAccess } from "@/components/service-requests/draft-storage";
+import { getTrackingPath } from "@/components/service-requests/request-api";
+import { useRequestAccess } from "@/components/service-requests/useRequestAccess";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  EMPTY_SERVICE_REQUEST,
-  parseRequestPhone,
-  POPULAR_REQUEST_SERVICES
-} from "@/lib/service-request";
 import { hasLink } from "@/lib/service-request-filter";
-import {
-  canSeePhone,
-  type RequestRecipient
-} from "@/lib/service-request-tracking";
+import type { BusinessRequestView } from "@/lib/service-request-tracking";
 import { Routes } from "@/types";
-
-const EXAMPLE_REQUEST = {
-  ...EMPTY_SERVICE_REQUEST,
-  description: POPULAR_REQUEST_SERVICES[0].example,
-  service: POPULAR_REQUEST_SERVICES[0].slug,
-  locality: "Montijo",
-  timing: "this_week",
-  name: "Ana (exemplo)",
-  phone: "210 000 000"
-};
 
 const BUTTON = "h-14 w-full px-6 text-base sm:w-auto";
 
-/** O que o negócio abre a partir do email. */
+/** O que o negócio abre a partir do email ou da área de cliente. */
 function BusinessRequest() {
-  const searchParams = useSearchParams();
-  const example = RECEIVED_EXAMPLES.find(
-    ({ id }) => id === searchParams.get("pedido")
-  );
-  const isFromAccount = searchParams.get("origem") === "conta";
-  const [request] = useState(
-    () => example?.request ?? readRequest("sent") ?? EXAMPLE_REQUEST
-  );
-  const [isClosed] = useState(() =>
-    example ? Boolean(example.isClosed) : Boolean(readRequest("closed"))
-  );
-  const [business, setBusiness] = useState(() => readTestBusiness(example?.id));
-  const [message, setMessage] = useState(business.message ?? "");
+  const router = useRouter();
+  const recipientId = useSearchParams().get("pedido");
+  const { data, error, isMissing, isSaving, act } =
+    useRequestAccess<BusinessRequestView>("/business", recipientId);
+  const [draftMessage, setMessage] = useState<string | null>(null);
   const [messageError, setMessageError] = useState("");
-  const phone = parseRequestPhone(request.phone);
-  const isChoosing = request.contactMode === "choose";
-  const showsPhone = canSeePhone(request.contactMode, business);
-  const { response } = business;
+  const [access] = useState(readRequestAccess);
 
-  function updateBusiness(changes: Partial<RequestRecipient>) {
-    const next = { ...business, ...changes };
-    setBusiness(next);
-    saveTestBusiness(next, example?.id);
+  async function save(action: object) {
+    // A lista de pedidos recebidos fica guardada no browser: pede-a de novo.
+    if (await act(action)) router.refresh();
   }
 
-  const backLink = isFromAccount && (
+  const backLink = recipientId && (
     <Link
       href={Routes.PEDIDOS_ORCAMENTO}
       className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-green-800 underline underline-offset-4"
@@ -75,16 +42,34 @@ function BusinessRequest() {
       Pedidos recebidos
     </Link>
   );
-  const testLink = !example && (
+  const testLink = access && !recipientId && (
     <Link
-      href={`/fazer-pedido/acompanhar?servico=${request.service}`}
+      href={getTrackingPath(access.token)}
       className="mt-8 flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
     >
       Versão de teste: ver o lado de quem pediu
     </Link>
   );
 
-  if (isClosed) {
+  if (!data) {
+    if (!error)
+      return <Skeleton className="h-96 w-full max-w-xl rounded-2xl" />;
+    return (
+      <div className="max-w-xl">
+        {backLink}
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {isMissing ? "Não encontrámos este pedido" : "Não abriu à primeira"}
+        </h1>
+        <p className="mt-3 text-lg leading-8 text-brand-ink/75">
+          {isMissing
+            ? "O link pode estar incompleto ou o pedido já saiu da Montra. Abra-o outra vez a partir do email."
+            : error}
+        </p>
+      </div>
+    );
+  }
+
+  if (data.isClosed) {
     return (
       <div className="max-w-xl">
         {backLink}
@@ -99,12 +84,21 @@ function BusinessRequest() {
     );
   }
 
+  const { request, phone, response, isChosen } = data;
+  const isChoosing = request.contactMode === "choose";
+  const message = draftMessage ?? data.message;
+
+  function respond(next: typeof response, text = "") {
+    return save({ action: "respond", response: next, message: text });
+  }
+
   const declineButton = (
     <Button
       type="button"
       variant="outline"
       className={`${BUTTON} bg-white`}
-      onClick={() => updateBusiness({ response: "declined" })}
+      disabled={isSaving}
+      onClick={() => respond("declined")}
     >
       <X />
       Não posso
@@ -120,7 +114,7 @@ function BusinessRequest() {
   );
 
   function renderActions() {
-    if (isChoosing && business.isChosen) {
+    if (isChoosing && isChosen) {
       return (
         <>
           <p className="mb-4 text-lg font-semibold">
@@ -148,7 +142,8 @@ function BusinessRequest() {
           <button
             type="button"
             className="mt-3 min-h-11 cursor-pointer font-semibold text-green-800 underline underline-offset-4"
-            onClick={() => updateBusiness({ response: null })}
+            disabled={isSaving}
+            onClick={() => respond(null)}
           >
             Mudar a resposta
           </button>
@@ -167,10 +162,7 @@ function BusinessRequest() {
               );
               return;
             }
-            updateBusiness({
-              response: "interested",
-              message: message.trim()
-            });
+            void respond("interested", message.trim());
           }}
         >
           <p className="leading-7">
@@ -232,25 +224,27 @@ function BusinessRequest() {
       <>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {/* Só o botão conta como visto: há programas de email que abrem os links. */}
-          {showsPhone ? (
+          {phone ? (
             callButton
           ) : (
             <Button
               type="button"
               variant="primary"
               className={`${BUTTON} font-semibold`}
-              onClick={() => updateBusiness({ hasSeenContact: true })}
+              disabled={isSaving}
+              onClick={() => save({ action: "see_contact" })}
             >
               <Eye />
               Ver contacto
             </Button>
           )}
-          {showsPhone && response === null && (
+          {phone && response === null && (
             <Button
               type="button"
               variant="outline"
               className={`${BUTTON} bg-white`}
-              onClick={() => updateBusiness({ response: "will_contact" })}
+              disabled={isSaving}
+              onClick={() => respond("will_contact")}
             >
               <Check />
               Vou contactar
@@ -261,7 +255,7 @@ function BusinessRequest() {
         <p className="mt-4 leading-7 text-brand-ink/75">
           {response === "will_contact"
             ? "O cliente já sabe que o seu negócio vai falar com ele."
-            : showsPhone
+            : phone
               ? "Se marcar “Vou contactar”, o cliente vê o nome do seu negócio."
               : "Ver o contacto é grátis. O cliente fica a saber que mais um negócio viu, sem ver o nome."}
         </p>
@@ -276,9 +270,9 @@ function BusinessRequest() {
         Pode fazer este serviço?
       </h1>
       <RequestCard
-        draft={request}
+        draft={{ ...request, phone: phone ?? "" }}
         hiddenPhone={
-          showsPhone
+          phone
             ? undefined
             : isChoosing
               ? "Só para quem o cliente escolher"
@@ -288,6 +282,11 @@ function BusinessRequest() {
       />
       <div className="mt-7" aria-live="polite">
         {renderActions()}
+        {error && (
+          <p role="alert" className="mt-4 font-medium text-destructive">
+            {error}
+          </p>
+        )}
       </div>
       {testLink}
     </div>

@@ -8,7 +8,6 @@ import {
 } from "../lib/emails/service-request";
 import { categoryIcons } from "../lib/category-icons";
 import {
-  EXAMPLE_REQUEST_BUSINESSES,
   getRecipientOptions,
   getRequestRecipients,
   isServiceOpen
@@ -26,6 +25,15 @@ import {
   REQUEST_SERVICES,
   suggestServices
 } from "../lib/service-request";
+
+const businesses = ["a", "b"].map((id) => ({
+  id,
+  name: id,
+  slug: id,
+  locality: "Montijo",
+  phone: null,
+  canReceive: true
+}));
 
 const complete = {
   description: "Preciso de pintar a sala",
@@ -107,7 +115,7 @@ test("o telefone é obrigatório e o email facultativo", () => {
 });
 
 test("um serviço abre com um negócio com dono", () => {
-  const [a, b] = EXAMPLE_REQUEST_BUSINESSES;
+  const [a, b] = businesses;
   const ownerless = { ...b, canReceive: false };
   assert.ok(isServiceOpen([a, ownerless]));
   assert.ok(!isServiceOpen([ownerless]));
@@ -115,10 +123,10 @@ test("um serviço abre com um negócio com dono", () => {
 });
 
 test("o pedido segue para todos os que têm dono", () => {
-  const ownerless = { ...EXAMPLE_REQUEST_BUSINESSES[0], id: "x", canReceive: false };
+  const ownerless = { ...businesses[0], id: "x", canReceive: false };
   assert.deepEqual(
-    getRecipientOptions([...EXAMPLE_REQUEST_BUSINESSES, ownerless]),
-    EXAMPLE_REQUEST_BUSINESSES
+    getRecipientOptions([...businesses, ownerless]),
+    businesses
   );
 });
 
@@ -143,10 +151,10 @@ test("só aceita fotografias preparadas pelo browser", () => {
 
 test("a pessoa só vê o nome de quem a vai contactar", () => {
   const summary = summarizeRecipients([
-    { name: "A", hasSeenContact: true, response: "will_contact" },
-    { name: "B", hasSeenContact: true, response: null },
-    { name: "C", hasSeenContact: false, response: "declined" },
-    { name: "D", hasSeenContact: false, response: null }
+    { id: "A", slug: "x", name: "A", hasSeenContact: true, response: "will_contact" },
+    { id: "B", slug: "x", name: "B", hasSeenContact: true, response: null },
+    { id: "C", slug: "x", name: "C", hasSeenContact: false, response: "declined" },
+    { id: "D", slug: "x", name: "D", hasSeenContact: false, response: null }
   ]);
   assert.deepEqual(summary, {
     sent: 4,
@@ -253,7 +261,7 @@ test("o texto que não pode seguir é explicado a quem escreve", () => {
 });
 
 test("o negócio vê o estado de cada pedido recebido", () => {
-  const business = { name: "A", hasSeenContact: false, response: null };
+  const business = { id: "A", slug: "x", name: "A", hasSeenContact: false, response: null };
   assert.equal(getReceivedStatus("call", business).label, "Novo");
   assert.equal(getReceivedStatus("call", { ...business, hasSeenContact: true }).label, "Falta responder");
   assert.equal(getReceivedStatus("choose", { ...business, response: "interested" }).needsAnswer, false);

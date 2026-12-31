@@ -75,11 +75,15 @@ As colunas e as regras completas estão nos ficheiros SQL.
 | `business_campaigns` | Campanhas; só são públicas se ativas, dentro das datas, e de um negócio visível e Premium |
 | `business_quote_requests` | Pedidos de orçamento; cada dono só vê os seus |
 | `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. Ver [faturacao.md](faturacao.md) |
+| `service_requests` | Pedidos de serviço, com `is_test` nos que não vêm do site público. Só o servidor acede. Ver [pedidos-de-servico.md](pedidos-de-servico.md) |
+| `service_request_photos` | Fotografia de cada pedido, apagada com ele. Só o servidor acede |
+| `service_request_recipients` | Negócios que receberam cada pedido e o que responderam. Só o servidor acede |
 
 ## Funções e ficheiros
 
 - **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`.
 - **`handle_new_user()`**: cria a linha em `profiles` quando nasce uma conta.
+- **`create_service_request(...)`** e **`purge_service_requests()`**: gravam um pedido de serviço, com os limites de envio, e apagam os que passaram do prazo. Só a service role as pode chamar.
 - **`set_updated_at()`**: atualiza `updated_at` em `business_claims`.
 - **`business-media`** (Storage, leitura pública): logótipos, galerias, campanhas e imagens temporárias.
 - **`category-hero`** (Storage, leitura pública): imagens das categorias, com o nome `<slug>.webp`.
@@ -94,6 +98,7 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261231073222_add_missing_categories`
 - `20261231074600_remove_generic_stores_category`
 - `20261231132353_add_customer_invoices`
+- `20261231195352_add_service_requests`
 
 Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
 

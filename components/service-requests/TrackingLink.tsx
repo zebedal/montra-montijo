@@ -8,29 +8,50 @@ import { toast } from "sonner";
 
 import {
   readRequest,
+  readRequestAccess,
   saveRequest
 } from "@/components/service-requests/draft-storage";
+import {
+  callRequestApi,
+  getBusinessPath,
+  getTrackingPath
+} from "@/components/service-requests/request-api";
 import { Button } from "@/components/ui/button";
 import { getStepErrors, REQUEST_STEPS } from "@/lib/service-request";
 
 /** Sem email, este ecrã é a única oportunidade de guardar o link. */
 function TrackingLink() {
   const [request, setRequest] = useState(() => readRequest("sent"));
+  const [access] = useState(readRequestAccess);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const hasEmail = Boolean(request?.email.trim());
-  const trackingPath = `/fazer-pedido/acompanhar?servico=${request?.service ?? ""}`;
 
-  function addEmail(event: FormEvent) {
+  if (!request || !access) return null;
+  const trackingPath = getTrackingPath(access.token);
+
+  async function addEmail(event: FormEvent) {
     event.preventDefault();
-    if (!request) return;
+    if (!request || !access) return;
     const next = { ...request, email: email.trim() };
     const message = next.email
       ? getStepErrors(REQUEST_STEPS.length, next).email
       : "Escreva o seu email.";
     setError(message ?? "");
-    // No lançamento, é aqui que segue o email de confirmação.
-    if (!message && saveRequest("sent", next)) setRequest(next);
+    if (message) return;
+
+    // No lançamento, a rota envia aqui o email de confirmação.
+    const result = await callRequestApi("/tracking", {
+      token: access.token,
+      action: "add_email",
+      email: next.email
+    });
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    saveRequest("sent", next);
+    setRequest(next);
   }
 
   async function copyLink() {
@@ -49,9 +70,9 @@ function TrackingLink() {
       <h2 className="text-lg font-bold">Acompanhe o seu pedido</h2>
       <p className="mt-1 leading-7">
         {hasEmail
-          ? request?.contactMode === "choose"
+          ? request.contactMode === "choose"
             ? "É aqui que escolhe com quem quer falar. Também enviamos o link para o seu email."
-            : `Também enviamos o link para ${request?.email.trim()}.`
+            : `Também enviamos o link para ${request.email.trim()}.`
           : "É aqui que vê se alguém respondeu."}
       </p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -75,7 +96,15 @@ function TrackingLink() {
           Copiar link
         </Button>
       </div>
-      {request && !hasEmail && (
+      {access.testBusinessToken && (
+        <Link
+          href={getBusinessPath(access.testBusinessToken)}
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+        >
+          Versão de teste: abrir o pedido como negócio
+        </Link>
+      )}
+      {!hasEmail && (
         <form noValidate onSubmit={addEmail} className="mt-6 border-t pt-5">
           <label htmlFor="tracking-email" className="font-semibold">
             Quer receber o link por email?

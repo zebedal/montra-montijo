@@ -40,7 +40,6 @@ export function getRequestRecipients<Business extends RequestBusiness>(
 export type RequestBusinessOption = {
   id: string;
   name: string;
-  /** Vazio nos negócios inventados da versão de teste. */
   slug: string;
   locality: string;
   phone: string | null;
@@ -55,23 +54,13 @@ export function isServiceOpen(businesses: RequestBusinessOption[]) {
   );
 }
 
-/** O pedido segue para todos os que têm dono, em qualquer plano. */
-export function getRecipientOptions(businesses: RequestBusinessOption[]) {
-  return businesses.filter(({ canReceive }) => canReceive);
+/**
+ * O pedido segue para todos os que têm dono, em qualquer plano. Na versão de
+ * teste também pode seguir para os outros, porque nenhum recebe emails.
+ */
+export function getRecipientOptions(
+  businesses: RequestBusinessOption[],
+  includesUnowned = false
+) {
+  return businesses.filter(({ canReceive }) => canReceive || includesUnowned);
 }
-
-/** Negócios inventados, para experimentar serviços que ainda não abriram. */
-export const EXAMPLE_REQUEST_BUSINESSES: RequestBusinessOption[] = [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E"
-].map((letter, index) => ({
-  id: `exemplo-${letter}`,
-  name: `Negócio de exemplo ${letter}`,
-  slug: "",
-  locality: index % 2 === 0 ? "Montijo" : "Sarilhos Grandes",
-  phone: null,
-  canReceive: true
-}));
