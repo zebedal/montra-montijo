@@ -13,6 +13,7 @@ import QuickDetails from "@/components/service-requests/QuickDetails";
 import RecipientPicker from "@/components/service-requests/RecipientPicker";
 import RequestExamples from "@/components/service-requests/RequestExamples";
 import RequestHero from "@/components/service-requests/RequestHero";
+import { callRequestApi } from "@/components/service-requests/request-api";
 import RequestCard from "@/components/service-requests/RequestCard";
 import {
   clearRequest,
@@ -20,8 +21,9 @@ import {
   readRequest,
   saveRecipientChoice,
   saveRequest,
-  saveTestBusiness,
-  type RecipientChoice
+  saveRequestAccess,
+  type RecipientChoice,
+  type RequestAccess
 } from "@/components/service-requests/draft-storage";
 import { Button } from "@/components/ui/button";
 import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
@@ -49,7 +51,6 @@ import {
   type ServiceRequestErrors
 } from "@/lib/service-request";
 import {
-  EXAMPLE_REQUEST_BUSINESSES,
   getRecipientOptions,
   isServiceOpen,
   type RequestBusinessOption
@@ -157,21 +158,23 @@ export default function RequestForm({ businessesByService }: Props) {
   const [errors, setErrors] = useState<ServiceRequestErrors>({});
 
   const [recipientChoice, setRecipientChoice] = useState(readRecipientChoice);
-  const { excluded, usesExamples } = recipientChoice;
+  const { excluded, includesUnowned } = recipientChoice;
   const [recipientsError, setRecipientsError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [website, setWebsite] = useState("");
 
   const service = getRequestService(draft.service);
   const businesses = service ? (businessesByService[service.slug] ?? []) : [];
+  const isOpen = isServiceOpen(businesses);
   const isClosed = Boolean(
-    service && !usesExamples && !isServiceOpen(businesses)
+    service && !isOpen && !(includesUnowned && businesses.length > 0)
   );
   const step = isClosed
     ? 1
     : getAllowedStep(Number(searchParams.get("passo")), draft);
   const recipientOptions = getRecipientOptions(
-    usesExamples && !isServiceOpen(businesses)
-      ? EXAMPLE_REQUEST_BUSINESSES
-      : businesses
+    businesses,
+    includesUnowned && !isOpen
   );
   const recipientCount = recipientOptions.filter(
     ({ id }) => !excluded.includes(id)
@@ -242,8 +245,9 @@ export default function RequestForm({ businessesByService }: Props) {
     );
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSending) return;
     const form = event.currentTarget;
     const stepErrors = getStepErrors(step, draft);
     setErrors(stepErrors);
@@ -264,17 +268,23 @@ export default function RequestForm({ businessesByService }: Props) {
       return;
     }
 
-    // Protótipo: o pedido fica só neste browser. Nada é gravado nem enviado.
-    if (!saveRequest("sent", draft)) {
-      toast.error(
-        "O browser não deixou guardar o pedido. Tente noutra janela."
-      );
+    setIsSending(true);
+    const result = await callRequestApi<RequestAccess>("", {
+      draft,
+      excluded,
+      includesUnowned: includesUnowned && !isOpen,
+      website
+    });
+    if (!result.data) {
+      setIsSending(false);
+      toast.error(result.error);
       return;
     }
+
+    saveRequestAccess(result.data);
+    saveRequest("sent", draft);
     clearRequest("draft");
-    clearRequest("closed");
     saveRecipientChoice(null);
-    saveTestBusiness(null);
     router.push(
       `/fazer-pedido/enviado?servico=${draft.service}&contacto=${draft.contactMode}`
     );
@@ -322,8 +332,13 @@ export default function RequestForm({ businessesByService }: Props) {
         type="submit"
         variant="primary"
         className="h-14 flex-1 px-7 text-base font-semibold sm:flex-none"
+        disabled={isSending}
       >
-        {step === LAST_STEP ? "Enviar pedido" : "Continuar"}
+        {isSending
+          ? "A enviar..."
+          : step === LAST_STEP
+            ? "Enviar pedido"
+            : "Continuar"}
         {step === LAST_STEP ? <Send /> : <ArrowRight />}
       </Button>
     </div>
@@ -450,7 +465,7 @@ export default function RequestForm({ businessesByService }: Props) {
               <ClosedService
                 service={service}
                 businesses={businesses}
-                onTryExamples={() => updateRecipients({ usesExamples: true })}
+                onTryUnowned={() => updateRecipients({ includesUnowned: true })}
               />
             )}
           </div>
@@ -649,6 +664,20 @@ export default function RequestForm({ businessesByService }: Props) {
                     Não é mostrado aos negócios.
                   </p>
                 )}
+              </div>
+
+              {/* Só os robôs o veem e preenchem. */}
+              <div aria-hidden="true" className="absolute -left-[9999px]">
+                <label htmlFor="request-website">Não preencher</label>
+                <input
+                  id="request-website"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  maxLength={200}
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
               </div>
 
               <RecipientPicker

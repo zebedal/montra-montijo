@@ -4,7 +4,7 @@ Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. O pedido segue por email
 
 ## Estado
 
-É um protótipo. O pedido fica no `sessionStorage` do browser: não é gravado nem enviado. `isServiceRequestPreviewEnabled` (`lib/service-request.ts`) esconde tudo em produção, incluindo o texto na página de planos e a entrada no sitemap.
+Os pedidos já são gravados na base de dados, mas nenhum negócio é avisado: os emails ainda não são enviados. Fora do site público ficam com `is_test`, nunca aparecem em produção e deixam de abrir ao fim de 7 dias. `isServiceRequestPreviewEnabled` (`lib/service-request.ts`) esconde tudo em produção, incluindo o texto na página de planos e a entrada no sitemap.
 
 `/fazer-pedido/demonstracao` mostra os emails. É só para experimentar e deve sair no lançamento.
 
@@ -30,34 +30,31 @@ Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. O pedido segue por email
 - O email ao negócio não leva o telefone. Conta como visto quando o negócio carrega em "Ver contacto" na página do pedido, nunca pela abertura do link: há programas de email que abrem links sozinhos.
 - A pessoa vê a quantos negócios seguiu, quantos viram e só o nome de quem marcou "Vou contactar" (`lib/service-request-tracking.ts`). Pode fechar o pedido, o que esconde o contacto.
 
-Na versão de teste, os serviços fechados deixam continuar com negócios inventados. `/fazer-pedido/acompanhar` e `/fazer-pedido/negocio` usam negócios inventados e estão ligadas: a resposta dada numa aparece na outra. No lançamento, cada link leva um código aleatório próprio, sem conta e fora do Google.
+Na versão de teste, um serviço sem donos pode receber pedidos com os negócios criados pela Montra, que aparecem na conta de administração. Quem faz o pedido recebe também um link para o abrir como o primeiro negócio.
 
 ## O que falta para lançar
 
-1. Tabelas dos pedidos e dos negócios que os recebem (códigos dos links, visto, resposta, mensagem, escolhido, fechado), com RLS, e a migração em produção. Precisa de autorização.
-2. Rota que recebe o pedido, com as regras da secção "Segurança".
-3. Envio dos emails, com registo em `transactional_email_deliveries`. As tarefas da Vercel neste plano só correm uma vez por dia: para o aviso das 24 horas e o dos dois dias, agendar os emails no Resend quando o pedido segue e cancelá-los se um negócio responder (só o das 24 horas) ou a pessoa fechar o pedido (os dois).
-4. Guardar as fotografias num espaço privado e apagá-las com o pedido. Em "Outros contactos", deixar de fora os negócios a quem o pedido já seguiu.
-5. Na homepage e nas categorias, mostrar o botão só quando houver um serviço aberto.
-6. Criar as categorias em falta (`categories: []`), para esses negócios se poderem registar. Precisa de autorização.
-7. Política de privacidade e termos: dados do pedido, partilha com os negócios e prazo de conservação.
-8. Retirar o aviso de versão de teste, a demonstração e a proteção de produção.
+1. Envio dos emails, com registo em `transactional_email_deliveries`. As tarefas da Vercel neste plano só correm uma vez por dia: para o aviso das 24 horas e o dos dois dias, agendar os emails no Resend quando o pedido segue e cancelá-los se um negócio responder (só o das 24 horas) ou a pessoa fechar o pedido (os dois).
+2. Em "Outros contactos", deixar de fora os negócios a quem o pedido já seguiu.
+3. Na homepage e nas categorias, mostrar o botão só quando houver um serviço aberto.
+4. Criar as categorias em falta (`categories: []`), para esses negócios se poderem registar. Precisa de autorização.
+5. Política de privacidade e termos: dados do pedido, partilha com os negócios e prazo de conservação.
+6. Retirar o aviso de versão de teste, a demonstração e a proteção de produção.
 
 ## Segurança
 
 O Sérgio pediu as regras mais apertadas (31/12/2026). Nenhuma pode ficar de fora no lançamento.
 
-Já aplicado: cabeçalhos de segurança em todo o site (`next.config.ts`), sem `Referer` em `/fazer-pedido`, textos escapados nos emails e links recusados no pedido e na resposta do negócio.
+Os ficheiros são `lib/service-request-access.ts` (códigos e validação), `lib/service-request-api.ts` (proteção das rotas), `lib/queries/service-requests.ts` (único sítio que lê e escreve os pedidos) e `tests/service-request-access.test.ts`.
 
-A aplicar com as tabelas e as rotas:
-
-- **Base de dados fechada.** RLS ligado e sem políticas nem permissões para `anon` e `authenticated`. Só o servidor lê e escreve, com `admin.ts`, depois de validar quem pede.
-- **Validação repetida no servidor.** Os mesmos esquemas Zod e `getTextErrors`, com tamanho máximo do pedido e campos desconhecidos recusados. O que o browser diz sobre negócios, estado ou plano nunca é aceite sem confirmar na base de dados.
-- **Links impossíveis de adivinhar.** Um código aleatório de 32 bytes para quem pede e outro para cada negócio. A base de dados guarda só o `sha256`. Um código de negócio não abre nem fecha o lado de quem pediu. Expiram com o pedido e respondem sempre com o mesmo 404.
-- **Telefone protegido.** Só sai do servidor quando `canSeePhone` o permite, nunca escondido apenas no ecrã. Pedido fechado deixa de o devolver.
-- **Área de cliente.** Confirmar em cada leitura e resposta que o negócio pertence à conta com sessão iniciada.
-- **Limites de envio.** Por ligação (guardada em `hash`), por telefone e por email, contados na base de dados, e um teto diário no total. Campo escondido para robôs. Se houver abuso, juntar um teste contra robôs.
-- **Só pedidos do próprio site.** Confirmar o `Origin` nas rotas que alteram dados. Abrir um link nunca altera nada: há programas de email que os abrem sozinhos.
-- **Fotografias.** Espaço privado, só JPEG confirmado pelo conteúdo, tamanho máximo, imagem gerada de novo no servidor e endereços temporários.
-- **Dados guardados o mínimo.** Apagar nome, contactos, texto e fotografia num prazo fixo depois de fechado. Nada disto em registos de erros nem nas estatísticas, incluindo os endereços com código.
-- **Testes.** Cada regra acima com um teste que tenta quebrá-la, antes de abrir ao público.
+- **Base de dados fechada.** RLS ligado, sem políticas nem permissões para `anon` e `authenticated`. Só o servidor lê e escreve, com `admin.ts`, depois de validar quem pede.
+- **Validação repetida no servidor.** Os mesmos esquemas Zod e `getTextErrors`, com tamanho máximo do pedido e campos desconhecidos recusados. O servidor decide quem recebe: do browser só aceita os negócios a retirar.
+- **Links impossíveis de adivinhar.** Um código aleatório de 32 bytes para quem pede e outro para cada negócio. A base de dados guarda só o `sha256`. Um código de negócio não abre o lado de quem pediu, nem o contrário. Um código errado ou fora de prazo recebe sempre o mesmo 404.
+- **O código nunca sai do browser no endereço.** Vai depois do `#`, por isso não aparece em registos do servidor nem noutros sites. As rotas recebem-no no corpo de um `POST`: abrir um link nunca altera nada. Nos emails, manter o `#`.
+- **Telefone protegido.** Só sai do servidor quando `canSeePhone` o permite. O email nunca é enviado ao negócio. Um pedido fechado não devolve nada.
+- **Área de cliente.** Cada leitura e resposta confirma que o negócio pertence à conta com sessão iniciada.
+- **Limites de envio.** 5 por hora e 15 por dia da mesma ligação (guardada em `hash`), 5 por dia do mesmo telefone ou email e 200 por dia no total. Estão em `create_service_request`, com um bloqueio para não falharem com envios simultâneos. Há também um campo escondido para robôs. Se houver abuso, juntar um teste contra robôs.
+- **Só pedidos do próprio site.** `isSameOrigin` confirma o `Origin` em todas as rotas.
+- **Fotografias.** Só JPEG confirmado pelo conteúdo, com tamanho máximo, guardado na base de dados e entregue só a quem pode ver o pedido.
+- **Dados guardados o mínimo.** `/api/cron/purge-service-requests` apaga tudo 60 dias depois do pedido (7 nos de teste) ou 30 depois de fechado. Só corre em produção. Os erros registam só o código, nunca os dados.
+- **Textos.** Escapados nos emails, sem links e sem caracteres invisíveis.

@@ -9,105 +9,18 @@ import BusinessPhones from "@/components/service-requests/BusinessPhones";
 import RequestCard, {
   type RequestStatus
 } from "@/components/service-requests/RequestCard";
-import {
-  clearRequest,
-  readRequest,
-  readTestBusiness,
-  saveRequest,
-  saveTestBusiness
-} from "@/components/service-requests/draft-storage";
+import { readRequestAccess } from "@/components/service-requests/draft-storage";
+import { getBusinessPath } from "@/components/service-requests/request-api";
+import { useRequestAccess } from "@/components/service-requests/useRequestAccess";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  getRequestService,
-  type RequestContactMode
-} from "@/lib/service-request";
-import {
-  summarizeRecipients,
-  type RequestRecipient
-} from "@/lib/service-request-tracking";
+import { getRequestService } from "@/lib/service-request";
+import type { TrackedRequest } from "@/lib/service-request-tracking";
 import type { RequestBusinessOption } from "@/lib/service-request-routing";
 import { cn } from "@/lib/utils";
 
-const example = (
-  name: string,
-  hasSeenContact = false,
-  response: RequestRecipient["response"] = null
-): RequestRecipient => ({
-  name: `Negócio de exemplo ${name}`,
-  hasSeenContact,
-  response
-});
-
-type Stage = {
-  label: string;
-  recipients: RequestRecipient[];
-  isOverdue?: boolean;
-};
-
-const WAITING: Stage[] = [
-  { label: "Enviado", recipients: [example("A"), example("B"), example("C")] }
-];
-
-const NOBODY_CAN: Stage = {
-  label: "Ninguém pode",
-  recipients: [
-    example("A", true, "declined"),
-    example("B", false, "declined"),
-    example("C", true, "declined")
-  ]
-};
-
-// Dados inventados, para experimentar cada momento do pedido.
-const STAGES: Record<RequestContactMode, Stage[]> = {
-  call: [
-    ...WAITING,
-    {
-      label: "Visto",
-      recipients: [example("A", true), example("B", true), example("C")]
-    },
-    {
-      label: "Vão contactar",
-      recipients: [
-        example("A", true, "will_contact"),
-        example("B", true),
-        example("C", true, "declined")
-      ]
-    },
-    {
-      label: "24 horas sem resposta",
-      recipients: [example("A", true), example("B"), example("C")],
-      isOverdue: true
-    },
-    NOBODY_CAN
-  ],
-  choose: [
-    ...WAITING,
-    {
-      label: "Há interessados",
-      recipients: [
-        {
-          ...example("A", false, "interested"),
-          message: "Posso ir ver na quinta à tarde."
-        },
-        {
-          ...example("B", false, "interested"),
-          message: "Fazemos este trabalho e damos o preço no próprio dia."
-        },
-        example("C", false, "declined")
-      ]
-    },
-    {
-      label: "24 horas sem resposta",
-      recipients: [example("A"), example("B"), example("C")],
-      isOverdue: true
-    },
-    NOBODY_CAN
-  ]
-};
-
 function getHeadline(
-  summary: ReturnType<typeof summarizeRecipients>,
+  summary: TrackedRequest["summary"],
   isOverdue: boolean,
   isChoosing: boolean
 ) {
@@ -174,27 +87,26 @@ function getHeadline(
 }
 
 function RequestTracker({
-  businesses
+  businessesByService
 }: {
-  /** Negócios do mesmo serviço, para quando ninguém responde. */
-  businesses: RequestBusinessOption[];
+  /** Outros contactos, para quando ninguém responde. */
+  businessesByService: Record<string, RequestBusinessOption[]>;
 }) {
-  const [request] = useState(() => readRequest("sent"));
-  const [isClosed, setIsClosed] = useState(() =>
-    Boolean(readRequest("closed"))
-  );
-  const [stage, setStage] = useState(0);
-  const [testBusiness, setTestBusiness] = useState(readTestBusiness);
-  const [chosenNames, setChosenNames] = useState<string[]>([]);
+  const { token, data, error, isMissing, isSaving, act } =
+    useRequestAccess<TrackedRequest>("/tracking");
+  const [access] = useState(readRequestAccess);
 
-  if (!request) {
+  if (!data) {
+    if (!error) return <Skeleton className="h-96 w-full rounded-2xl" />;
     return (
       <div className="max-w-xl">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Não encontrámos este pedido
+          {isMissing ? "Não encontrámos este pedido" : "Não abriu à primeira"}
         </h1>
-        <p className="mt-3 leading-7">
-          Nesta versão de teste, o pedido só abre no separador onde foi feito.
+        <p className="mt-3 text-lg leading-8 text-brand-ink/75">
+          {isMissing
+            ? "O link pode estar incompleto ou o pedido já saiu da Montra. Copie o link inteiro e tente outra vez."
+            : error}
         </p>
         <Button asChild variant="primary" className="mt-6 h-12 px-6 text-base">
           <Link href="/fazer-pedido">Fazer um pedido</Link>
@@ -203,20 +115,11 @@ function RequestTracker({
     );
   }
 
+  const { request, isClosed, isOverdue, summary } = data;
   const isChoosing = request.contactMode === "choose";
-  const stages = STAGES[isChoosing ? "choose" : "call"];
-  const { recipients: examples, isOverdue = false } = stages[stage];
-  // Junta a resposta que deu como negócio, na página do negócio.
-  const recipients = [
-    ...(testBusiness.response || testBusiness.hasSeenContact
-      ? [testBusiness]
-      : []),
-    ...examples.map((recipient) => ({
-      ...recipient,
-      isChosen: chosenNames.includes(recipient.name)
-    }))
-  ];
-  const summary = summarizeRecipients(recipients);
+  const businesses = (businessesByService[request.service] ?? [])
+    .filter(({ phone }) => phone)
+    .slice(0, 5);
   const headline = isClosed
     ? {
         title: "Pedido fechado",
@@ -265,49 +168,19 @@ function RequestTracker({
         ? "seen"
         : "sent";
 
-  function choose(recipient: RequestRecipient) {
-    if (recipient.name === testBusiness.name) {
-      const next = { ...testBusiness, isChosen: true };
-      setTestBusiness(next);
-      saveTestBusiness(next);
-    } else {
-      setChosenNames((current) => [...current, recipient.name]);
-    }
-  }
-
   return (
     <>
-      {!isClosed && (
-        <fieldset className="mb-8 min-w-0 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm">
-          <legend className="sr-only">Exemplo a mostrar</legend>
-          <p className="font-medium">
-            Versão de teste: escolha um momento ou{" "}
-            <Link
-              href="/fazer-pedido/negocio"
-              className="font-semibold text-green-800 underline underline-offset-4"
-            >
-              responda como negócio
-            </Link>
-            .
-          </p>
-          <div className="relative -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {stages.map(({ label }, index) => (
-              <label
-                key={label}
-                className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border bg-white px-4 font-medium has-checked:border-brand-ink has-checked:bg-brand-ink has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-green-600/30"
-              >
-                <input
-                  type="radio"
-                  name="example"
-                  checked={stage === index}
-                  onChange={() => setStage(index)}
-                  className="sr-only"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      {access?.token === token && access.testBusinessToken && (
+        <p className="mb-8 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm font-medium">
+          Versão de teste:{" "}
+          <Link
+            href={getBusinessPath(access.testBusinessToken)}
+            className="font-semibold text-green-800 underline underline-offset-4"
+          >
+            responda como negócio
+          </Link>{" "}
+          e volte aqui para ver o resultado.
+        </p>
       )}
 
       <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
@@ -325,19 +198,21 @@ function RequestTracker({
             <ul className="mt-6 space-y-3">
               {summary.interested.map((recipient) => (
                 <li
-                  key={recipient.name}
+                  key={recipient.id}
                   className="rounded-2xl bg-white p-5 shadow-sm"
                 >
-                  <p className="text-lg font-bold">{recipient.name}</p>
+                  <Link
+                    href={`/negocio/${recipient.slug}`}
+                    target="_blank"
+                    className="text-lg font-bold underline underline-offset-4"
+                  >
+                    {recipient.name}
+                  </Link>
                   {recipient.message && (
                     <p className="mt-1 leading-7 break-words">
                       {recipient.message}
                     </p>
                   )}
-                  {/* No lançamento, abre a página de cada negócio. */}
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Versão de teste: aqui fica o link para a página do negócio.
-                  </p>
                   {recipient.isChosen ? (
                     <p className="mt-3 flex items-center gap-2 font-semibold text-green-800">
                       <Check className="size-5" aria-hidden="true" />
@@ -348,7 +223,10 @@ function RequestTracker({
                       type="button"
                       variant="primary"
                       className="mt-4 h-12 w-full px-6 text-base font-semibold sm:w-auto"
-                      onClick={() => choose(recipient)}
+                      disabled={isSaving}
+                      onClick={() =>
+                        act({ action: "choose", recipientId: recipient.id })
+                      }
                     >
                       <PhoneCall />
                       Pode ligar-me
@@ -396,10 +274,8 @@ function RequestTracker({
               type="button"
               variant="outline"
               className="mt-8 h-12 px-6 text-base"
-              onClick={() => {
-                clearRequest("closed");
-                setIsClosed(false);
-              }}
+              disabled={isSaving}
+              onClick={() => act({ action: "reopen" })}
             >
               Voltar a abrir
             </Button>
@@ -409,10 +285,8 @@ function RequestTracker({
                 type="button"
                 variant="outline"
                 className="h-12 bg-white px-6 text-base"
-                onClick={() => {
-                  saveRequest("closed", request);
-                  setIsClosed(true);
-                }}
+                disabled={isSaving}
+                onClick={() => act({ action: "close" })}
               >
                 <Check />
                 Já resolvi
@@ -421,6 +295,12 @@ function RequestTracker({
                 Fecha o pedido e esconde o seu contacto aos negócios.
               </p>
             </div>
+          )}
+
+          {error && (
+            <p role="alert" className="mt-4 font-medium text-destructive">
+              {error}
+            </p>
           )}
 
           {!isClosed && category && (

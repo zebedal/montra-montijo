@@ -11,14 +11,15 @@ import type { RequestBusinessOption } from "@/lib/service-request-routing";
 type Props = {
   service: RequestService;
   businesses: RequestBusinessOption[];
-  onTryExamples: () => void;
+  /** Só na versão de teste. */
+  onTryUnowned: () => void;
 };
 
 /** Sem negócios que cheguem para receber, mais vale ligar já do que esperar. */
 export default function ClosedService({
   service,
   businesses,
-  onTryExamples
+  onTryUnowned
 }: Props) {
   const withPhone = businesses.filter(({ phone }) => phone).slice(0, 8);
   const label = getServiceBusinessesLabel(service);
@@ -53,21 +54,23 @@ export default function ClosedService({
         </>
       )}
 
-      <div className="mt-7 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm leading-6">
-        <p>
-          <strong>Versão de teste.</strong> Este serviço ainda não tem nenhum
-          negócio com dono. No site público, o formulário só abre quando tiver
-          um.
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          className="mt-3 h-11 bg-white px-5"
-          onClick={onTryExamples}
-        >
-          Continuar com negócios inventados
-        </Button>
-      </div>
+      {businesses.length > 0 && (
+        <div className="mt-7 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm leading-6">
+          <p>
+            <strong>Versão de teste.</strong> Este serviço ainda não tem nenhum
+            negócio com dono. No site público, o formulário só abre quando tiver
+            um.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 h-11 bg-white px-5"
+            onClick={onTryUnowned}
+          >
+            Experimentar com negócios sem dono
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
