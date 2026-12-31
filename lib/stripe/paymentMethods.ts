@@ -10,14 +10,24 @@ export const isSepaDebitEnabled =
 export const paymentMethodTypes: Array<"card" | "sepa_debit"> =
   isSepaDebitEnabled ? ["card", "sepa_debit"] : ["card"];
 
-export const subscriptionPaymentOptions = isSepaDebitEnabled
-  ? {
-      payment_method_types: paymentMethodTypes,
-      custom_text: {
-        submit: {
-          message:
-            "Com débito direto, o plano fica logo ativo e o banco confirma o pagamento nos dias seguintes."
+/** Dados para a fatura-recibo. Sem conversão de moeda, a cobrança é em euros. */
+const invoicingOptions = {
+  billing_address_collection: "required" as const,
+  tax_id_collection: { enabled: true, required: "if_supported" as const },
+  adaptive_pricing: { enabled: false }
+};
+
+export const subscriptionPaymentOptions = {
+  ...invoicingOptions,
+  payment_method_types: paymentMethodTypes,
+  ...(isSepaDebitEnabled
+    ? {
+        custom_text: {
+          submit: {
+            message:
+              "Com débito direto, o plano fica logo ativo e o banco confirma o pagamento nos dias seguintes."
+          }
         }
       }
-    }
-  : { payment_method_types: paymentMethodTypes };
+    : {})
+};

@@ -7,6 +7,7 @@ import {
   UPDATE_PAYMENT_METHOD_FLOW,
   updateSubscriptionPaymentMethod
 } from "@/lib/stripe/updateSubscriptionPaymentMethod";
+import { issueInvoiceReceiptOnce } from "@/lib/invoicexpress/issueInvoiceReceiptOnce";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
@@ -330,6 +331,14 @@ export async function POST(req: Request) {
             emailError
           );
         }
+
+        return NextResponse.json({
+          ok: true
+        });
+      }
+
+      case "invoice.paid": {
+        await issueInvoiceReceiptOnce(event.data.object as Stripe.Invoice);
 
         return NextResponse.json({
           ok: true
