@@ -86,6 +86,8 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 
 ## Publicação
 
+O plano gratuito da Vercel só permite 100 publicações por dia, em todos os ramos. Por isso, os ramos `claude/*` não têm pré-visualização (`vercel.json`): vê o resultado em `develop`.
+
 O trabalho faz-se em `develop`. Um push para `main` publica em produção na Vercel. As migrações da base de dados não estão incluídas no comando de build: ver [docs/base-de-dados.md](docs/base-de-dados.md).
 
 As regras de trabalho para assistentes de código estão em [AGENTS.md](AGENTS.md).
