@@ -19,7 +19,23 @@ export const APPROVED_INVITATION_BATCHES: InvitationBatch[] = [
       "kilomat-montijo",
       "lusocare-montijo-montijo",
       "monticlinica-montijo",
-      "sousa-santos-montijo"
+      "sousa-santos-montijo",
+      "hipolimpa-montijo",
+      "hozon-montijo",
+      "janelas-garcia-montijo",
+      "pison-express-montijo",
+      "quali-pro-montijo",
+      "shower-smile-montijo",
+      "aluminios-pp-sarilhos-grandes",
+      "bruno-lopes-pintura-e-remodelacao-geral-montijo",
+      "kasa-por-medida-montijo",
+      "rede-clean-montijo",
+      "remodelimpa-montijo",
+      "fabiano-mudancas",
+      "mg-mudancas",
+      "sadomove",
+      "so-mudancas",
+      "solucoes-mudancas"
     ]
   },
   {
@@ -30,13 +46,7 @@ export const APPROVED_INVITATION_BATCHES: InvitationBatch[] = [
       "infantario-o-saltitao-montijo",
       "jb-pneus-montijo",
       "stand-raul-marcal-montijo",
-      "turimonti-montijo",
-      "hipolimpa-montijo",
-      "hozon-montijo",
-      "janelas-garcia-montijo",
-      "pison-express-montijo",
-      "quali-pro-montijo",
-      "shower-smile-montijo"
+      "turimonti-montijo"
     ]
   }
 ];
@@ -48,10 +58,17 @@ const MOVING_DEMAND = `Em 2026, encontrámos 6 pedidos de mudanças e transporte
 
 /** Parágrafo aprovado só para as fichas de obras e de mudanças. */
 const DEMAND_NOTES: Record<string, string> = {
+  "bruno-lopes-pintura-e-remodelacao-geral-montijo": CONSTRUCTION_DEMAND,
   "hozon-montijo": CONSTRUCTION_DEMAND,
   "quali-pro-montijo": CONSTRUCTION_DEMAND,
+  "remodelimpa-montijo": CONSTRUCTION_DEMAND,
   "shower-smile-montijo": CONSTRUCTION_DEMAND,
-  "pison-express-montijo": MOVING_DEMAND
+  "fabiano-mudancas": MOVING_DEMAND,
+  "mg-mudancas": MOVING_DEMAND,
+  "pison-express-montijo": MOVING_DEMAND,
+  sadomove: MOVING_DEMAND,
+  "so-mudancas": MOVING_DEMAND,
+  "solucoes-mudancas": MOVING_DEMAND
 };
 
 export function getInvitationDemandNote(slug: string): string | null {
