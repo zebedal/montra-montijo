@@ -35,16 +35,24 @@ function isAuthorized(request: NextRequest) {
 
 async function getEligibleBusinesses(windowStart: string, cutoff: string) {
   const businesses: Business[] = [];
+  // As fichas criadas pela Montra ainda não têm dono a quem lembrar.
+  const adminUserId = process.env.ADMIN_USER_ID;
   let from = 0;
 
   while (true) {
-    const { data, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("businesses")
       .select("id, user_id, name, description, logo_url, is_24_hours")
       .eq("is_visible", true)
       .not("user_id", "is", null)
       .gt("created_at", windowStart)
-      .lte("created_at", cutoff)
+      .lte("created_at", cutoff);
+
+    if (adminUserId) {
+      query = query.neq("user_id", adminUserId);
+    }
+
+    const { data, error } = await query
       .order("id", {
         ascending: true
       })
