@@ -61,7 +61,7 @@ export default function UpgradeModal({
         <div className="rounded-lg border bg-muted/30 p-4 text-center">
           <p className="text-sm text-muted-foreground">Desde</p>
           <p className="text-2xl font-bold">
-            5€
+            4,99&nbsp;€
             <span className="text-sm font-normal">/mês</span>
           </p>
         </div>

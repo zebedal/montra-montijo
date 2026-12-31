@@ -209,7 +209,7 @@ export default async function CampaignTutorialPage() {
                 />
               </div>
               <p className="mt-5 text-sm text-white/55">
-                Incluído no Plano Premium · 9,99 € por mês · Sem fidelização
+                Incluído no Plano Premium · 9,99&nbsp;€ por mês · Sem fidelização
               </p>
             </div>
 
@@ -427,7 +427,7 @@ export default async function CampaignTutorialPage() {
             <h2 className="mt-5 text-3xl font-bold">Pronto para transformar uma ideia numa campanha?</h2>
             <p className="mx-auto mt-4 max-w-2xl text-primary-foreground/75">Crie uma campanha para uma oferta, novidade ou evento e acompanhe as ações geradas.</p>
             <CampaignTutorialCta {...primaryCta} source="bottom" showArrow variant="secondary" className="mt-7" />
-            <p className="mt-4 text-xs text-primary-foreground/55">Plano Premium: 9,99 € por mês. Sem fidelização.</p>
+            <p className="mt-4 text-xs text-primary-foreground/55">Plano Premium: 9,99&nbsp;€ por mês. Sem fidelização.</p>
           </div>
           <p className="mt-6 text-center text-sm text-muted-foreground">Ainda está a conhecer as opções? <Link href="/plano-destaque" className="font-semibold text-green-700 underline-offset-4 hover:underline">Compare todos os planos</Link>.</p>
         </PageContainer>
