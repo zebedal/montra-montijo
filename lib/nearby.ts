@@ -14,6 +14,9 @@ export type NearbyBusiness = Coordinates & {
   hours: OpeningHourEntry[];
   category: { name: string; slug: string };
   sector: { name: string; slug: string; position: number };
+  /** Nome, categoria, sinónimos, especialidades e morada, para a pesquisa. */
+  keywords: string;
+  description: string;
 };
 
 export type NearbyResult<T = NearbyBusiness> = T & { distance: number };
@@ -101,4 +104,61 @@ export function isNearAnyBusiness(
   return businesses.some(
     (business) => getDistance(origin, business) <= MAX_NEARBY_METERS
   );
+}
+
+const IGNORED_WORDS = new Set(
+  "a o as os um uma de da do das dos e em na no nas nos ao aos para por com perto mim".split(
+    " "
+  )
+);
+
+/** Palavras sem acentos nem plural: "Farmácias" e "farmacia" são iguais. */
+function getWords(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word && !IGNORED_WORDS.has(word))
+    .map((word) => (word.length > 3 ? word.replace(/s$/, "") : word));
+}
+
+/**
+ * Todas as palavras escritas têm de existir no negócio. As curtas têm de ser
+ * iguais, para "bar" não mostrar barbearias. A descrição só conta quando não há
+ * mais nada, porque fala muitas vezes de outros serviços.
+ */
+export function searchNearby<
+  T extends { keywords: string; description: string }
+>(businesses: T[], query: string): T[] {
+  const queryWords = getWords(query);
+  if (queryWords.length === 0) return query.trim() ? [] : businesses;
+
+  const findIn = (getText: (business: T) => string, exactShort: boolean) =>
+    businesses.filter((business) => {
+      const words = getWords(getText(business));
+
+      return queryWords.every((queryWord) =>
+        words.some((word) =>
+          exactShort && queryWord.length <= 3
+            ? word === queryWord
+            : word.startsWith(queryWord)
+        )
+      );
+    });
+
+  const attempts = [
+    () => findIn(({ keywords }) => keywords, true),
+    // Quem ainda está a escrever: "far" já mostra as farmácias.
+    () => findIn(({ keywords }) => keywords, false),
+    () =>
+      findIn(({ keywords, description }) => `${keywords} ${description}`, false)
+  ];
+
+  for (const attempt of attempts) {
+    const results = attempt();
+    if (results.length > 0) return results;
+  }
+
+  return [];
 }
