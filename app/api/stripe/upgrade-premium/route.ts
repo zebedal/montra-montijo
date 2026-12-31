@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import Stripe from "stripe";
 
 import { createClient } from "@/lib/supabase/server";
 import { stripe } from "@/lib/stripe/server";
@@ -61,6 +62,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Erro ao atualizar para Premium:", error);
+    if (error instanceof Stripe.errors.StripeCardError) {
+      return NextResponse.json(
+        {
+          error:
+            "O pagamento foi recusado e o plano não mudou. Troque o método de pagamento e tente outra vez."
+        },
+        { status: 402 }
+      );
+    }
     return NextResponse.json({ error: "Não foi possível concluir o upgrade para Premium." }, { status: 500 });
   }
 }
