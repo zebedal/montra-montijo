@@ -1,0 +1,444 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, Info, Send } from "lucide-react";
+import { toast } from "sonner";
+
+import RequestNote from "@/components/service-requests/RequestNote";
+import {
+  clearRequest,
+  readRequest,
+  saveRequest
+} from "@/components/service-requests/draft-storage";
+import { Button } from "@/components/ui/button";
+import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
+import { categoryIcons } from "@/lib/category-icons";
+import {
+  QUOTE_REQUEST_TIMINGS,
+  quoteRequestTimingLabels
+} from "@/lib/quote-request";
+import {
+  EMPTY_SERVICE_REQUEST,
+  getAllowedStep,
+  getRequestService,
+  getStepErrors,
+  REQUEST_SERVICES,
+  suggestServices,
+  type ServiceRequestDraft,
+  type ServiceRequestErrors
+} from "@/lib/service-request";
+import { cn } from "@/lib/utils";
+
+const FIELD_CLASS =
+  "w-full rounded-2xl border border-brand-ink/20 bg-white px-4 text-lg outline-none transition placeholder:text-muted-foreground focus-visible:border-green-600 focus-visible:ring-3 focus-visible:ring-green-600/25 aria-invalid:border-destructive";
+
+const TITLES = [
+  "De que precisa?",
+  "Onde e para quando?",
+  "Como lhe podem responder?"
+];
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} role="alert" className="mt-2 text-sm font-medium text-destructive">
+      {message}
+    </p>
+  ) : null;
+}
+
+function Choices({
+  legend,
+  name,
+  options,
+  value,
+  error,
+  onChange
+}: {
+  legend: string;
+  name: string;
+  options: { value: string; label: string }[];
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset aria-describedby={error ? `${name}-error` : undefined}>
+      <legend className="font-semibold">{legend}</legend>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-brand-ink/20 bg-white px-5 text-base font-medium transition-colors hover:border-green-500 has-checked:border-green-700 has-checked:bg-green-700 has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-green-600/30"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            {value === option.value && (
+              <Check className="size-4" aria-hidden="true" />
+            )}
+            {option.label}
+          </label>
+        ))}
+      </div>
+      <FieldError id={`${name}-error`} message={error} />
+    </fieldset>
+  );
+}
+
+type Props = {
+  /** Negócios visíveis por categoria, para avisar quando não há nenhum. */
+  businessCounts: Record<string, number>;
+};
+
+export default function RequestForm({ businessCounts }: Props) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [draft, setDraft] = useState<ServiceRequestDraft>(() => {
+    const stored = readRequest("draft") ?? EMPTY_SERVICE_REQUEST;
+    const linked = getRequestService(searchParams.get("servico"));
+    return linked ? { ...stored, service: linked.slug } : stored;
+  });
+  // Depois de a pessoa escolher, o texto deixa de mudar o serviço.
+  const [chosen, setChosen] = useState(
+    () =>
+      Boolean(draft.service) &&
+      suggestServices(draft.description)[0]?.slug !== draft.service
+  );
+  const [showAll, setShowAll] = useState(false);
+  const [errors, setErrors] = useState<ServiceRequestErrors>({});
+
+  const step = getAllowedStep(Number(searchParams.get("passo")), draft);
+  const service = getRequestService(draft.service);
+  const suggestions = suggestServices(draft.description);
+  const visibleServices = showAll
+    ? REQUEST_SERVICES
+    : [
+        ...new Set([
+          ...(service ? [service] : []),
+          ...(suggestions.length > 0
+            ? suggestions
+            : service
+              ? []
+              : REQUEST_SERVICES.slice(0, 6))
+        ])
+      ];
+  const hasNoBusinesses = Boolean(
+    service && (businessCounts[service.slug] ?? 0) === 0
+  );
+
+  useEffect(() => {
+    saveRequest("draft", draft);
+  }, [draft]);
+
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    window.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  function update(changes: Partial<ServiceRequestDraft>) {
+    setDraft((current) => ({ ...current, ...changes }));
+    setErrors((current) => {
+      const next = { ...current };
+      (Object.keys(changes) as (keyof ServiceRequestDraft)[]).forEach(
+        (key) => delete next[key]
+      );
+      return next;
+    });
+  }
+
+  function updateDescription(description: string) {
+    update(
+      chosen
+        ? { description }
+        : { description, service: suggestServices(description)[0]?.slug ?? "" }
+    );
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const stepErrors = getStepErrors(step, draft);
+    setErrors(stepErrors);
+
+    const firstError = Object.keys(stepErrors)[0];
+    if (firstError) {
+      form
+        .querySelector<HTMLElement>(`[name="${firstError}"]`)
+        ?.focus();
+      return;
+    }
+
+    if (step < 3) {
+      window.history.pushState(null, "", `/pedir-orcamento?passo=${step + 1}`);
+      return;
+    }
+
+    // Protótipo: o pedido fica só neste browser. Nada é gravado nem enviado.
+    if (!saveRequest("sent", draft)) {
+      toast.error("O browser não deixou guardar o pedido. Tente noutra janela.");
+      return;
+    }
+    clearRequest("draft");
+    router.push(`/pedir-orcamento/enviado?servico=${draft.service}`);
+  }
+
+  return (
+    <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
+      <form noValidate onSubmit={handleSubmit}>
+        <div className="flex items-center gap-4">
+          <div className="flex flex-1 gap-2" aria-hidden="true">
+            {TITLES.map((title, index) => (
+              <span
+                key={title}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full transition-colors",
+                  index < step ? "bg-brand-primary" : "bg-green-200"
+                )}
+              />
+            ))}
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">
+            Passo {step} de 3
+          </p>
+        </div>
+
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="mt-6 text-2xl font-bold tracking-tight outline-none sm:text-3xl"
+        >
+          {TITLES[step - 1]}
+        </h2>
+
+        {step === 1 && (
+          <div className="mt-6 space-y-7">
+            <div>
+              <label htmlFor="request-description" className="sr-only">
+                Descreva o que precisa
+              </label>
+              <textarea
+                id="request-description"
+                name="description"
+                rows={4}
+                maxLength={600}
+                value={draft.description}
+                onChange={(event) => updateDescription(event.target.value)}
+                aria-invalid={Boolean(errors.description)}
+                aria-describedby={
+                  errors.description ? "description-error" : undefined
+                }
+                placeholder={`Por exemplo: ${(service ?? REQUEST_SERVICES[2]).example.toLocaleLowerCase("pt-PT")}`}
+                className={cn(FIELD_CLASS, "resize-none py-4 leading-7")}
+              />
+              <FieldError id="description-error" message={errors.description} />
+            </div>
+
+            <fieldset>
+              <legend className="font-semibold">
+                {service && !chosen
+                  ? "Parece ser isto. Está certo?"
+                  : "Tipo de serviço"}
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {visibleServices.map((option) => {
+                  const Icon = categoryIcons[option.slug];
+                  return (
+                    <label
+                      key={option.slug}
+                      className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-brand-ink/20 bg-white px-4 text-base font-medium transition-colors hover:border-green-500 has-checked:border-green-700 has-checked:bg-green-700 has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-green-600/30"
+                    >
+                      <input
+                        type="radio"
+                        name="service"
+                        value={option.slug}
+                        checked={draft.service === option.slug}
+                        onChange={() => {
+                          setChosen(true);
+                          update({ service: option.slug });
+                        }}
+                        className="sr-only"
+                      />
+                      {Icon && <Icon className="size-4" aria-hidden="true" />}
+                      {option.label}
+                    </label>
+                  );
+                })}
+                {!showAll && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    className="min-h-12 cursor-pointer rounded-full px-4 text-base font-medium text-green-800 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-green-600/30"
+                  >
+                    Ver todos
+                  </button>
+                )}
+              </div>
+              <FieldError id="service-error" message={errors.service} />
+            </fieldset>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="mt-7 space-y-9">
+            <Choices
+              legend="Zona"
+              name="locality"
+              options={BUSINESS_LOCALITIES.map((locality) => ({
+                value: locality,
+                label: locality
+              }))}
+              value={draft.locality}
+              error={errors.locality}
+              onChange={(locality) => update({ locality })}
+            />
+            <Choices
+              legend="Para quando"
+              name="timing"
+              options={QUOTE_REQUEST_TIMINGS.map((timing) => ({
+                value: timing,
+                label: quoteRequestTimingLabels[timing]
+              }))}
+              value={draft.timing}
+              error={errors.timing}
+              onChange={(timing) => update({ timing })}
+            />
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="mt-6 space-y-6">
+            <div>
+              <label htmlFor="request-name" className="font-semibold">
+                Nome
+              </label>
+              <input
+                id="request-name"
+                name="name"
+                autoComplete="name"
+                maxLength={120}
+                value={draft.name}
+                onChange={(event) => update({ name: event.target.value })}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "name-error" : undefined}
+                className={cn(FIELD_CLASS, "mt-2 h-14")}
+              />
+              <FieldError id="name-error" message={errors.name} />
+            </div>
+            <div>
+              <label htmlFor="request-contact" className="font-semibold">
+                Telefone ou email
+              </label>
+              <input
+                id="request-contact"
+                name="contact"
+                autoComplete="tel"
+                autoCapitalize="none"
+                maxLength={160}
+                value={draft.contact}
+                onChange={(event) => update({ contact: event.target.value })}
+                aria-invalid={Boolean(errors.contact)}
+                aria-describedby={
+                  errors.contact ? "contact-error" : "contact-help"
+                }
+                className={cn(FIELD_CLASS, "mt-2 h-14")}
+              />
+              <FieldError id="contact-error" message={errors.contact} />
+              {!errors.contact && (
+                <p id="contact-help" className="mt-2 text-sm text-muted-foreground">
+                  Basta um. Escolha aquele em que responde mais depressa.
+                </p>
+              )}
+            </div>
+
+            <div className="lg:hidden">
+              <p className="mb-3 font-semibold">O negócio vai ler isto</p>
+              <RequestNote draft={draft} />
+            </div>
+
+            {service && (
+              <div>
+                <p className="font-semibold">Antes de enviar</p>
+                <ul className="mt-3 space-y-2 leading-7">
+                  {[
+                    "É grátis e não o obriga a contratar ninguém.",
+                    `O seu contacto é mostrado só à Montra e aos negócios de ${service.label.toLocaleLowerCase("pt-PT")} que recebem o pedido.`,
+                    "São os negócios que falam consigo. Pode não haver resposta."
+                  ].map((point) => (
+                    <li key={point} className="flex gap-3">
+                      <Check
+                        className="mt-1 size-5 shrink-0 text-green-700"
+                        aria-hidden="true"
+                      />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {hasNoBusinesses && service && (
+              <p className="flex gap-3 rounded-2xl bg-amber-100 p-4 text-sm leading-6 text-amber-950">
+                <Info className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                Ainda não há negócios de {service.label.toLocaleLowerCase("pt-PT")} na
+                Montra. Pode deixar o pedido, mas o mais provável é ficar sem
+                resposta.
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-9 flex items-center gap-3">
+          {step > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-14 px-5 text-base"
+              onClick={() =>
+                window.history.pushState(
+                  null,
+                  "",
+                  `/pedir-orcamento?passo=${step - 1}`
+                )
+              }
+            >
+              <ArrowLeft />
+              Voltar
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="primary"
+            className="h-14 flex-1 px-7 text-base font-semibold sm:flex-none"
+          >
+            {step === 3 ? "Enviar pedido" : "Continuar"}
+            {step === 3 ? <Send /> : <ArrowRight />}
+          </Button>
+        </div>
+
+        {step === 3 && service && (
+          <p className="mt-4 max-w-prose text-sm leading-6 text-muted-foreground">
+            Ao enviar, autoriza a Montra Montijo a partilhar este pedido e o seu
+            contacto com esses negócios.
+          </p>
+        )}
+      </form>
+
+      <aside className="sticky top-28 hidden lg:block">
+        <p className="mb-4 text-sm font-medium text-muted-foreground">
+          O negócio vai ler isto
+        </p>
+        <RequestNote draft={draft} />
+      </aside>
+    </div>
+  );
+}
