@@ -12,7 +12,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-07-sapataria-guadiana",
     date: "2027-01-07",
-    approved: true,
+    approved: false,
     business: { slug: "sapataria-guadiana-montijo", name: "Sapataria Guadiana" },
     text: "Desde 1973 a calçar o Montijo. 👠\n\nNa Sapataria Guadiana, na Rua Joaquim de Almeida, encontra calçado, malas e acessórios de senhora. E se os seus sapatos preferidos precisam de arranjo, também tem oficina de reparação.",
     image: {
@@ -25,7 +25,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-12-barbearia-guerreiro",
     date: "2027-01-12",
-    approved: true,
+    approved: false,
     business: {
       slug: "barbearia-guerreiro-montijo",
       name: "Barbearia Guerreiro",
@@ -42,7 +42,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-14-bless-bar",
     date: "2027-01-14",
-    approved: true,
+    approved: false,
     business: {
       slug: "bless-bar-montijo",
       name: "Bless Bar",
