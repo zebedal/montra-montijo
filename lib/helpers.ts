@@ -966,6 +966,36 @@ export async function upgradeBusinessToPremium(businessId: string) {
   if (!response.ok) throw new Error(result.error ?? "Não foi possível atualizar para Premium.");
 }
 
+export async function downgradeBusinessToFeatured(businessId: string) {
+  const response = await fetch("/api/stripe/downgrade-featured", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ businessId })
+  });
+  const result = (await response.json()) as { error?: string };
+  if (!response.ok) {
+    throw new Error(
+      result.error ?? "Não foi possível passar para o plano Destaque."
+    );
+  }
+}
+
+export async function openPaymentMethodUpdate(businessId: string) {
+  const response = await fetch("/api/stripe/update-payment-method", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ businessId })
+  });
+  const result = (await response.json()) as { url?: string; error?: string };
+  if (!response.ok || !result.url) {
+    throw new Error(
+      result.error ?? "Não foi possível abrir a página para trocar o pagamento."
+    );
+  }
+
+  window.location.assign(result.url);
+}
+
 function normalizeSlug(value: string) {
   return value
     .normalize("NFD")

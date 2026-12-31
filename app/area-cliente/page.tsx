@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import MyBusinessCard from "@/components/area-cliente/MyBusinessCard";
 import { getMyBusinesses } from "@/lib/queries/getMyBusinesses";
 import { Metadata } from "next";
+import PaymentMethodUpdatedToast from "@/components/area-cliente/PaymentMethodUpdatedToast";
 import PremiumCheckoutDialog from "@/components/area-cliente/PremiumCheckoutDialog";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { Routes } from "@/types";
@@ -71,6 +72,7 @@ export default async function ClientAreaPage({ searchParams }: Props) {
   return (
     <div className="space-y-8">
       <PremiumCheckoutDialog />
+      <PaymentMethodUpdatedToast />
       <div>
         <h1 className="text-3xl font-bold">Os meus negócios</h1>
 

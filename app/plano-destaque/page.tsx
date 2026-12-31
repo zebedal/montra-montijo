@@ -95,6 +95,7 @@ const faqItems = [
   { question: "Quanto custam os planos?", answer: "O Plano Destaque custa 4,99\u00a0€ por mês e o Plano Premium custa 9,99\u00a0€ por mês. O plano Gratuito não tem qualquer custo." },
   { question: "O que distingue o Premium do Destaque?", answer: "O Premium inclui todas as vantagens do Destaque e acrescenta a criação de campanhas, com exposição na página do negócio e no carrossel de campanhas da homepage." },
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
+  { question: "Posso mudar de plano ou de cartão?", answer: "Sim, a qualquer momento, na área de cliente. Se passar para o Premium, paga só a diferença pelos dias que faltam. Se passar para o Destaque, o que pagou a mais é descontado nas mensalidades seguintes." },
   { question: "Posso começar gratuitamente?", answer: "Sim. Pode publicar gratuitamente e ativar um plano pago mais tarde através da área de cliente." },
   { question: "O pagamento é seguro?", answer: "Sim. Os pagamentos são processados pela Stripe. A Montra Montijo não guarda os dados completos do cartão." },
   ...(isSepaDebitEnabled
