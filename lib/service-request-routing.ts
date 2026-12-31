@@ -1,8 +1,5 @@
 import type { BusinessPlan } from "@/lib/business-plan";
 
-/** Para ninguém receber dezenas de chamadas. */
-export const MAX_REQUEST_RECIPIENTS = 4;
-
 /** Um serviço só aceita pedidos quando tem estes negócios com dono. */
 export const MIN_BUSINESSES_TO_OPEN = 3;
 
@@ -58,32 +55,9 @@ export function isServiceOpen(businesses: RequestBusinessOption[]) {
   );
 }
 
-/**
- * Quem pode receber, com os da mesma zona primeiro. O plano não conta. A ordem
- * de entrada deve pôr à frente quem recebeu menos pedidos.
- */
-export function getRecipientOptions(
-  businesses: RequestBusinessOption[],
-  locality: string
-) {
-  return businesses
-    .filter(({ canReceive }) => canReceive)
-    .sort(
-      (a, b) =>
-        Number(b.locality === locality) - Number(a.locality === locality)
-    );
-}
-
-/** Mantém a escolha da pessoa; sem escolha, propõe os primeiros. */
-export function resolveRecipientIds(
-  options: RequestBusinessOption[],
-  chosen: string[] | null
-) {
-  const ids = options.map(({ id }) => id);
-  return (chosen ? ids.filter((id) => chosen.includes(id)) : ids).slice(
-    0,
-    MAX_REQUEST_RECIPIENTS
-  );
+/** O pedido segue para todos os que têm dono, em qualquer plano. */
+export function getRecipientOptions(businesses: RequestBusinessOption[]) {
+  return businesses.filter(({ canReceive }) => canReceive);
 }
 
 /** Negócios inventados, para experimentar serviços que ainda não abriram. */

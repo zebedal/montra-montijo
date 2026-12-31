@@ -30,7 +30,9 @@ export default function ClosedService({
     <section aria-live="polite">
       {withPhone.length > 0 ? (
         <>
-          <h3 className="text-lg font-bold">Neste serviço, ligue diretamente</h3>
+          <h3 className="text-lg font-bold">
+            Neste serviço, ligue diretamente
+          </h3>
           <p className="mt-1 leading-7 text-muted-foreground">
             Ainda não aceitamos pedidos, mas estes {label} estão na Montra.
           </p>
@@ -54,7 +56,7 @@ export default function ClosedService({
         </>
       )}
 
-      <div className="mt-7 rounded-xl bg-muted p-4 text-sm leading-6">
+      <div className="mt-7 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm leading-6">
         <p>
           <strong>Versão de teste.</strong> No site público, o formulário só
           abre quando o serviço tiver {MIN_BUSINESSES_TO_OPEN} negócios com

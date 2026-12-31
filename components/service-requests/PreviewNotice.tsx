@@ -2,8 +2,7 @@
 export default function PreviewNotice() {
   return (
     <p className="border-b bg-white px-4 py-2 text-center text-sm text-muted-foreground">
-      Versão de teste. O pedido fica só neste browser: não é gravado nem enviado
-      a nenhum negócio.
+      Versão de teste. Nada é gravado nem enviado.
     </p>
   );
 }

@@ -10,12 +10,12 @@ const STEPS = [
     text: "O serviço, a zona e o seu telefone. Pode juntar uma fotografia."
   },
   {
-    title: "Escolhe quem recebe",
-    text: "Até quatro negócios do concelho. A Montra lê o pedido antes de o passar."
+    title: "Segue para os negócios",
+    text: "A Montra lê o pedido e envia-o aos negócios do Montijo que fazem esse serviço."
   },
   {
     title: "Quem puder ajudar fala consigo",
-    text: "Vê a quantos negócios chegou, quantos viram e quem vai falar consigo. O preço e o trabalho são combinados entre os dois."
+    text: "Podem ligar-lhe logo, ou vê primeiro quem tem interesse e escolhe. O preço e o trabalho são combinados entre os dois."
   }
 ];
 
@@ -27,12 +27,12 @@ const QUESTIONS = [
   {
     question: "Quem vê o meu contacto?",
     answer:
-      "A Montra e os negócios que escolheu. Não fica público no site. Quando fechar o pedido, os negócios deixam de o poder ver."
+      "Decide ao fazer o pedido: ou os negócios desse serviço que o recebem, ou só os que escolher depois. A Montra também o vê. Nunca fica público no site e, quando fechar o pedido, os negócios deixam de o ver."
   },
   {
     question: "Posso saber se alguém viu o pedido?",
     answer:
-      "Sim. Depois de enviar, recebe um link só seu. Mostra a quantos negócios o pedido chegou, quantos viram o seu contacto e o nome dos que disseram que vão falar consigo."
+      "Sim. Depois de enviar, recebe um link só seu. Mostra a quantos negócios o pedido chegou e o nome dos que têm interesse ou vão falar consigo."
   },
   {
     question: "Porque é que alguns serviços não têm pedidos?",
@@ -40,9 +40,8 @@ const QUESTIONS = [
       "Só abrimos um serviço quando há negócios suficientes para responder. Até lá, mostramos os telefones dos que estão na Montra."
   },
   {
-    question: "Sou obrigado a aceitar um orçamento?",
-    answer:
-      "Não. Pode comparar, escolher um negócio ou não escolher nenhum."
+    question: "Sou obrigado a contratar alguém?",
+    answer: "Não. Pode comparar, escolher um negócio ou não escolher nenhum."
   },
   {
     question: "E se ninguém responder?",
@@ -57,25 +56,30 @@ const QUESTIONS = [
 ];
 
 const OWNER_POINTS = [
-  "Os clientes escolhem quem recebe o pedido. Se for o seu negócio, avisamos por email.",
+  "Recebe um email por cada pedido do serviço que faz.",
   "Está incluído em todos os planos, também no Gratuito. Não paga por pedido nem por contacto.",
   "Responde diretamente ao cliente e só aos pedidos que lhe interessam."
 ];
 
 export default function RequestExplainer() {
   return (
-    <div className="border-t border-brand-line bg-white">
+    <div className="bg-white">
       <PageContainer size="lg" className="py-14 sm:py-20">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Como funciona
         </h2>
         <ol className="mt-8 grid gap-8 sm:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="border-t-4 border-brand-primary pt-4">
+            <li
+              key={step.title}
+              className="border-t-4 border-brand-primary pt-4"
+            >
               <h3 className="text-lg font-bold">
                 {index + 1}. {step.title}
               </h3>
-              <p className="mt-2 leading-7 text-muted-foreground">{step.text}</p>
+              <p className="mt-2 leading-7 text-muted-foreground">
+                {step.text}
+              </p>
             </li>
           ))}
         </ol>
@@ -83,7 +87,7 @@ export default function RequestExplainer() {
         <h2 className="mt-16 text-2xl font-bold tracking-tight sm:text-3xl">
           Perguntas frequentes
         </h2>
-        <div className="mt-6 max-w-3xl divide-y divide-brand-line border-y border-brand-line">
+        <div className="mt-6 max-w-3xl divide-y border-y">
           {QUESTIONS.map(({ question, answer }) => (
             <details key={question} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">

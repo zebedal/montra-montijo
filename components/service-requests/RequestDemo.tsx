@@ -10,30 +10,46 @@ import { readRequest } from "@/components/service-requests/draft-storage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  buildServiceRequestChosenEmail,
   buildServiceRequestConfirmationEmail,
   buildServiceRequestEmail,
   buildServiceRequestFollowUpEmail,
+  buildServiceRequestInterestEmail,
   type RequestAlternative
 } from "@/lib/emails/service-request";
 import {
   EMPTY_SERVICE_REQUEST,
+  type RequestContactMode,
   type RequestService
 } from "@/lib/service-request";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { id: "confirmacao", label: "1. Confirmação" },
-  { id: "aprovar", label: "2. A Montra aprova" },
-  { id: "negocio", label: "3. O negócio recebe" },
-  { id: "seguimento", label: "4. Sem resposta em 24 horas" }
-] as const;
+const TAB_LABELS = {
+  confirmacao: "Confirmação",
+  aprovar: "A Montra aprova",
+  negocio: "O negócio recebe",
+  interesse: "Há um interessado",
+  escolhido: "O negócio é escolhido",
+  seguimento: "Sem resposta em 24 horas"
+} as const;
+
+type TabId = keyof typeof TAB_LABELS;
+
+const TABS: Record<RequestContactMode, TabId[]> = {
+  call: ["confirmacao", "aprovar", "negocio", "seguimento"],
+  choose: [
+    "confirmacao",
+    "aprovar",
+    "negocio",
+    "interesse",
+    "escolhido",
+    "seguimento"
+  ]
+};
 
 // No lançamento, cada link leva um código próprio.
-const TRACKING_URL =
-  "https://www.montramontijo.pt/pedir-orcamento/acompanhar";
-const BUSINESS_URL = "https://www.montramontijo.pt/pedir-orcamento/negocio";
-
-type TabId = (typeof TABS)[number]["id"];
+const TRACKING_URL = "https://www.montramontijo.pt/fazer-pedido/acompanhar";
+const BUSINESS_URL = "https://www.montramontijo.pt/fazer-pedido/negocio";
 
 type Props = {
   service: RequestService;
@@ -84,22 +100,24 @@ function RequestDemo({ service, alternatives }: Props) {
         aria-label="Fases do pedido"
         className="flex flex-wrap gap-2"
       >
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={tab === id}
-            onClick={() => setTab(id)}
-            className={cn(
-              "min-h-12 cursor-pointer rounded-full border px-5 font-medium outline-none focus-visible:ring-3 focus-visible:ring-green-600/30",
-              tab === id
-                ? "border-green-700 bg-green-700 text-white"
-                : "border-brand-ink/20 bg-white hover:border-green-500"
-            )}
-          >
-            {label}
-          </button>
-        ))}
+        {TABS[request.contactMode === "choose" ? "choose" : "call"].map(
+          (id, index) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={tab === id}
+              onClick={() => setTab(id)}
+              className={cn(
+                "min-h-12 cursor-pointer rounded-full border px-5 font-medium outline-none focus-visible:ring-3 focus-visible:ring-green-600/30",
+                tab === id
+                  ? "border-green-700 bg-green-700 text-white"
+                  : "border-brand-ink/20 bg-white hover:border-green-500"
+              )}
+            >
+              {index + 1}. {TAB_LABELS[id]}
+            </button>
+          )
+        )}
       </div>
 
       <div className="mt-8 max-w-2xl" aria-live="polite">
@@ -119,8 +137,7 @@ function RequestDemo({ service, alternatives }: Props) {
         {tab === "aprovar" && (
           <>
             <p className="mb-5 leading-7">
-              É isto que a Montra vê antes de o pedido seguir para os negócios
-              que a pessoa escolheu.
+              É isto que a Montra vê antes de o pedido seguir para os negócios.
             </p>
             <RequestNote draft={request} />
             {rejected ? (
@@ -164,10 +181,10 @@ function RequestDemo({ service, alternatives }: Props) {
         {tab === "negocio" && (
           <>
             <p className="mb-5 leading-7">
-              Os negócios escolhidos recebem este email ao mesmo tempo, em
-              qualquer plano. O telefone não vai no email.{" "}
+              Todos os negócios do serviço com dono recebem este email ao mesmo
+              tempo, em qualquer plano. O telefone não vai no email.{" "}
               <Link
-                href="/pedir-orcamento/negocio"
+                href="/fazer-pedido/negocio"
                 className="font-semibold text-green-800 underline underline-offset-4"
               >
                 Abrir o pedido como negócio
@@ -183,11 +200,43 @@ function RequestDemo({ service, alternatives }: Props) {
           </>
         )}
 
+        {tab === "interesse" && (
+          <>
+            <p className="mb-5 leading-7">
+              Sai para quem pediu, quando o primeiro negócio carrega em “Tenho
+              interesse”. Os seguintes aparecem na página do pedido.
+            </p>
+            <EmailFrame
+              {...buildServiceRequestInterestEmail(
+                request,
+                "Negócio de exemplo A",
+                "Posso ir ver na quinta à tarde.",
+                TRACKING_URL
+              )}
+            />
+          </>
+        )}
+
+        {tab === "escolhido" && (
+          <>
+            <p className="mb-5 leading-7">
+              Sai para cada negócio que a pessoa escolher.
+            </p>
+            <EmailFrame
+              {...buildServiceRequestChosenEmail(
+                request,
+                "O seu negócio",
+                BUSINESS_URL
+              )}
+            />
+          </>
+        )}
+
         {tab === "seguimento" && (
           <>
             <p className="mb-5 leading-7">
               Sai sozinho 24 horas depois de o pedido seguir, só se nenhum
-              negócio tiver marcado “Vou contactar”.
+              negócio tiver respondido.
               {!hasEmail &&
                 " Este pedido não tem email, por isso a pessoa não receberia esta mensagem. Vê os mesmos contactos na página do pedido."}
             </p>
@@ -203,7 +252,7 @@ function RequestDemo({ service, alternatives }: Props) {
       </div>
 
       <Link
-        href={`/pedir-orcamento/enviado?servico=${service.slug}`}
+        href={`/fazer-pedido/enviado?servico=${service.slug}`}
         className="mt-10 inline-block font-semibold text-green-800 underline underline-offset-4"
       >
         Voltar ao pedido

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 function TrackingLink() {
   const request = readRequest("sent");
   const hasEmail = Boolean(request?.email.trim());
-  const trackingPath = `/pedir-orcamento/acompanhar?servico=${request?.service ?? ""}`;
+  const trackingPath = `/fazer-pedido/acompanhar?servico=${request?.service ?? ""}`;
 
   async function copyLink() {
     try {
@@ -26,21 +26,23 @@ function TrackingLink() {
   }
 
   return (
-    <section className="mt-9 rounded-2xl bg-brand-mint p-6">
-      <h2 className="text-lg font-bold">Veja quem viu o seu pedido</h2>
+    <section className="mt-9 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="text-lg font-bold">Acompanhe o seu pedido</h2>
       <p className="mt-1 leading-7">
         {hasEmail
-          ? "Também lhe enviamos este link por email."
+          ? request?.contactMode === "choose"
+            ? "É aqui que escolhe com quem quer falar. Também lhe enviamos o link por email."
+            : "Também lhe enviamos este link por email."
           : "Guarde o link. Como não deixou email, é aí que vê se alguém respondeu."}
       </p>
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <Button
           asChild
           variant="primary"
           className="h-12 px-6 text-base font-semibold"
         >
           <Link href={trackingPath}>
-            Acompanhar o pedido
+            Abrir o pedido
             <ArrowRight />
           </Link>
         </Button>
@@ -60,5 +62,5 @@ function TrackingLink() {
 
 export default dynamic(() => Promise.resolve(TrackingLink), {
   ssr: false,
-  loading: () => <div className="mt-9 h-44 rounded-2xl bg-brand-mint" />
+  loading: () => <div className="mt-9 h-44 rounded-2xl bg-white" />
 });

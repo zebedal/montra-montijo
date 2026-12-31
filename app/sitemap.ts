@@ -167,7 +167,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const requestPages: MetadataRoute.Sitemap = isServiceRequestPreviewEnabled()
     ? [
         {
-          url: `${siteUrl}/pedir-orcamento`,
+          url: `${siteUrl}/fazer-pedido`,
           changeFrequency: "monthly",
           priority: 0.8
         }

@@ -386,6 +386,26 @@ export const requestCallTimeLabels: Record<RequestCallTime, string> = {
   evening: "Ao fim do dia"
 };
 
+/** "call": os negócios veem o telefone. "choose": só o vê quem a pessoa escolher. */
+export const REQUEST_CONTACT_MODES = ["call", "choose"] as const;
+
+export type RequestContactMode = (typeof REQUEST_CONTACT_MODES)[number];
+
+export const requestContactModes: Record<
+  RequestContactMode,
+  { label: string; description: string }
+> = {
+  call: {
+    label: "Podem ligar-me já",
+    description: "Os negócios veem o seu telefone e ligam-lhe."
+  },
+  choose: {
+    label: "Quero ver primeiro quem está interessado",
+    description:
+      "O seu telefone fica escondido. Vê quem respondeu e escolhe com quem quer falar."
+  }
+};
+
 const PHOTO_PREFIX = "data:image/jpeg;base64,";
 
 /** Só fotografias reduzidas no browser (components/service-requests/photo.ts). */
@@ -415,6 +435,15 @@ export const requestPlaceSchema = z.object({
   timing: z.enum(QUOTE_REQUEST_TIMINGS, { message: "Escolha para quando é." })
 });
 
+export const requestContactModeSchema = z.object({
+  contactMode: z.enum(REQUEST_CONTACT_MODES, {
+    message: "Escolha como quer ser contactado."
+  }),
+  callTime: z.enum(REQUEST_CALL_TIMES, {
+    message: "Escolha a que horas podem ligar."
+  })
+});
+
 export const requestContactSchema = z.object({
   name: z
     .string()
@@ -427,9 +456,6 @@ export const requestContactSchema = z.object({
       (value) => parseRequestPhone(value),
       "Escreva um telefone com 9 algarismos."
     ),
-  callTime: z.enum(REQUEST_CALL_TIMES, {
-    message: "Escolha a que horas podem ligar."
-  }),
   email: z.union([
     z.string().trim().length(0),
     z.string().trim().max(160).email()
@@ -447,6 +473,7 @@ export type ServiceRequestDraft = {
   /** Vazia, ou uma imagem JPEG em `data:`. */
   photo: string;
   callTime: string;
+  contactMode: string;
 };
 
 export type ServiceRequestErrors = Partial<
@@ -462,12 +489,14 @@ export const EMPTY_SERVICE_REQUEST: ServiceRequestDraft = {
   phone: "",
   email: "",
   photo: "",
-  callTime: "any"
+  callTime: "any",
+  contactMode: "call"
 };
 
 export const REQUEST_STEPS = [
   requestNeedSchema,
   requestPlaceSchema,
+  requestContactModeSchema,
   requestContactSchema
 ] as const;
 
@@ -476,19 +505,30 @@ export function getStepErrors(
   draft: ServiceRequestDraft
 ): ServiceRequestErrors {
   const result = REQUEST_STEPS[step - 1]?.safeParse(draft);
-  if (!result || result.success) return {};
+  if (!result) return {};
 
   const errors: ServiceRequestErrors = {};
-  result.error.issues.forEach((issue) => {
+  result.error?.issues.forEach((issue) => {
     const field = issue.path[0] as keyof ServiceRequestDraft;
     errors[field] ??= issue.message;
   });
+  // Sem email, não havia como avisar a pessoa de que já pode escolher.
+  if (
+    step === REQUEST_STEPS.length &&
+    draft.contactMode === "choose" &&
+    !draft.email.trim()
+  ) {
+    errors.email = "Escreva o seu email, para o avisarmos dos interessados.";
+  }
   return errors;
 }
 
 /** Impede que um link ou o botão de recuar abra um passo com dados em falta. */
 export function getAllowedStep(requested: number, draft: ServiceRequestDraft) {
-  const wanted = Math.min(Math.max(Math.trunc(requested) || 1, 1), 3);
+  const wanted = Math.min(
+    Math.max(Math.trunc(requested) || 1, 1),
+    REQUEST_STEPS.length
+  );
   for (let step = 1; step < wanted; step += 1) {
     if (Object.keys(getStepErrors(step, draft)).length > 0) return step;
   }

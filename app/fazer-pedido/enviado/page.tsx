@@ -21,31 +21,42 @@ export const metadata: Metadata = {
 };
 
 type Props = {
-  searchParams: Promise<{ servico?: string | string[] }>;
+  searchParams: Promise<{
+    servico?: string | string[];
+    contacto?: string | string[];
+  }>;
 };
 
 export default async function ServiceRequestSentPage({ searchParams }: Props) {
   if (!isServiceRequestPreviewEnabled()) notFound();
 
-  const { servico } = await searchParams;
+  const { servico, contacto } = await searchParams;
   const service = getRequestService(
     typeof servico === "string" ? servico : null
   );
-  if (!service) redirect("/pedir-orcamento");
+  if (!service) redirect("/fazer-pedido");
 
   const businesses = (
     (await getRequestBusinesses([service]))?.[service.slug] ?? []
   ).filter(({ phone }) => phone);
+  const isChoosing = contacto === "choose";
   const nextSteps = [
     "A Montra lê o pedido, para não passar publicidade nem enganos.",
-    "Segue para os negócios que escolheu. Quem puder ajudar liga-lhe.",
+    ...(isChoosing
+      ? [
+          "Segue para os negócios que fazem este serviço, sem o seu telefone.",
+          "Avisamos por email quando houver interessados e escolhe com quem quer falar."
+        ]
+      : [
+          "Segue para os negócios que fazem este serviço. Quem puder ajudar liga-lhe."
+        ]),
     "Se ninguém responder em 24 horas, mostramos-lhe outros contactos."
   ];
 
   return (
-    <main className="min-h-[70vh] bg-white">
+    <main className="min-h-[70vh] bg-brand-mint-light">
       <PreviewNotice />
-      <PageContainer size="lg" className="py-10 sm:py-14">
+      <PageContainer size="lg" className="py-6 sm:py-14">
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
           <div>
             <CheckCircle2
@@ -74,7 +85,7 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
             <TrackingLink />
 
             <Link
-              href={`/pedir-orcamento/demonstracao?servico=${service.slug}`}
+              href={`/fazer-pedido/demonstracao?servico=${service.slug}`}
               className="mt-7 inline-block text-sm font-medium underline underline-offset-4"
             >
               Versão de teste: ver a aprovação e os emails

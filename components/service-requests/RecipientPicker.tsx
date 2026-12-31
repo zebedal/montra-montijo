@@ -1,51 +1,56 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
-import {
-  MAX_REQUEST_RECIPIENTS,
-  type RequestBusinessOption
-} from "@/lib/service-request-routing";
+import type { RequestBusinessOption } from "@/lib/service-request-routing";
 
 type Props = {
   options: RequestBusinessOption[];
-  selected: string[];
+  excluded: string[];
   error?: string;
-  onChange: (ids: string[]) => void;
+  onChange: (excluded: string[]) => void;
 };
 
-/** A pessoa sabe para quem segue o pedido e pode tirar quem não quer. */
+/** Segue para todos. Quem quiser, abre a lista e tira algum. */
 export default function RecipientPicker({
   options,
-  selected,
+  excluded,
   error,
   onChange
 }: Props) {
-  const isFull = selected.length >= MAX_REQUEST_RECIPIENTS;
+  const count = options.filter(({ id }) => !excluded.includes(id)).length;
 
   return (
-    <fieldset aria-describedby="recipients-help">
-      <legend className="font-semibold">Quem recebe o pedido</legend>
-      <p id="recipients-help" className="mt-1 text-sm text-muted-foreground">
-        {options.length > MAX_REQUEST_RECIPIENTS
-          ? `Segue para ${MAX_REQUEST_RECIPIENTS} negócios no máximo. Para trocar, tire um e escolha outro.`
-          : "Pode tirar quem não quiser."}
-      </p>
-      <ul className="mt-3 divide-y divide-brand-line border-y border-brand-line">
-        {options.map((option) => {
-          const isSelected = selected.includes(option.id);
-          return (
+    <div>
+      <details className="group border-y">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span aria-live="polite">
+            <span className="block font-semibold">
+              {count === 1
+                ? "1 negócio recebe o seu pedido"
+                : `${count} negócios recebem o seu pedido`}
+            </span>
+            <span className="block text-sm text-muted-foreground">
+              Ver quem são ou tirar algum
+            </span>
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className="size-5 shrink-0 transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <ul className="divide-y border-t">
+          {options.map((option) => (
             <li key={option.id} className="flex items-center gap-3">
-              <label className="flex min-h-16 min-w-0 flex-1 cursor-pointer items-center gap-4 py-2 has-disabled:cursor-not-allowed has-disabled:opacity-50">
+              <label className="flex min-h-16 min-w-0 flex-1 cursor-pointer items-center gap-4 py-2">
                 <input
                   type="checkbox"
                   name="recipients"
-                  checked={isSelected}
-                  disabled={!isSelected && isFull}
+                  checked={!excluded.includes(option.id)}
                   onChange={() =>
                     onChange(
-                      isSelected
-                        ? selected.filter((id) => id !== option.id)
-                        : [...selected, option.id]
+                      excluded.includes(option.id)
+                        ? excluded.filter((id) => id !== option.id)
+                        : [...excluded, option.id]
                     )
                   }
                   className="peer sr-only"
@@ -74,14 +79,14 @@ export default function RecipientPicker({
                 </Link>
               )}
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      </details>
       {error && (
         <p role="alert" className="mt-2 text-sm font-medium text-destructive">
           {error}
         </p>
       )}
-    </fieldset>
+    </div>
   );
 }
