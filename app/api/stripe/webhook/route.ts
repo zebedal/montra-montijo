@@ -12,6 +12,7 @@ import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
 import { sendSubscriptionCancellationScheduledEmailOnce } from "@/lib/resend/sendSubscriptionCancellationScheduledEmailOnce";
+import { sendPaymentReceivedEmailOnce } from "@/lib/resend/sendPaymentReceivedEmailOnce";
 import { sendRenewalFailedEmailOnce } from "@/lib/resend/sendRenewalFailedEmailOnce";
 import { resetSubscriptionEmails } from "@/lib/resend/resetSubscriptionEmails";
 import {
@@ -338,7 +339,15 @@ export async function POST(req: Request) {
       }
 
       case "invoice.paid": {
-        await issueInvoiceReceiptOnce(event.data.object as Stripe.Invoice);
+        const invoice = event.data.object as Stripe.Invoice;
+
+        // Independentes: a falha de um não pode impedir o outro.
+        const results = await Promise.allSettled([
+          issueInvoiceReceiptOnce(invoice),
+          sendPaymentReceivedEmailOnce(invoice)
+        ]);
+        const failure = results.find((result) => result.status === "rejected");
+        if (failure) throw failure.reason;
 
         return NextResponse.json({
           ok: true
