@@ -10,6 +10,7 @@ import {
   hasValidCoordinates,
   isNearAnyBusiness,
   MONTIJO_CENTER,
+  searchNearby,
   sortByDistance
 } from "../lib/nearby";
 
@@ -78,4 +79,31 @@ test("os cabeçalhos de segurança deixam o site pedir a localização", async (
 
   assert.ok(policies.length > 0);
   for (const { value } of policies) assert.match(value, /geolocation=\(self\)/);
+});
+
+test("a pesquisa ignora acentos e plurais e procura por nome, tipo e rua", () => {
+  const item = (name: string, keywords: string, description = "") => ({
+    name,
+    keywords: `${name} ${keywords}`,
+    description
+  });
+  const businesses = [
+    item("Farmácia União", "Farmácias medicamentos Rua Almirante Reis"),
+    item("Navalha", "Barbearias barbeiro Rua Serpa Pinto"),
+    item("O Canto", "Bares bar Praça da República", "Petiscos junto à farmácia"),
+    item("Forno", "Restaurantes pizzaria", "Também há sushi")
+  ];
+  const find = (query: string) =>
+    searchNearby(businesses, query).map(({ name }) => name);
+
+  assert.equal(find("").length, 4);
+  assert.deepEqual(find("farmacias"), ["Farmácia União"]);
+  assert.deepEqual(find("far"), ["Farmácia União"]);
+  assert.deepEqual(find("bar"), ["O Canto"]);
+  assert.deepEqual(find("barb"), ["Navalha"]);
+  assert.deepEqual(find("pizza"), ["Forno"]);
+  assert.deepEqual(find("sushi"), ["Forno"]);
+  assert.deepEqual(find("barbeiro na serpa pinto"), ["Navalha"]);
+  assert.deepEqual(find("dentista"), []);
+  assert.deepEqual(find("!!"), []);
 });

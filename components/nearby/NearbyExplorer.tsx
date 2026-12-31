@@ -2,8 +2,17 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { Loader2, LocateFixed, MapPin, Navigation, Store, X } from "lucide-react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  ChevronDown,
+  Loader2,
+  LocateFixed,
+  MapPin,
+  Navigation,
+  Search,
+  Store,
+  X
+} from "lucide-react";
 
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +22,7 @@ import {
   formatDistance,
   isNearAnyBusiness,
   MONTIJO_CENTER,
+  searchNearby,
   sortByDistance,
   type Coordinates,
   type NearbyBusiness,
@@ -34,14 +44,17 @@ type LocationStatus =
   | "idle"
   | "locating"
   | "located"
+  | "moved"
   | "outside"
   | "denied"
   | "unavailable";
 
 const statusMessages: Record<LocationStatus, string> = {
-  idle: "Distâncias a partir do centro do Montijo.",
+  idle: "Distâncias a partir do centro do Montijo, ou do local para onde arrastar o pin azul.",
   locating: "A procurar a sua localização…",
-  located: "Distâncias a partir do local onde está, em linha reta.",
+  located:
+    "Distâncias a partir do local onde está, em linha reta. Se o pin azul não estiver no sítio certo, arraste-o.",
+  moved: "Distâncias a partir do pin azul, em linha reta.",
   outside:
     "Está longe do Montijo. Mostramos as distâncias a partir do centro da cidade.",
   denied:
@@ -50,39 +63,101 @@ const statusMessages: Record<LocationStatus, string> = {
     "Não conseguimos saber onde está. As distâncias são a partir do centro do Montijo."
 };
 
+function getOriginLabel(status: LocationStatus) {
+  if (status === "located") return "Está aqui";
+  if (status === "moved") return "Ponto de partida";
+  return "Centro do Montijo";
+}
+
 type Option = { name: string; slug: string };
 
-function Chip({
-  option,
-  active,
-  onClick,
-  small = false
+/**
+ * No telemóvel mostra só as primeiras opções e um botão para as restantes, em
+ * vez de uma linha que se arrasta: ninguém adivinhava que havia mais.
+ */
+function ChipGroup({
+  label,
+  options,
+  activeSlugs,
+  onToggle,
+  initialCount,
+  small = false,
+  className
 }: {
-  option: Option;
-  active: boolean;
-  onClick: () => void;
+  label: string;
+  options: Option[];
+  activeSlugs: string[];
+  onToggle: (slug: string) => void;
+  initialCount: number;
   small?: boolean;
+  className?: string;
 }) {
-  const Icon = categoryIcons[option.slug];
+  const [expanded, setExpanded] = useState(false);
+  const isShown = (option: Option, index: number) =>
+    expanded || index < initialCount || activeSlugs.includes(option.slug);
+  const hiddenCount = options.filter(
+    (option, index) => !isShown(option, index)
+  ).length;
+  const chip = cn(
+    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none sm:gap-2 sm:px-4",
+    small && "h-10 sm:px-3.5"
+  );
 
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
-        small && "h-10 px-3.5",
-        active
-          ? small
-            ? "border-brand-primary bg-brand-mint text-brand-forest"
-            : "border-brand-forest bg-brand-forest text-white"
-          : "border-border bg-white text-brand-ink hover:bg-brand-mint-light"
-      )}
+    <div
+      role="group"
+      aria-label={label}
+      className={cn("flex flex-wrap gap-2", className)}
     >
-      {Icon && <Icon className="size-4" aria-hidden />}
-      {option.name}
-    </button>
+      {options.map((option, index) => {
+        const Icon = categoryIcons[option.slug];
+        const active = activeSlugs.includes(option.slug);
+
+        return (
+          <button
+            key={option.slug}
+            type="button"
+            aria-pressed={active}
+            onClick={() => {
+              onToggle(option.slug);
+              if (!small) setExpanded(false);
+            }}
+            className={cn(
+              chip,
+              !active &&
+                "border-border bg-white text-brand-ink hover:bg-brand-mint-light",
+              active &&
+                (small
+                  ? "border-brand-primary bg-brand-mint text-brand-forest"
+                  : "border-brand-forest bg-brand-forest text-white"),
+              !isShown(option, index) && "max-sm:hidden"
+            )}
+          >
+            {Icon && <Icon className="size-4" aria-hidden />}
+            {option.name}
+            {active && <X className="size-4" aria-hidden />}
+          </button>
+        );
+      })}
+
+      {(hiddenCount > 0 || (expanded && options.length > initialCount)) && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((current) => !current)}
+          className={cn(
+            chip,
+            "border-transparent bg-brand-mint text-brand-primary sm:hidden"
+          )}
+        >
+          {expanded ? "Mostrar menos" : `Mais ${hiddenCount}`}
+          <ChevronDown
+            aria-hidden
+            className={cn("size-4", expanded && "rotate-180")}
+          />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -142,6 +217,8 @@ function getDirectionsUrl({ latitude, longitude }: Coordinates) {
 export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] }) {
   const [status, setStatus] = useState<LocationStatus>("idle");
   const [origin, setOrigin] = useState<Coordinates>(MONTIJO_CENTER);
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [sectorSlug, setSectorSlug] = useState<string | null>(null);
   const [categorySlugs, setCategorySlugs] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -169,14 +246,14 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
   const results = useMemo(
     () =>
       sortByDistance(
-        businesses.filter(
+        searchNearby(businesses, deferredQuery).filter(
           ({ sector, category }) =>
             (!sectorSlug || sector.slug === sectorSlug) &&
             (categorySlugs.length === 0 || categorySlugs.includes(category.slug))
         ),
         origin
       ),
-    [businesses, sectorSlug, categorySlugs, origin]
+    [businesses, deferredQuery, sectorSlug, categorySlugs, origin]
   );
 
   const selected = results.find(({ id }) => id === selectedId) ?? null;
@@ -236,6 +313,21 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
   function selectSector(slug: string | null) {
     setSectorSlug(slug);
     setCategorySlugs([]);
+    setQuery("");
+    resetResults();
+  }
+
+  // A pesquisa procura em tudo: um setor escolhido antes esconderia resultados.
+  function search(value: string) {
+    setQuery(value);
+    setSectorSlug(null);
+    setCategorySlugs([]);
+    resetResults();
+  }
+
+  function moveOrigin(position: Coordinates) {
+    setOrigin(position);
+    setStatus("moved");
     resetResults();
   }
 
@@ -247,9 +339,6 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
     );
     resetResults();
   }
-
-  const chipRow =
-    "-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0";
 
   return (
     <>
@@ -279,38 +368,54 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
         </p>
       </div>
 
-      <div role="group" aria-label="Setores" className={cn(chipRow, "mt-4")}>
-        <Chip
-          option={{ name: "Tudo", slug: "" }}
-          active={!sectorSlug}
-          onClick={() => selectSector(null)}
+      <div role="search" className="relative mt-4 max-w-xl">
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
         />
-        {sectors.map((sector) => (
-          <Chip
-            key={sector.slug}
-            option={sector}
-            active={sector.slug === sectorSlug}
-            onClick={() => selectSector(sector.slug)}
-          />
-        ))}
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => search(event.target.value)}
+          placeholder="Farmácia, café, nome ou rua"
+          aria-label="Pesquisar negócios no mapa"
+          enterKeyHint="search"
+          autoComplete="off"
+          className="h-12 w-full rounded-full border bg-white pr-12 pl-12 text-base text-brand-ink outline-none placeholder:text-muted-foreground focus-visible:border-brand-primary focus-visible:ring-3 focus-visible:ring-brand-primary/20 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Limpar pesquisa"
+            onClick={() => search("")}
+            className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
 
+      <ChipGroup
+        label="Setores"
+        options={sectors}
+        activeSlugs={sectorSlug ? [sectorSlug] : []}
+        // Voltar a carregar no setor escolhido mostra tudo outra vez.
+        onToggle={(slug) => selectSector(slug === sectorSlug ? null : slug)}
+        initialCount={3}
+        className="mt-3"
+      />
+
       {categories.length > 1 && (
-        <div
-          role="group"
-          aria-label="Categorias. Pode escolher várias."
-          className={cn(chipRow, "mt-1")}
-        >
-          {categories.map((category) => (
-            <Chip
-              key={category.slug}
-              small
-              option={category}
-              active={categorySlugs.includes(category.slug)}
-              onClick={() => toggleCategory(category.slug)}
-            />
-          ))}
-        </div>
+        <ChipGroup
+          key={sectorSlug}
+          small
+          label="Categorias. Pode escolher várias."
+          options={categories}
+          activeSlugs={categorySlugs}
+          onToggle={toggleCategory}
+          initialCount={4}
+          className="mt-3 border-t pt-3"
+        />
       )}
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
@@ -321,7 +426,8 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
           <NearbyMap
             businesses={results}
             origin={origin}
-            showUser={status === "located"}
+            originLabel={getOriginLabel(status)}
+            onMoveOrigin={moveOrigin}
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
@@ -361,12 +467,27 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
 
         <section aria-labelledby="nearby-list">
           <h2 id="nearby-list" className="text-lg font-bold text-brand-ink">
-            {results.length === 1
-              ? "1 negócio"
-              : `${results.length} negócios, do mais perto ao mais longe`}
+            {results.length === 0
+              ? "Nenhum negócio encontrado"
+              : results.length === 1
+                ? "1 negócio"
+                : `${results.length} negócios, do mais perto ao mais longe`}
           </h2>
 
-          <ul className="mt-3 divide-y overflow-hidden rounded-2xl border bg-white">
+          {results.length === 0 && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Experimente outra palavra ou{" "}
+              <Link
+                href={`/search?q=${encodeURIComponent(query)}`}
+                className="font-medium text-brand-primary underline underline-offset-4"
+              >
+                pesquise em todo o diretório
+              </Link>
+              , que inclui negócios sem morada no mapa.
+            </p>
+          )}
+
+          <ul className="mt-3 divide-y empty:hidden overflow-hidden rounded-2xl border bg-white">
             {results.slice(0, visibleCount).map((business) => {
               const Icon = categoryIcons[business.category.slug] ?? MapPin;
 

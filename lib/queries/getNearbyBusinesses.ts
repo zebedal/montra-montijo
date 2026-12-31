@@ -20,7 +20,14 @@ type BusinessRow = {
   longitude: number | null;
   is_24_hours: boolean | null;
   hours: OpeningHourEntry[] | null;
-  category: { name: string; slug: string; sector: Sector | null } | null;
+  description: string | null;
+  specialties: { specialty: { name: string } | null }[] | null;
+  category: {
+    name: string;
+    slug: string;
+    search_terms: string[] | null;
+    sector: Sector | null;
+  } | null;
 };
 
 /** Devolve `null` se a leitura falhar, para não parecer que não há negócios. */
@@ -29,9 +36,10 @@ export async function getNearbyBusinesses(): Promise<NearbyBusiness[] | null> {
   const { data, error } = await supabase
     .from("businesses")
     .select(
-      `id, name, slug, plan, street, number, latitude, longitude, is_24_hours,
+      `id, name, slug, description, plan, street, number, latitude, longitude, is_24_hours,
       hours:business_hours (day, open_time, close_time, is_closed),
-      category:categories (name, slug, sector:business_sectors (name, slug, position))`
+      specialties:business_specialties (specialty:specialties (name)),
+      category:categories (name, slug, search_terms, sector:business_sectors (name, slug, position))`
     )
     .eq("is_visible", true)
     .not("latitude", "is", null)
@@ -63,7 +71,17 @@ export async function getNearbyBusinesses(): Promise<NearbyBusiness[] | null> {
         is24Hours: Boolean(row.is_24_hours),
         hours: row.hours ?? [],
         category: { name: row.category.name, slug: row.category.slug },
-        sector: row.category.sector
+        sector: row.category.sector,
+        keywords: [
+          row.name,
+          row.category.name,
+          ...(row.category.search_terms ?? []),
+          ...(row.specialties ?? []).map(({ specialty }) => specialty?.name),
+          row.street
+        ]
+          .filter(Boolean)
+          .join(" "),
+        description: row.description ?? ""
       }
     ];
   });
