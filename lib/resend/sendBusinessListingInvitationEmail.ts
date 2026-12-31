@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getInvitationDemandNote } from "@/lib/approved-listing-invitations";
 import {
   emailButton,
   emailLink,
@@ -38,6 +39,7 @@ export async function sendBusinessListingInvitationEmail({
 }: Params) {
   const businessUrl = `${getSiteUrl()}/negocio/${businessSlug}`;
   const claimUrl = `${businessUrl}?claim=${encodeURIComponent(businessId)}`;
+  const demandNote = getInvitationDemandNote(businessSlug);
   const safeBusinessName = escapeHtml(businessName);
 
   const { data, error } = await resend.emails.send({
@@ -50,7 +52,7 @@ A Montra Montijo é um diretório criado para dar visibilidade ao comércio loca
 
 ${[businessName, businessDetails].filter(Boolean).join("\n")}
 ${businessUrl}
-
+${demandNote ? `\n${demandNote}\n` : ""}
 Se é o responsável, pode ficar com a ficha gratuitamente e passar a gerir as fotografias, os horários e os contactos. Basta criar uma conta e enviar o pedido. Nós confirmamos e passamos-lhe o acesso.
 ${offersFreeMonth ? `\n${FREE_MONTH_OFFER}\n` : ""}
 Reivindicar a minha ficha:
@@ -77,6 +79,7 @@ Este é o único convite que lhe enviamos. Usámos o contacto público do negóc
             businessDetails ? `${escapeHtml(businessDetails)}<br>` : ""
           }${emailLink("Ver a ficha", businessUrl)}`
         ),
+        demandNote ? emailParagraph(demandNote) : "",
         emailParagraph(
           "Se é o responsável, pode ficar com a ficha gratuitamente e passar a gerir as fotografias, os horários e os contactos. Basta criar uma conta e enviar o pedido. Nós confirmamos e passamos-lhe o acesso."
         ),
