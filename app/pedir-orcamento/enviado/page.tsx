@@ -70,6 +70,13 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
               ))}
             </ol>
 
+            <Link
+              href={`/pedir-orcamento/demonstracao?servico=${service.slug}`}
+              className="mt-7 inline-block rounded-lg bg-amber-200 px-4 py-3 font-semibold text-amber-950 underline underline-offset-4"
+            >
+              Versão de teste: ver a aprovação e os emails
+            </Link>
+
             {businesses.length > 0 ? (
               <section className="mt-12">
                 <h2 className="text-lg font-bold">Tem pressa? Ligue já</h2>

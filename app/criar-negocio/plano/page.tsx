@@ -2,6 +2,7 @@ import BusinessPlanContent from "@/components/business/BusinessPlanContent";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { parsePaidBusinessPlan } from "@/lib/business-plan";
 import { getDraftCategoryComparison } from "@/lib/queries/getDraftCategoryComparison";
+import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
 import { createClient } from "@/lib/supabase/server";
 
 type Props = {
@@ -29,6 +30,7 @@ export default async function BusinessPlanPage({ searchParams }: Props) {
       initialSelectedPlan={initialSelectedPlan}
       canPublishTestBusiness={admin.authorized}
       categoryComparison={categoryComparison}
+      hasServiceRequests={isServiceRequestPreviewEnabled()}
     />
   );
 }

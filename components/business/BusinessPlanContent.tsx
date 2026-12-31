@@ -20,13 +20,15 @@ type Props = {
   initialSelectedPlan?: "featured" | "premium" | null;
   canPublishTestBusiness?: boolean;
   categoryComparison?: string | null;
+  hasServiceRequests?: boolean;
 };
 
 export default function BusinessPlanContent({
   initialDraftId,
   initialSelectedPlan = null,
   canPublishTestBusiness = false,
-  categoryComparison = null
+  categoryComparison = null,
+  hasServiceRequests = false
 }: Props) {
   const router = useRouter();
   const { clearDraft } = useCreateBusiness();
@@ -367,6 +369,13 @@ export default function BusinessPlanContent({
                 <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
                 Serviços, especialidades e perguntas frequentes
               </li>
+
+              {hasServiceRequests && (
+                <li className="flex items-center gap-2">
+                  <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
+                  Pedidos de orçamento de clientes
+                </li>
+              )}
             </ul>
 
           </CardContent>
