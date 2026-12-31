@@ -1,0 +1,85 @@
+export type SocialPost = {
+  /** Também é o nome da imagem. Não mudes depois de publicada. */
+  id: string;
+  /** Dia de publicação em Lisboa, AAAA-MM-DD. */
+  date: string;
+  approved: boolean;
+  /** Sem negócio, é uma publicação sobre a própria Montra. */
+  business?: {
+    slug: string;
+    name: string;
+    /** Nome da conta, sem @. Só se estiver confirmado: a conta é notificada. */
+    instagram?: string;
+  };
+  text: string;
+  image: {
+    /** Ícone do lucide-react, ou um dos desenhados no script das imagens. */
+    icon: string;
+    category: string;
+    facts: string[];
+    address?: string;
+  };
+};
+
+export type SocialNetwork = "facebook" | "instagram";
+
+export function getPostForDate(posts: SocialPost[], date: string) {
+  return posts.find((post) => post.approved && post.date === date) ?? null;
+}
+
+export function getPostImageUrl(post: SocialPost, siteUrl: string) {
+  return `${siteUrl}/social/posts/${post.id}.jpg`;
+}
+
+/**
+ * O Instagram não abre links no texto, por isso só o Facebook leva o link da
+ * ficha. A identificação automática com @ também só existe no Instagram: no
+ * Facebook, a Meta exige uma aprovação própria.
+ */
+export function buildCaption({
+  post,
+  network,
+  siteUrl,
+  canBeClaimed
+}: {
+  post: SocialPost;
+  network: SocialNetwork;
+  siteUrl: string;
+  /** Verdadeiro enquanto a ficha for da Montra e não do dono. */
+  canBeClaimed: boolean;
+}) {
+  const { business } = post;
+  const parts = [post.text];
+  const path = business ? `/negocio/${business.slug}` : "/";
+  const link = `${siteUrl}${path}?utm_source=${network}&utm_medium=social`;
+
+  if (network === "facebook") {
+    parts.push(
+      business ? `Contactos e morada na ficha: ${link}` : `Saiba mais: ${link}`
+    );
+  } else {
+    if (business?.instagram) parts.push(`📍 @${business.instagram}`);
+    parts.push(
+      business
+        ? `Contactos e morada em www.montramontijo.pt: procure por «${business.name}».`
+        : "Saiba mais em www.montramontijo.pt"
+    );
+  }
+
+  if (business && canBeClaimed) {
+    parts.push(
+      "É o dono? Esta ficha foi criada pela Montra Montijo. Pode reivindicá-la grátis e passar a geri-la."
+    );
+  }
+
+  parts.push("#Montijo #ComércioLocal #MontraMontijo");
+
+  return parts.join("\n\n");
+}
+
+/** A primeira linha chega para reconhecer uma publicação já feita. */
+export function isSamePost(caption: string | undefined, publishedText?: string) {
+  const firstLine = (text = "") => text.trim().split("\n")[0].trim();
+
+  return firstLine(caption) !== "" && firstLine(caption) === firstLine(publishedText);
+}
