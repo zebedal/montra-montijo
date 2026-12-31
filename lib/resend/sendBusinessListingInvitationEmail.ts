@@ -18,7 +18,12 @@ type Params = {
   businessName: string;
   businessSlug: string;
   businessDetails?: string;
+  /** Só quando a ficha pode mesmo receber o mês grátis. */
+  offersFreeMonth: boolean;
 };
+
+const FREE_MONTH_OFFER =
+  "Quando confirmarmos o pedido, oferecemos-lhe 30 dias de Destaque, sem cartão e sem cobrança no fim: a ficha aparece antes das gratuitas.";
 
 const PHOTO_REQUEST =
   "Quer que a sua página tenha fotografias? Responda a este email com 3 a 5 fotos do seu negócio, de preferência sem clientes reconhecíveis, e com a frase: «Tenho direito a usar estas fotografias e autorizo a Montra Montijo a publicá-las na página do meu negócio.» Pode pedir para as retirar quando quiser. Se reivindicar a página, também pode carregá-las diretamente.";
@@ -28,7 +33,8 @@ export async function sendBusinessListingInvitationEmail({
   businessId,
   businessName,
   businessSlug,
-  businessDetails
+  businessDetails,
+  offersFreeMonth
 }: Params) {
   const businessUrl = `${getSiteUrl()}/negocio/${businessSlug}`;
   const claimUrl = `${businessUrl}?claim=${encodeURIComponent(businessId)}`;
@@ -46,7 +52,7 @@ ${[businessName, businessDetails].filter(Boolean).join("\n")}
 ${businessUrl}
 
 Se é o responsável, pode ficar com a ficha gratuitamente e passar a gerir as fotografias, os horários e os contactos. Basta criar uma conta e enviar o pedido. Nós confirmamos e passamos-lhe o acesso.
-
+${offersFreeMonth ? `\n${FREE_MONTH_OFFER}\n` : ""}
 Reivindicar a minha ficha:
 ${claimUrl}
 
@@ -74,6 +80,7 @@ Este é o único convite que lhe enviamos. Usámos o contacto público do negóc
         emailParagraph(
           "Se é o responsável, pode ficar com a ficha gratuitamente e passar a gerir as fotografias, os horários e os contactos. Basta criar uma conta e enviar o pedido. Nós confirmamos e passamos-lhe o acesso."
         ),
+        offersFreeMonth ? emailParagraph(FREE_MONTH_OFFER) : "",
         emailButton("Reivindicar a minha ficha", claimUrl),
         emailParagraph(PHOTO_REQUEST),
         emailParagraph(
