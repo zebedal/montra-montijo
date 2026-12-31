@@ -104,10 +104,11 @@ test("o telefone é obrigatório e o email facultativo", () => {
   assert.deepEqual(Object.keys(getStepErrors(4, { ...complete, email: "ana@" })), ["email"]);
 });
 
-test("um serviço só abre com três negócios com dono", () => {
-  const [a, b, c] = EXAMPLE_REQUEST_BUSINESSES;
-  assert.ok(isServiceOpen([a, b, c]));
-  assert.ok(!isServiceOpen([a, b, { ...c, canReceive: false }]));
+test("um serviço abre com um negócio com dono", () => {
+  const [a, b] = EXAMPLE_REQUEST_BUSINESSES;
+  const ownerless = { ...b, canReceive: false };
+  assert.ok(isServiceOpen([a, ownerless]));
+  assert.ok(!isServiceOpen([ownerless]));
   assert.ok(!isServiceOpen([]));
 });
 

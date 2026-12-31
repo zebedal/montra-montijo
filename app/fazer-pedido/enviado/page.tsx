@@ -44,11 +44,11 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
     "A Montra lê o pedido, para não passar publicidade nem enganos.",
     ...(isChoosing
       ? [
-          "Segue para os negócios que fazem este serviço, sem o seu telefone.",
+          "Segue para quem faz este serviço, sem o seu telefone.",
           "Avisamos por email quando houver interessados e escolhe com quem quer falar."
         ]
       : [
-          "Segue para os negócios que fazem este serviço. Quem puder ajudar liga-lhe."
+          "Segue para quem faz este serviço. Quem puder ajudar liga-lhe."
         ]),
     "Se ninguém responder em 24 horas, mostramos-lhe outros contactos."
   ];

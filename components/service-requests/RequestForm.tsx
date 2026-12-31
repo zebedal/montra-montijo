@@ -651,7 +651,7 @@ export default function RequestForm({ businessesByService }: Props) {
                   : `os ${recipientCount} negócios que recebem o pedido.`}{" "}
                 {isChoosing
                   ? "O telefone só é partilhado com quem escolher."
-                  : "O telefone também é partilhado com eles."}
+                  : "O telefone também é partilhado."}
               </p>
             </div>
           )}

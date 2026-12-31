@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isSepaDebitEnabled } from "@/lib/stripe/paymentMethods";
-import { MIN_BUSINESSES_TO_OPEN } from "@/lib/service-request-routing";
 import {
   isServiceRequestPreviewEnabled,
   REQUEST_SERVICES
@@ -115,7 +114,7 @@ const faqItems = [
   ...(hasServiceRequests
     ? [
         { question: "Como recebo pedidos de clientes?", answer: "Quando alguém pede um serviço que o seu negócio faz, recebe um email e abre o pedido. Há clientes que mostram logo o telefone e outros que preferem ver primeiro quem tem interesse. Responde só se lhe interessar. Está incluído em todos os planos e não paga por pedido nem por contacto." },
-        { question: "Que negócios recebem esses pedidos?", answer: `Os negócios com dono registado que fazem estes serviços: ${REQUEST_SERVICES.filter((service) => service.categories.length > 0).map((service) => service.label).join(", ")}. Cada serviço abre quando há pelo menos ${MIN_BUSINESSES_TO_OPEN} negócios com dono. A Montra só põe em contacto: o preço, o pagamento e o trabalho são combinados entre o negócio e o cliente.` }
+        { question: "Que negócios recebem esses pedidos?", answer: `Os negócios com dono registado que fazem estes serviços: ${REQUEST_SERVICES.filter((service) => service.categories.length > 0).map((service) => service.label).join(", ")}. Cada serviço abre assim que tiver um negócio com dono. A Montra só põe em contacto: o preço, o pagamento e o trabalho são combinados entre o negócio e o cliente.` }
       ]
     : []),
   { question: "Cada plano aplica-se a quantos negócios?", answer: "Cada subscrição está associada a um negócio. Se gerir vários negócios, pode escolher o plano adequado individualmente para cada um." }

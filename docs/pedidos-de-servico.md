@@ -13,7 +13,7 @@ Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. A Montra aprova-o e envi
 - O pedido segue para todos os negócios do serviço com dono, sem limite. Antes de enviar, a pessoa vê quantos são e pode abrir a lista e tirar algum.
 - A pessoa escolhe entre "Podem ligar-me já" (`call`) e "Quero ver primeiro quem está interessado" (`choose`). No segundo caso, o email é obrigatório e o telefone só aparece aos negócios que escolher (`canSeePhone`).
 - No modo `choose`, a pessoa recebe um email só com o primeiro interessado. Os seguintes aparecem na página do pedido.
-- Um serviço só aceita pedidos com 3 ou mais negócios com dono (`MIN_BUSINESSES_TO_OPEN`). Abaixo disso, mostra os telefones. "Dono" é quem reclamou ou criou a página.
+- Um serviço aceita pedidos a partir de 1 negócio com dono (`MIN_BUSINESSES_TO_OPEN`). Sem nenhum, mostra os telefones. "Dono" é quem reclamou ou criou a página.
 - Todos recebem ao mesmo tempo, em qualquer plano. Para mudar, ver `REQUEST_DELAY_HOURS` em `lib/service-request-routing.ts`.
 - Os negócios não pagam por pedido nem por contacto.
 - Os tipos de serviço, as categorias que os recebem e as palavras que os sugerem estão em `REQUEST_SERVICES`. Os primeiros 8 aparecem logo; os outros ficam em "Ver todos".
