@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
 import { divIcon } from "leaflet";
 import {
   MapContainer,
   Marker,
   Popup,
   TileLayer,
-  useMap,
   ZoomControl
 } from "react-leaflet";
+
+import { MapResizeHandler } from "@/components/business/MapResizeHandler";
 
 type Props = {
   businessName: string;
@@ -28,33 +28,6 @@ const markerIcon = divIcon({
   iconAnchor: [18, 36],
   popupAnchor: [0, -38]
 });
-
-function MapResizeHandler() {
-  const map = useMap();
-
-  useEffect(() => {
-    const container = map.getContainer();
-    let animationFrame = requestAnimationFrame(() => {
-      map.invalidateSize();
-    });
-
-    const resizeObserver = new ResizeObserver(() => {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = requestAnimationFrame(() => {
-        map.invalidateSize({ pan: false });
-      });
-    });
-
-    resizeObserver.observe(container);
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-      resizeObserver.disconnect();
-    };
-  }, [map]);
-
-  return null;
-}
 
 export function InteractiveBusinessMap({
   businessName,

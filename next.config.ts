@@ -8,7 +8,9 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()"
+    // A localização é usada em /perto-de-mim. Tem de valer para o site todo:
+    // quem lá chega a partir da homepage não volta a carregar o documento.
+    value: "camera=(), microphone=(), geolocation=(self)"
   }
 ];
 

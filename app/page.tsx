@@ -17,6 +17,7 @@ import BusinessCta from "@/components/BusinessCta";
 import WebsiteJsonLd from "@/components/seo/WebsiteJsonLd";
 import OrganizationJsonLd from "@/components/seo/OrganizationJsonLd";
 import UpcomingEventsSection from "@/components/UpcomingEvents";
+import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { CampaignCarouselSection, type CampaignCarouselItem } from "@/components/business/CampaignCarouselSection";
@@ -326,7 +327,7 @@ export default async function Home() {
       <OrganizationJsonLd url={siteUrl} />
 
       <WebsiteJsonLd url={siteUrl} />
-      <Hero />
+      <Hero showNearbyLink={isNearbyMapEnabled()} />
       {isServiceRequestPreviewEnabled() && <RequestStarter />}
 
       <BusinessCategories

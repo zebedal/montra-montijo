@@ -9,7 +9,7 @@ import {
   useScroll,
   useTransform
 } from "framer-motion";
-import { ArrowRight, Building2 } from "lucide-react";
+import { ArrowRight, Building2, LocateFixed } from "lucide-react";
 
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import heroImage from "@/public/images/background.webp";
@@ -24,7 +24,7 @@ const heroSearchExamples = [
   "Pastelaria"
 ];
 
-export function Hero() {
+export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -106,6 +106,15 @@ export function Hero() {
             suggestionsId="hero-search-suggestions"
             animatedPlaceholders={heroSearchExamples}
           />
+          {showNearbyLink && (
+            <Link
+              href="/perto-de-mim"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-white underline-offset-4 hover:underline"
+            >
+              <LocateFixed className="size-4 text-brand-gold" />
+              Ver negócios perto de mim
+            </Link>
+          )}
         </motion.div>
 
         <motion.div
