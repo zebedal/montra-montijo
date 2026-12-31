@@ -16,3 +16,11 @@ export function addDaysToDate(date: string, days: number) {
   result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, 10);
 }
+
+/** Instante em que começa um dia (AAAA-MM-DD) em Lisboa: no verão, 23h UTC da véspera. */
+export function getLisbonDayStart(date: string) {
+  const utcMidnight = new Date(`${date}T00:00:00.000Z`);
+  const oneHourBefore = new Date(utcMidnight.getTime() - 60 * 60 * 1000);
+
+  return getLisbonDate(oneHourBefore) === date ? oneHourBefore : utcMidnight;
+}

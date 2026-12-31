@@ -246,6 +246,27 @@ export async function POST(request: Request) {
       );
     }
 
+    if (user.email) {
+      try {
+        const { sendBusinessClaimReceivedEmailOnce } = await import(
+          "@/lib/resend/sendBusinessClaimEmailsOnce"
+        );
+
+        await sendBusinessClaimReceivedEmailOnce({
+          claimId: claim.id,
+          claimantUserId: user.id,
+          businessId: business.id,
+          businessName: business.name,
+          email: user.email
+        });
+      } catch (emailError) {
+        console.error(
+          "Reivindicação guardada, mas falhou a confirmação ao requerente:",
+          emailError
+        );
+      }
+    }
+
     return NextResponse.json({
       success: true,
       claimId: claim.id
