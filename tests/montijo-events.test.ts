@@ -91,3 +91,12 @@ test("um evento já guardado mantém o endereço e os novos não o ocupam", () =
     ["feira-3", "feira"]
   );
 });
+
+test("um evento com um endereço que não é http(s) é ignorado", () => {
+  const xml = feed(item("Falso", "falso")).replace(
+    `<link>${site}/falso</link>`,
+    "<link>javascript:alert(1)</link>"
+  );
+
+  assert.equal(parseMontijoEvents(xml).length, 0);
+});

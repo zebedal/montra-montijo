@@ -5,6 +5,7 @@ import {
   getCallbackErrorCode,
   type AuthLinkErrorCode
 } from "@/lib/auth/auth-link-error";
+import { getSafeNextPath } from "@/lib/auth/safe-next-path";
 import { sendWelcomeEmailOnce } from "@/lib/resend/sendWelcomeEmailOnce";
 import { createClient } from "@/lib/supabase/server";
 import { Routes } from "@/types";
@@ -18,14 +19,7 @@ export async function GET(request: Request) {
   const next = requestUrl.searchParams.get("next");
   const flow = requestUrl.searchParams.get("flow");
 
-  /*
-   * Permitir apenas caminhos internos.
-   * Também bloqueia valores como //site-malicioso.com.
-   */
-  const safeNext =
-    next?.startsWith("/") && !next.startsWith("//")
-      ? next
-      : Routes.AREA_CLIENTE;
+  const safeNext = getSafeNextPath(next, Routes.AREA_CLIENTE);
 
   const supabase = await createClient();
 

@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const SECURITY_HEADERS = [
   // Ninguém pode mostrar o site dentro de outro para enganar quem carrega.
-  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  {
+    key: "Content-Security-Policy",
+    value:
+      "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+  },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

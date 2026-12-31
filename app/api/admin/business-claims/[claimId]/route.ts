@@ -250,6 +250,22 @@ export async function PATCH(request: Request, { params }: Props) {
     );
   }
 
+  /*
+   * O pedido pode ter sido criado sem passar pelo site. Só se transferem
+   * negócios sem dono ou criados pela Montra, nunca os de outro cliente.
+   */
+  if (business.user_id && business.user_id !== process.env.ADMIN_USER_ID) {
+    return NextResponse.json(
+      {
+        error:
+          "Este negócio já pertence a outro utilizador e não pode ser transferido por reivindicação."
+      },
+      {
+        status: 409
+      }
+    );
+  }
+
   const hasBlockedPremiumSubscription =
     business.plan !== "free" &&
     Boolean(business.stripe_subscription_id) &&
