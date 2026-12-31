@@ -109,6 +109,7 @@ export default async function CategoryPage({ params }: Props) {
 
   const businesses = await getCategoryBusinesses(category.slug);
 
+  // Na versão de teste mostra-se sempre. No lançamento, só com `isServiceOpen`.
   const requestService = isServiceRequestPreviewEnabled()
     ? getRequestServiceByCategory(category.slug)
     : null;

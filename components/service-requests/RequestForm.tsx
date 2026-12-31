@@ -3,13 +3,18 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Info, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Send } from "lucide-react";
 import { toast } from "sonner";
 
+import ClosedService from "@/components/service-requests/ClosedService";
+import PhotoField from "@/components/service-requests/PhotoField";
+import RecipientPicker from "@/components/service-requests/RecipientPicker";
 import RequestNote from "@/components/service-requests/RequestNote";
 import {
   clearRequest,
+  readRecipients,
   readRequest,
+  saveRecipients,
   saveRequest
 } from "@/components/service-requests/draft-storage";
 import { Button } from "@/components/ui/button";
@@ -23,11 +28,12 @@ import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
   getRequestService,
-  getServiceBusinessesLabel,
   getStepErrors,
   isHealthRequest,
   OTHER_REQUEST_SERVICE,
   POPULAR_REQUEST_SERVICES,
+  REQUEST_CALL_TIMES,
+  requestCallTimeLabels,
   REQUEST_SERVICE_GROUPS,
   REQUEST_SERVICES,
   suggestServices,
@@ -35,6 +41,13 @@ import {
   type ServiceRequestDraft,
   type ServiceRequestErrors
 } from "@/lib/service-request";
+import {
+  EXAMPLE_REQUEST_BUSINESSES,
+  getRecipientOptions,
+  isServiceOpen,
+  resolveRecipientIds,
+  type RequestBusinessOption
+} from "@/lib/service-request-routing";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS =
@@ -99,11 +112,11 @@ function Choices({
 }
 
 type Props = {
-  /** Negócios visíveis por categoria, para avisar quando não há nenhum. */
-  businessCounts: Record<string, number>;
+  /** Negócios visíveis por tipo de serviço. */
+  businessesByService: Record<string, RequestBusinessOption[]>;
 };
 
-export default function RequestForm({ businessCounts }: Props) {
+export default function RequestForm({ businessesByService }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -121,8 +134,28 @@ export default function RequestForm({ businessCounts }: Props) {
   const [showAll, setShowAll] = useState(false);
   const [errors, setErrors] = useState<ServiceRequestErrors>({});
 
-  const step = getAllowedStep(Number(searchParams.get("passo")), draft);
+  const [chosenRecipients, setChosenRecipients] = useState(readRecipients);
+  const [recipientsError, setRecipientsError] = useState("");
+  // Só na versão de teste: deixa experimentar serviços que ainda não abriram.
+  const [usesExamples, setUsesExamples] = useState(() =>
+    Boolean(readRecipients()?.some((id) => id.startsWith("exemplo-")))
+  );
+
   const service = getRequestService(draft.service);
+  const businesses = service ? (businessesByService[service.slug] ?? []) : [];
+  const isClosed = Boolean(
+    service && !usesExamples && !isServiceOpen(businesses)
+  );
+  const step = isClosed
+    ? 1
+    : getAllowedStep(Number(searchParams.get("passo")), draft);
+  const recipientOptions = getRecipientOptions(
+    usesExamples && !isServiceOpen(businesses)
+      ? EXAMPLE_REQUEST_BUSINESSES
+      : businesses,
+    draft.locality
+  );
+  const recipientIds = resolveRecipientIds(recipientOptions, chosenRecipients);
   const suggestions = suggestServices(draft.description);
   // "Outro serviço" fica sempre à vista, para ninguém desistir do pedido.
   const visibleServices = [
@@ -132,10 +165,6 @@ export default function RequestForm({ businessCounts }: Props) {
       OTHER_REQUEST_SERVICE
     ])
   ];
-  const hasNoBusinesses = Boolean(
-    service && (businessCounts[service.slug] ?? 0) === 0
-  );
-
   useEffect(() => {
     saveRequest("draft", draft);
   }, [draft]);
@@ -157,6 +186,19 @@ export default function RequestForm({ businessCounts }: Props) {
       );
       return next;
     });
+  }
+
+  function chooseRecipients(ids: string[] | null) {
+    setChosenRecipients(ids);
+    saveRecipients(ids);
+    setRecipientsError("");
+  }
+
+  function tryExamples() {
+    chooseRecipients(
+      EXAMPLE_REQUEST_BUSINESSES.slice(0, 4).map(({ id }) => id)
+    );
+    setUsesExamples(true);
   }
 
   function updateDescription(description: string) {
@@ -186,6 +228,12 @@ export default function RequestForm({ businessCounts }: Props) {
       return;
     }
 
+    if (recipientIds.length === 0) {
+      setRecipientsError("Escolha pelo menos um negócio.");
+      form.querySelector<HTMLElement>('[name="recipients"]')?.focus();
+      return;
+    }
+
     // Protótipo: o pedido fica só neste browser. Nada é gravado nem enviado.
     if (!saveRequest("sent", draft)) {
       toast.error("O browser não deixou guardar o pedido. Tente noutra janela.");
@@ -193,6 +241,7 @@ export default function RequestForm({ businessCounts }: Props) {
     }
     clearRequest("draft");
     clearRequest("closed");
+    saveRecipients(null);
     router.push(`/pedir-orcamento/enviado?servico=${draft.service}`);
   }
 
@@ -211,6 +260,7 @@ export default function RequestForm({ businessCounts }: Props) {
           onChange={() => {
             setChosen(true);
             update({ service: option.slug });
+            if (!usesExamples) chooseRecipients(null);
           }}
           className="sr-only"
         />
@@ -284,6 +334,11 @@ export default function RequestForm({ businessCounts }: Props) {
               )}
             </div>
 
+            <PhotoField
+              photo={draft.photo}
+              onChange={(photo) => update({ photo })}
+            />
+
             <fieldset>
               <legend className="font-semibold">
                 {service && !chosen
@@ -324,6 +379,14 @@ export default function RequestForm({ businessCounts }: Props) {
               )}
               <FieldError id="service-error" message={errors.service} />
             </fieldset>
+
+            {isClosed && service && (
+              <ClosedService
+                service={service}
+                businesses={businesses}
+                onTryExamples={tryExamples}
+              />
+            )}
           </div>
         )}
 
@@ -338,7 +401,10 @@ export default function RequestForm({ businessCounts }: Props) {
               }))}
               value={draft.locality}
               error={errors.locality}
-              onChange={(locality) => update({ locality })}
+              onChange={(locality) => {
+                update({ locality });
+                if (!usesExamples) chooseRecipients(null);
+              }}
             />
             <Choices
               legend="Para quando"
@@ -396,6 +462,17 @@ export default function RequestForm({ businessCounts }: Props) {
                 </p>
               )}
             </div>
+            <Choices
+              legend="A que horas podem ligar"
+              name="callTime"
+              options={REQUEST_CALL_TIMES.map((callTime) => ({
+                value: callTime,
+                label: requestCallTimeLabels[callTime]
+              }))}
+              value={draft.callTime}
+              error={errors.callTime}
+              onChange={(callTime) => update({ callTime })}
+            />
             <div>
               <label htmlFor="request-email" className="font-semibold">
                 Email{" "}
@@ -416,11 +493,18 @@ export default function RequestForm({ businessCounts }: Props) {
               <FieldError id="email-error" message={errors.email} />
               {!errors.email && (
                 <p id="email-help" className="mt-2 text-sm text-muted-foreground">
-                  Para receber a confirmação e o link do pedido. Não é mostrado aos
-                  negócios.
+                  Para o avisarmos se ninguém responder em 24 horas. Não é mostrado
+                  aos negócios.
                 </p>
               )}
             </div>
+
+            <RecipientPicker
+              options={recipientOptions}
+              selected={recipientIds}
+              error={recipientsError}
+              onChange={chooseRecipients}
+            />
 
             <div className="lg:hidden">
               <p className="mb-3 font-semibold">O negócio vai ler isto</p>
@@ -433,7 +517,7 @@ export default function RequestForm({ businessCounts }: Props) {
                 <ul className="mt-3 space-y-2 leading-7">
                   {[
                     "É grátis e não o obriga a contratar ninguém.",
-                    "O seu telefone é mostrado só à Montra e aos negócios que abrem o pedido.",
+                    "O seu telefone é mostrado só à Montra e aos negócios que escolheu.",
                     "Pode ver quantos negócios viram o pedido e fechá-lo quando quiser."
                   ].map((point) => (
                     <li key={point} className="flex gap-3">
@@ -448,44 +532,38 @@ export default function RequestForm({ businessCounts }: Props) {
               </div>
             )}
 
-            {hasNoBusinesses && service && (
-              <p className="flex gap-3 rounded-2xl bg-muted p-4 text-sm leading-6">
-                <Info className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                {service.categories.length > 0
-                  ? `Ainda não há ${getServiceBusinessesLabel(service)} na Montra. Pode deixar o pedido, mas o mais provável é ficar sem resposta.`
-                  : "Ainda temos poucos negócios deste serviço na Montra. Pode deixar o pedido, mas pode ficar sem resposta."}
-              </p>
-            )}
           </div>
         )}
 
-        <div className="mt-9 flex items-center gap-3">
-          {step > 1 && (
+        {!isClosed && (
+          <div className="mt-9 flex items-center gap-3">
+            {step > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-14 px-5 text-base"
+                onClick={() =>
+                  window.history.pushState(
+                    null,
+                    "",
+                    `/pedir-orcamento?passo=${step - 1}`
+                  )
+                }
+              >
+                <ArrowLeft />
+                Voltar
+              </Button>
+            )}
             <Button
-              type="button"
-              variant="outline"
-              className="h-14 px-5 text-base"
-              onClick={() =>
-                window.history.pushState(
-                  null,
-                  "",
-                  `/pedir-orcamento?passo=${step - 1}`
-                )
-              }
+              type="submit"
+              variant="primary"
+              className="h-14 flex-1 px-7 text-base font-semibold sm:flex-none"
             >
-              <ArrowLeft />
-              Voltar
+              {step === 3 ? "Enviar pedido" : "Continuar"}
+              {step === 3 ? <Send /> : <ArrowRight />}
             </Button>
-          )}
-          <Button
-            type="submit"
-            variant="primary"
-            className="h-14 flex-1 px-7 text-base font-semibold sm:flex-none"
-          >
-            {step === 3 ? "Enviar pedido" : "Continuar"}
-            {step === 3 ? <Send /> : <ArrowRight />}
-          </Button>
-        </div>
+          </div>
+        )}
 
         {step === 3 && service && (
           <p className="mt-4 max-w-prose text-sm leading-6 text-muted-foreground">

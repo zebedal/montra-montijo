@@ -138,7 +138,7 @@ function BusinessRequest() {
       </div>
 
       <Link
-        href="/pedir-orcamento/acompanhar"
+        href={`/pedir-orcamento/acompanhar?servico=${request.service}`}
         className="mt-10 inline-block text-sm font-medium underline underline-offset-4"
       >
         Versão de teste: ver o que o cliente vê

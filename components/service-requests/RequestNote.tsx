@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, Phone, UserRound } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Phone, UserRound } from "lucide-react";
 
 import { categoryIcons } from "@/lib/category-icons";
 import {
@@ -7,7 +7,10 @@ import {
 } from "@/lib/quote-request";
 import {
   getRequestService,
+  isRequestPhoto,
   parseRequestPhone,
+  requestCallTimeLabels,
+  type RequestCallTime,
   type ServiceRequestDraft
 } from "@/lib/service-request";
 import { cn } from "@/lib/utils";
@@ -35,7 +38,13 @@ export default function RequestNote({
     },
     { icon: UserRound, label: "Nome", value: draft.name.trim() },
     { icon: Phone, label: "Telefone",
-      value: isPhoneHidden ? "Escondido" : parseRequestPhone(draft.phone) }
+      value: isPhoneHidden ? "Escondido" : parseRequestPhone(draft.phone)
+    },
+    {
+      icon: Clock,
+      label: "Ligar",
+      value: requestCallTimeLabels[draft.callTime as RequestCallTime]
+    }
   ];
 
   return (
@@ -74,6 +83,15 @@ export default function RequestNote({
         >
           {draft.description.trim() || "O que escrever aparece aqui."}
         </p>
+
+        {isRequestPhoto(draft.photo) && (
+          // eslint-disable-next-line @next/next/no-img-element -- imagem local em data:
+          <img
+            src={draft.photo}
+            alt="Fotografia enviada com o pedido"
+            className="mt-4 max-h-72 w-full rounded-xl object-cover"
+          />
+        )}
 
         <dl className="mt-5 space-y-3 border-t border-dashed border-brand-line pt-5 text-sm">
           {rows.map(({ icon: RowIcon, label, value }) => (

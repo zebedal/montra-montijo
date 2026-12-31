@@ -7,7 +7,13 @@ import {
   buildServiceRequestFollowUpEmail
 } from "../lib/emails/service-request";
 import { categoryIcons } from "../lib/category-icons";
-import { getRequestRecipients } from "../lib/service-request-routing";
+import {
+  EXAMPLE_REQUEST_BUSINESSES,
+  getRecipientOptions,
+  getRequestRecipients,
+  isServiceOpen,
+  resolveRecipientIds
+} from "../lib/service-request-routing";
 import { summarizeRecipients } from "../lib/service-request-tracking";
 import {
   EMPTY_SERVICE_REQUEST,
@@ -28,7 +34,9 @@ const complete = {
   timing: "this_month",
   name: "Ana",
   phone: "912 345 678",
-  email: ""
+  email: "",
+  photo: "",
+  callTime: "any"
 };
 
 test("os pedidos ficam escondidos no site público", () => {
@@ -94,6 +102,30 @@ test("o telefone é obrigatório e o email facultativo", () => {
   assert.deepEqual(getStepErrors(3, { ...complete, email: "" }), {});
   assert.deepEqual(getStepErrors(3, { ...complete, email: " ana@example.com " }), {});
   assert.deepEqual(Object.keys(getStepErrors(3, { ...complete, email: "ana@" })), ["email"]);
+});
+
+test("um serviço só abre com três negócios com dono", () => {
+  const [a, b, c] = EXAMPLE_REQUEST_BUSINESSES;
+  assert.ok(isServiceOpen([a, b, c]));
+  assert.ok(!isServiceOpen([a, b, { ...c, canReceive: false }]));
+  assert.ok(!isServiceOpen([]));
+});
+
+test("o pedido segue para quatro no máximo, primeiro os da mesma zona", () => {
+  const options = getRecipientOptions(
+    [...EXAMPLE_REQUEST_BUSINESSES, { ...EXAMPLE_REQUEST_BUSINESSES[0], id: "x", canReceive: false }],
+    "Sarilhos Grandes"
+  );
+  assert.deepEqual(options.map(({ id }) => id.at(-1)), ["B", "D", "A", "C", "E"]);
+  assert.equal(resolveRecipientIds(options, null).length, 4);
+  assert.deepEqual(resolveRecipientIds(options, ["exemplo-E", "outro"]), ["exemplo-E"]);
+  assert.deepEqual(resolveRecipientIds(options, []), []);
+});
+
+test("só aceita fotografias preparadas pelo browser", () => {
+  const photo = (value: string) => Object.keys(getStepErrors(1, { ...complete, photo: value }));
+  assert.deepEqual(photo("data:image/jpeg;base64,AAAA"), []);
+  assert.deepEqual(photo("https://example.com/x.jpg"), ["photo"]);
 });
 
 test("a pessoa só vê o nome de quem a vai contactar", () => {

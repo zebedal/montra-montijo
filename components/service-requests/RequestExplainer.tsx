@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 const STEPS = [
   {
     title: "Escreve o que precisa",
-    text: "O serviço, a zona, para quando e o seu telefone."
+    text: "O serviço, a zona e o seu telefone. Pode juntar uma fotografia."
   },
   {
-    title: "A Montra mostra o pedido",
-    text: "Lemos o pedido e passamo-lo a negócios do concelho que fazem esse serviço."
+    title: "Escolhe quem recebe",
+    text: "Até quatro negócios do concelho. A Montra lê o pedido antes de o passar."
   },
   {
     title: "Quem puder ajudar fala consigo",
@@ -27,12 +27,17 @@ const QUESTIONS = [
   {
     question: "Quem vê o meu contacto?",
     answer:
-      "A Montra e os negócios que abrem o seu pedido. Não fica público no site. Quando fechar o pedido, os negócios deixam de o poder ver."
+      "A Montra e os negócios que escolheu. Não fica público no site. Quando fechar o pedido, os negócios deixam de o poder ver."
   },
   {
     question: "Posso saber se alguém viu o pedido?",
     answer:
       "Sim. Depois de enviar, recebe um link só seu. Mostra a quantos negócios o pedido chegou, quantos viram o seu contacto e o nome dos que disseram que vão falar consigo."
+  },
+  {
+    question: "Porque é que alguns serviços não têm pedidos?",
+    answer:
+      "Só abrimos um serviço quando há negócios suficientes para responder. Até lá, mostramos os telefones dos que estão na Montra."
   },
   {
     question: "Sou obrigado a aceitar um orçamento?",
@@ -42,7 +47,7 @@ const QUESTIONS = [
   {
     question: "E se ninguém responder?",
     answer:
-      "Pode acontecer. Depois de enviar, mostramos os contactos dos negócios desse serviço que estão na Montra, para poder ligar diretamente."
+      "Ao fim de 24 horas, a página do pedido mostra-lhe outros contactos. Se deixou email, também o avisamos."
   },
   {
     question: "A Montra garante o trabalho?",
@@ -52,7 +57,7 @@ const QUESTIONS = [
 ];
 
 const OWNER_POINTS = [
-  "Recebe um email por cada pedido do serviço que faz e abre-o para ver o contacto.",
+  "Os clientes escolhem quem recebe o pedido. Se for o seu negócio, avisamos por email.",
   "Está incluído em todos os planos, também no Gratuito. Não paga por pedido nem por contacto.",
   "Responde diretamente ao cliente e só aos pedidos que lhe interessam."
 ];

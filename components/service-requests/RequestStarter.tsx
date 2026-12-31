@@ -43,8 +43,8 @@ export default function RequestStarter() {
             Precisa de alguém para um serviço?
           </h2>
           <p className="mt-2 max-w-xl text-brand-ink/75">
-            Escreva o pedido uma vez. Mostramo-lo a negócios do Montijo e quem
-            puder ajudar fala consigo.
+            Escreva o pedido uma vez e escolha até quatro negócios do Montijo.
+            Quem puder ajudar fala consigo.
           </p>
         </div>
         <form

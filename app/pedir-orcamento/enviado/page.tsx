@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CheckCircle2, Phone } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import PageContainer from "@/components/PageContainer";
+import BusinessPhones from "@/components/service-requests/BusinessPhones";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import SentRequest from "@/components/service-requests/SentRequest";
 import TrackingLink from "@/components/service-requests/TrackingLink";
-import { Button } from "@/components/ui/button";
-import { getBusinessesByCategory } from "@/lib/queries/business";
+import { getRequestBusinesses } from "@/lib/queries/request-businesses";
 import {
   getRequestService,
   getServiceBusinessesLabel,
@@ -34,18 +34,12 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
   if (!service) redirect("/pedir-orcamento");
 
   const businesses = (
-    await Promise.all(service.categories.map(getBusinessesByCategory))
-  )
-    .flat()
-    .filter((business) => business.phone);
-  const hasCategory = service.categories.length > 0;
-  const businessesLabel = getServiceBusinessesLabel(service);
+    (await getRequestBusinesses([service]))?.[service.slug] ?? []
+  ).filter(({ phone }) => phone);
   const nextSteps = [
     "A Montra lê o pedido, para não passar publicidade nem enganos.",
-    hasCategory
-      ? `Segue para ${businessesLabel} do concelho.`
-      : "Se houver negócios do concelho que façam este serviço, segue para eles.",
-    "Quem puder ajudar liga-lhe. Compara e escolhe."
+    "Segue para os negócios que escolheu. Quem puder ajudar liga-lhe.",
+    "Se ninguém responder em 24 horas, mostramos-lhe outros contactos."
   ];
 
   return (
@@ -86,54 +80,15 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
               Versão de teste: ver a aprovação e os emails
             </Link>
 
-            {businesses.length > 0 ? (
+            {businesses.length > 0 && (
               <section className="mt-12">
                 <h2 className="text-lg font-bold">Tem pressa? Ligue já</h2>
                 <p className="mt-1 text-muted-foreground">
-                  Alguns {businessesLabel} que estão na Montra.
+                  Alguns {getServiceBusinessesLabel(service)} que estão na
+                  Montra.
                 </p>
-                <ul className="mt-4 divide-y divide-brand-line border-y border-brand-line">
-                  {businesses.slice(0, 5).map((business) => (
-                    <li
-                      key={business.id}
-                      className="flex items-center justify-between gap-4 py-3"
-                    >
-                      <div className="min-w-0">
-                        <Link
-                          href={`/negocio/${business.slug}`}
-                          className="font-semibold hover:underline"
-                        >
-                          {business.name}
-                        </Link>
-                        {business.city && (
-                          <p className="text-sm text-muted-foreground">
-                            {business.city}
-                          </p>
-                        )}
-                      </div>
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="h-12 bg-white px-5 text-base"
-                      >
-                        <a
-                          href={`tel:${business.phone}`}
-                          aria-label={`Ligar para ${business.name}`}
-                        >
-                          <Phone />
-                          Ligar
-                        </a>
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
+                <BusinessPhones businesses={businesses.slice(0, 5)} />
               </section>
-            ) : (
-              <p className="mt-10 rounded-2xl bg-muted p-5 leading-7">
-                {hasCategory
-                  ? `Ainda não há ${businessesLabel} na Montra, por isso o pedido pode ficar sem resposta.`
-                  : "Ainda temos poucos negócios deste serviço na Montra, por isso o pedido pode ficar sem resposta."}
-              </p>
             )}
           </div>
 

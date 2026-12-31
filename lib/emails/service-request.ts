@@ -11,6 +11,8 @@ import {
 import { quoteRequestTimingLabels, type QuoteRequestTiming } from "../quote-request";
 import {
   getRequestService,
+  requestCallTimeLabels,
+  type RequestCallTime,
   OTHER_REQUEST_SERVICE,
   type ServiceRequestDraft
 } from "../service-request";
@@ -40,7 +42,7 @@ export function buildServiceRequestConfirmationEmail(
       content: [
         describeRequest(request),
         emailParagraph(
-          "A Montra lê o pedido e passa-o a negócios do concelho que fazem este serviço. Pode ver quantos já o viram e quem vai falar consigo."
+          "A Montra lê o pedido e passa-o aos negócios que escolheu. Pode ver quantos já o viram e quem vai falar consigo."
         ),
         emailButton("Acompanhar o pedido", trackingUrl),
         emailNote(
@@ -76,7 +78,14 @@ export function buildServiceRequestEmail(
           [
             "Quando",
             quoteRequestTimingLabels[request.timing as QuoteRequestTiming] ?? ""
-          ]
+          ],
+          [
+            "Ligar",
+            requestCallTimeLabels[request.callTime as RequestCallTime] ?? ""
+          ],
+          ...(request.photo
+            ? [["Fotografia", "Está no pedido"] as [string, string]]
+            : [])
         ]),
         emailButton("Abrir o pedido", requestUrl),
         emailParagraph(
@@ -93,24 +102,27 @@ export function buildServiceRequestEmail(
 
 export type RequestAlternative = { name: string; phone: string };
 
-/** Só segue quando a pessoa deixou email e ainda não fechou o pedido. */
+/**
+ * Sai 24 horas depois de o pedido seguir, se a pessoa deixou email e nenhum
+ * negócio marcou "Vou contactar".
+ */
 export function buildServiceRequestFollowUpEmail(
   request: ServiceRequestDraft,
   alternatives: RequestAlternative[],
   trackingUrl: string
 ) {
   return {
-    subject: "Já lhe responderam ao pedido?",
+    subject: "Ainda sem resposta ao seu pedido",
     html: renderEmail({
-      title: "Já lhe responderam?",
-      preheader: "Veja quem viu o pedido ou feche-o se já está resolvido.",
+      title: "Ainda ninguém respondeu",
+      preheader: "Tem aqui outros contactos do mesmo serviço.",
       content: [
-        emailParagraph("Há dois dias fez este pedido na Montra Montijo:"),
+        emailParagraph("Passaram 24 horas e nenhum negócio nos disse que vai falar consigo sobre este pedido:"),
         describeRequest(request),
-        emailButton("Ver quem respondeu", trackingUrl),
+        emailButton("Ver o pedido", trackingUrl),
         alternatives.length > 0
           ? emailParagraph(
-              "Se ainda ninguém falou consigo, também pode ligar a estes negócios:"
+              "Pode ligar diretamente a estes negócios:"
             ) +
             emailDetails(
               alternatives.map(({ name, phone }) => [
@@ -122,7 +134,7 @@ export function buildServiceRequestFollowUpEmail(
               ])
             )
           : emailParagraph(
-              "Se ainda ninguém falou consigo, lamentamos. Ainda temos poucos negócios deste serviço na Montra."
+              "Lamentamos. Ainda não temos outros negócios deste serviço na Montra."
             ),
         emailNote(
           "Se já está resolvido, feche o pedido, para os negócios deixarem de ver o seu contacto."

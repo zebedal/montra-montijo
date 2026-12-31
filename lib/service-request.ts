@@ -370,6 +370,29 @@ export function parseRequestPhone(input: string) {
     : null;
 }
 
+export const REQUEST_CALL_TIMES = [
+  "any",
+  "morning",
+  "afternoon",
+  "evening"
+] as const;
+
+export type RequestCallTime = (typeof REQUEST_CALL_TIMES)[number];
+
+export const requestCallTimeLabels: Record<RequestCallTime, string> = {
+  any: "A qualquer hora",
+  morning: "De manhã",
+  afternoon: "À tarde",
+  evening: "Ao fim do dia"
+};
+
+const PHOTO_PREFIX = "data:image/jpeg;base64,";
+
+/** Só fotografias reduzidas no browser (components/service-requests/photo.ts). */
+export function isRequestPhoto(value: string) {
+  return value.startsWith(PHOTO_PREFIX) && value.length <= 1_500_000;
+}
+
 export const requestNeedSchema = z.object({
   description: z
     .string()
@@ -378,7 +401,13 @@ export const requestNeedSchema = z.object({
     .max(600, "O texto não pode ter mais de 600 caracteres."),
   service: z
     .string()
-    .refine((slug) => getRequestService(slug), "Escolha o tipo de serviço.")
+    .refine((slug) => getRequestService(slug), "Escolha o tipo de serviço."),
+  photo: z
+    .string()
+    .refine(
+      (value) => value === "" || isRequestPhoto(value),
+      "Escolha outra fotografia."
+    )
 });
 
 export const requestPlaceSchema = z.object({
@@ -398,6 +427,9 @@ export const requestContactSchema = z.object({
       (value) => parseRequestPhone(value),
       "Escreva um telefone com 9 algarismos."
     ),
+  callTime: z.enum(REQUEST_CALL_TIMES, {
+    message: "Escolha a que horas podem ligar."
+  }),
   email: z.union([
     z.string().trim().length(0),
     z.string().trim().max(160).email()
@@ -412,6 +444,9 @@ export type ServiceRequestDraft = {
   name: string;
   phone: string;
   email: string;
+  /** Vazia, ou uma imagem JPEG em `data:`. */
+  photo: string;
+  callTime: string;
 };
 
 export type ServiceRequestErrors = Partial<
@@ -425,7 +460,9 @@ export const EMPTY_SERVICE_REQUEST: ServiceRequestDraft = {
   timing: "",
   name: "",
   phone: "",
-  email: ""
+  email: "",
+  photo: "",
+  callTime: "any"
 };
 
 export const REQUEST_STEPS = [
