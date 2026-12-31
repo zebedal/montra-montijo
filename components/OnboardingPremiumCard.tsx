@@ -32,7 +32,7 @@ export default function PremiumCard() {
           <p className="text-sm text-muted-foreground">Desde</p>
 
           <p className="text-3xl font-bold">
-            4,99 €
+            4,99&nbsp;€
             <span className="text-base font-normal">/mês</span>
           </p>
         </div>

@@ -35,7 +35,7 @@ export default function BusinessOwnerPremiumBanner({ business, activity }: Props
                 {describeActivity(activity.pageViews, activity.interactions)}{" "}
                 nos últimos 30 dias. Com o Plano Destaque, aparece antes das
                 páginas gratuitas nas listagens e vê como os clientes o
-                contactam. Custa 4,99 € por mês, sem fidelização.
+                contactam. Custa 4,99&nbsp;€ por mês, sem fidelização.
               </p>
             </div>
           </div>
