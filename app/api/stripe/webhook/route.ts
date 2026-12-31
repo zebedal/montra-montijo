@@ -7,6 +7,7 @@ import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
 import { sendSubscriptionCancellationScheduledEmailOnce } from "@/lib/resend/sendSubscriptionCancellationScheduledEmailOnce";
+import { resetSubscriptionEmails } from "@/lib/resend/resetSubscriptionEmails";
 import { getPlanForSubscriptionStatus } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 
@@ -120,6 +121,12 @@ export async function POST(req: Request) {
           });
         }
 
+        if (business && !subscription.cancel_at_period_end) {
+          await resetSubscriptionEmails(business.id, [
+            "subscription_cancellation_scheduled"
+          ]);
+        }
+
         /*
          * Só enviamos este email quando o cancelamento
          * fica agendado para o fim do período atual.
@@ -148,7 +155,8 @@ export async function POST(req: Request) {
                 businessSlug: business.slug,
                 currentPeriodEnd: new Date(
                   currentPeriodEnd * 1000
-                ).toISOString()
+                ).toISOString(),
+                plan
               }
             );
 
@@ -231,7 +239,11 @@ export async function POST(req: Request) {
             businessId: business.id,
             email: user.email,
             businessName: business.name,
-            businessSlug: business.slug
+            businessSlug: business.slug,
+            plan:
+              getBusinessPlanFromPriceId(
+                subscription.items.data[0]?.price.id
+              ) ?? "featured"
           });
 
           console.log(

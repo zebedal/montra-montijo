@@ -6,6 +6,7 @@ import {
   escapeHtml,
   renderEmail
 } from "@/lib/emails/template";
+import { getBusinessPlanLabel, type PaidBusinessPlan } from "@/lib/business-plan";
 import { resend } from "@/lib/resend/server";
 
 type SendSubscriptionCancellationScheduledEmailParams = {
@@ -13,16 +14,19 @@ type SendSubscriptionCancellationScheduledEmailParams = {
   businessName: string;
   businessSlug: string;
   currentPeriodEnd: string;
+  plan: PaidBusinessPlan;
 };
 
 export async function sendSubscriptionCancellationScheduledEmail({
   email,
   businessName,
   businessSlug,
-  currentPeriodEnd
+  currentPeriodEnd,
+  plan
 }: SendSubscriptionCancellationScheduledEmailParams) {
   const businessUrl = `https://www.montramontijo.pt/negocio/${businessSlug}`;
   const clientAreaUrl = "https://www.montramontijo.pt/area-cliente";
+  const planLabel = getBusinessPlanLabel(plan);
   const safeBusinessName = escapeHtml(businessName);
 
   const formattedEndDate = new Intl.DateTimeFormat("pt-PT", {
@@ -34,16 +38,16 @@ export async function sendSubscriptionCancellationScheduledEmail({
   const { data, error } = await resend.emails.send({
     from: "Montra Montijo <geral@montramontijo.pt>",
     to: email,
-    subject: `Cancelamento Premium agendado para ${businessName}`,
+    subject: `Cancelamento do plano ${planLabel} agendado para ${businessName}`,
     html: renderEmail({
-      title: "Cancelamento Premium agendado",
-      preheader: `O cancelamento Premium de ${safeBusinessName} foi agendado.`,
+      title: `Cancelamento do plano ${planLabel} agendado`,
+      preheader: `O cancelamento do plano ${planLabel} de ${safeBusinessName} foi agendado.`,
       content: [
         emailParagraph(
-          `O cancelamento da subscrição Premium do negócio <strong>${safeBusinessName}</strong> foi agendado.`
+          `O cancelamento da subscrição ${planLabel} do negócio <strong>${safeBusinessName}</strong> foi agendado.`
         ),
         emailParagraph(
-          `O plano Premium continuará ativo até <strong>${formattedEndDate}</strong>. Depois dessa data, o negócio continuará publicado com o plano gratuito.`
+          `O plano ${planLabel} continuará ativo até <strong>${formattedEndDate}</strong>. Depois dessa data, o negócio continuará publicado com o plano gratuito.`
         ),
         emailButton("Abrir área de cliente", clientAreaUrl),
         emailNote(
@@ -52,11 +56,11 @@ export async function sendSubscriptionCancellationScheduledEmail({
       ].join("")
     }),
     text: `
-Cancelamento Premium agendado
+Cancelamento do plano ${planLabel} agendado
 
-O cancelamento da subscrição Premium do negócio ${businessName} foi agendado.
+O cancelamento da subscrição ${planLabel} do negócio ${businessName} foi agendado.
 
-O plano Premium continuará ativo até ${formattedEndDate}.
+O plano ${planLabel} continuará ativo até ${formattedEndDate}.
 
 Depois dessa data, o negócio continuará publicado com o plano gratuito.
 

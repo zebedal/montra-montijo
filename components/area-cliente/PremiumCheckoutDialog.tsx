@@ -57,7 +57,7 @@ export default function PremiumCheckoutDialog() {
 
   const [businessSlug, setBusinessSlug] = useState<string | null>(null);
 
-  const [planLabel, setPlanLabel] = useState("Plano");
+  const [planLabel, setPlanLabel] = useState("");
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -109,7 +109,7 @@ export default function PremiumCheckoutDialog() {
 
         if ("status" in data && data.status === "completed") {
           setBusinessSlug(data.businessSlug);
-          setPlanLabel(`Plano ${getBusinessPlanLabel(data.plan)}`);
+          setPlanLabel(getBusinessPlanLabel(data.plan));
           setDialogState("success");
 
           router.refresh();
@@ -249,7 +249,7 @@ export default function PremiumCheckoutDialog() {
 
                 <DialogHeader className="mt-6">
                   <DialogTitle className="text-center text-2xl text-primary-foreground">
-                    {planLabel} ativado com sucesso
+                    Plano {planLabel} ativado com sucesso
                   </DialogTitle>
 
                   <DialogDescription className="mx-auto max-w-sm text-center text-primary-foreground/80">
@@ -295,10 +295,12 @@ export default function PremiumCheckoutDialog() {
                 <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
 
                 <div>
-                  <p className="text-sm font-semibold">Identificação Destaque</p>
+                  <p className="text-sm font-semibold">
+                    Identificação {planLabel}
+                  </p>
 
                   <p className="mt-1 text-sm text-muted-foreground">
-                    O badge Destaque passa a distinguir o negócio junto dos
+                    O badge {planLabel} passa a distinguir o negócio junto dos
                     visitantes.
                   </p>
                 </div>

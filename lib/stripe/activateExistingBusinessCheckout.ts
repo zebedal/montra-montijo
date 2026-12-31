@@ -3,6 +3,7 @@ import "server-only";
 import type Stripe from "stripe";
 
 import { stripe } from "@/lib/stripe/server";
+import { resetSubscriptionEmails } from "@/lib/resend/resetSubscriptionEmails";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 import {
@@ -95,6 +96,11 @@ export async function activateExistingBusinessCheckout(
     .single();
 
   if (updateError) throw updateError;
+
+  await resetSubscriptionEmails(businessId, [
+    "subscription_cancellation_scheduled",
+    "subscription_cancelled"
+  ]);
 
   // Uma subscrição anterior por pagar não pode ficar aberta a par da nova.
   if (
