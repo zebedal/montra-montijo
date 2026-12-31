@@ -22,6 +22,10 @@ const exploreLinks = [
   {
     label: "Agenda",
     href: "/eventos"
+  },
+  {
+    label: "Este fim de semana",
+    href: "/eventos/fim-de-semana"
   }
 ];
 

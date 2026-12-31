@@ -27,6 +27,7 @@ import RelatedBusinesses from "@/components/business/RelatedBusinesses";
 import BusinessClaimButton from "@/components/business/BusinessClaimButton";
 import BusinessOwnerPremiumBanner from "@/components/business/BusinessOwnerPremiumBanner";
 import { getSiteUrl } from "@/lib/site-url";
+import { getLocalTitle } from "@/lib/local-title";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { getBusinessTrustSignals } from "@/lib/business-trust-signals";
 import { BusinessSectionNavigation } from "@/components/business/BusinessSectionNavigation";
@@ -100,7 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const siteUrl = getSiteUrl();
 
-  const title = `${business.name} no Montijo`;
+  const title = getLocalTitle(business.name);
 
   const description = createDescription({
     businessName: business.name,

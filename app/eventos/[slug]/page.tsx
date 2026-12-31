@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { getEventBySlug } from "@/lib/queries/getEventBySlug";
 import ShareButton from "@/components/business/ShareButton";
 import { getSiteUrl } from "@/lib/site-url";
+import { getLocalTitle } from "@/lib/local-title";
 
 type Props = {
   params: Promise<{
@@ -103,7 +104,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/eventos/${event.slug}`;
 
   return {
-    title: event.title,
+    title: getLocalTitle(event.title),
     description,
 
     alternates: {

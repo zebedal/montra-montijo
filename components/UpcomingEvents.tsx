@@ -41,12 +41,17 @@ export default async function UpcomingEventsSection() {
             </p>
           </div>
 
-          <Button asChild variant="outline">
-            <Link href="/eventos">
-              Ver agenda completa
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button asChild>
+              <Link href="/eventos/fim-de-semana">Este fim de semana</Link>
+            </Button>
+            <Button asChild variant="outline" className="hidden sm:inline-flex">
+              <Link href="/eventos">
+                Ver agenda completa
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

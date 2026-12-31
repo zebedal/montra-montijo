@@ -1,4 +1,6 @@
+import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
 import { createClient } from "@/lib/supabase/server";
+import type { Weekend } from "@/lib/weekend";
 
 export type PublicEvent = {
   id: string;
@@ -23,6 +25,23 @@ type EventRow = {
   source_url: string;
   source_name: string;
 };
+
+const EVENT_COLUMNS =
+  "id, title, slug, description_text, event_date, categories, image_url, source_url, source_name";
+
+function mapEvent(event: EventRow): PublicEvent {
+  return {
+    id: event.id,
+    title: event.title,
+    slug: event.slug,
+    description: event.description_text,
+    eventDate: event.event_date,
+    categories: event.categories ?? [],
+    imageUrl: event.image_url,
+    sourceUrl: event.source_url,
+    sourceName: event.source_name
+  };
+}
 
 type GetUpcomingEventsParams = {
   page?: number;
@@ -58,17 +77,7 @@ export async function getUpcomingEvents({
   const { data, count, error } = await supabase
     .from("events")
     .select(
-      `
-        id,
-        title,
-        slug,
-        description_text,
-        event_date,
-        categories,
-        image_url,
-        source_url,
-        source_name
-      `,
+      EVENT_COLUMNS,
       {
         count: "exact"
       }
@@ -97,21 +106,37 @@ export async function getUpcomingEvents({
   const total = count ?? 0;
 
   return {
-    events: rows.map((event) => ({
-      id: event.id,
-      title: event.title,
-      slug: event.slug,
-      description: event.description_text,
-      eventDate: event.event_date,
-      categories: event.categories ?? [],
-      imageUrl: event.image_url,
-      sourceUrl: event.source_url,
-      sourceName: event.source_name
-    })),
+    events: rows.map(mapEvent),
 
     total,
     page: safePage,
     pageSize: safePageSize,
     totalPages: Math.ceil(total / safePageSize)
   };
+}
+
+export async function getWeekendEvents({
+  start,
+  end
+}: Weekend): Promise<PublicEvent[]> {
+  const supabase = await createClient();
+
+  // Margem de um dia de cada lado, porque o dia em Lisboa pode diferir do UTC.
+  const { data, error } = await supabase
+    .from("events")
+    .select(EVENT_COLUMNS)
+    .gte("event_date", addDaysToDate(start, -1))
+    .lt("event_date", addDaysToDate(end, 2))
+    .order("event_date", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (error) {
+    console.error("Erro ao obter eventos do fim de semana:", error);
+    return [];
+  }
+
+  return ((data ?? []) as EventRow[]).map(mapEvent).filter((event) => {
+    const date = getLisbonDate(new Date(event.eventDate));
+    return date >= start && date <= end;
+  });
 }

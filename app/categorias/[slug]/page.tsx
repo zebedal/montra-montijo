@@ -36,6 +36,8 @@ const getCategoryBySlug = cache(async (slug: string) => {
   return data;
 });
 
+const getCategoryBusinesses = cache(getBusinessesByCategory);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
@@ -49,6 +51,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     };
   }
+
+  const businesses = await getCategoryBusinesses(category.slug);
 
   const title = `${category.name} no Montijo`;
 
@@ -81,8 +85,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: ["/images/default-og-image.jpg"]
     },
 
+    // Uma categoria vazia só entra no Google quando tiver um negócio.
     robots: {
-      index: true,
+      index: businesses.length > 0,
       follow: true
     }
   };
@@ -97,7 +102,7 @@ export default async function CategoryPage({ params }: Props) {
     notFound();
   }
 
-  const businesses = await getBusinessesByCategory(category.slug);
+  const businesses = await getCategoryBusinesses(category.slug);
 
   const siteUrl = getSiteUrl();
 
