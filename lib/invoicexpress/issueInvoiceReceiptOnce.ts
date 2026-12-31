@@ -3,7 +3,10 @@ import "server-only";
 import type Stripe from "stripe";
 
 import { getBusinessPlanLabel } from "@/lib/business-plan";
-import { getInvoiceXpressApi } from "@/lib/invoicexpress/client";
+import {
+  getInvoiceXpressApi,
+  isInvoicingEnabled
+} from "@/lib/invoicexpress/client";
 import {
   buildInvoiceReceipt,
   getInvoiceLine,
@@ -25,8 +28,11 @@ const COLUMNS = "document_id, issued_at, emailed_at, failure_notified_at";
  * Stripe repetir o aviso, e a tentativa seguinte retoma onde esta parou.
  */
 export async function issueInvoiceReceiptOnce(invoice: Stripe.Invoice) {
+  if (!isInvoicingEnabled()) return;
+
   const api = getInvoiceXpressApi();
-  if (!api || !invoice.id || !needsInvoiceReceipt(invoice)) return;
+  if (!api) throw new Error("Faltam os dados da conta do InvoiceXpress.");
+  if (!invoice.id || !needsInvoiceReceipt(invoice)) return;
 
   const row = await claimInvoice(invoice.id);
   if (!row) return;

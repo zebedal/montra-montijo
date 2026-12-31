@@ -48,7 +48,8 @@ Os ficheiros `.env*` não entram no repositório.
 | `STRIPE_PRICE_PREMIUM_CAMPAIGNS` | Id do preço do plano Premium |
 | `STRIPE_SEPA_DEBIT_ENABLED` | `true` para oferecer débito direto além do cartão. Só depois de o ativar no Stripe e de juntar `checkout.session.async_payment_failed` aos avisos do webhook |
 | `INVOICEXPRESS_ACCOUNT` | Nome da conta no InvoiceXpress, sem `.app.invoicexpress.com`. Ver [docs/faturacao.md](docs/faturacao.md) |
-| `INVOICEXPRESS_API_KEY` | Emissão de faturas-recibo. Sem ela, nada é emitido. Secreta |
+| `INVOICEXPRESS_API_KEY` | Chave da conta no InvoiceXpress. Secreta |
+| `INVOICEXPRESS_ENABLED` | `true` para emitir faturas-recibo reais. Só depois do teste em `/admin/faturacao` e de assinar o plano |
 | `RESEND_API_KEY` | Envio de emails. Secreta |
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
 | `META_ACCESS_TOKEN` | Publicação no Facebook e no Instagram. Sem ela, nada é publicado. Secreta |
