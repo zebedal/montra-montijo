@@ -12,6 +12,8 @@ Para cancelar, volta a `approved: false` ou apaga a entrada, e publica o site an
 
 O texto guardado é só a parte escrita. O link, a identificação no Instagram, o convite a reivindicar e os hashtags são acrescentados por `buildCaption`, em `lib/social/post.ts`. O convite só aparece enquanto a ficha for da Montra. Se a ficha deixar de estar visível, a publicação não sai.
 
+O motivo para visitar o site é descobrir outros negócios da terra. Não prometas contactos nem moradas: para isso, as pessoas usam o Google.
+
 ## Ligação à Meta
 
 Só é preciso `META_ACCESS_TOKEN`, na Vercel, em Production. Deve ser o token de um utilizador do sistema do portefólio empresarial da Montra, com acesso só à página e à conta de Instagram da Montra, e com estas permissões: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic` e `instagram_content_publish`.

@@ -55,13 +55,15 @@ export function buildCaption({
 
   if (network === "facebook") {
     parts.push(
-      business ? `Contactos e morada na ficha: ${link}` : `Saiba mais: ${link}`
+      business
+        ? `Conheça este e outros negócios da nossa terra: ${link}`
+        : `Saiba mais: ${link}`
     );
   } else {
     if (business?.instagram) parts.push(`📍 @${business.instagram}`);
     parts.push(
       business
-        ? `Contactos e morada em www.montramontijo.pt: procure por «${business.name}».`
+        ? "Descubra outros negócios da nossa terra em www.montramontijo.pt"
         : "Saiba mais em www.montramontijo.pt"
     );
   }
