@@ -6,20 +6,8 @@ type InvitationBatch = { date: string; slugs: string[] };
  */
 export const APPROVED_INVITATION_BATCHES: InvitationBatch[] = [
   {
-    date: "2027-01-04",
+    date: "2027-01-01",
     slugs: [
-      "calhambeq-sarilhos-grandes",
-      "centro-veterinario-dr-jose-leite-montijo",
-      "clinica-medica-de-pegoes-pegoes",
-      "clinica-veiga-montijo",
-      "farmacia-forum-montijo-montijo",
-      "florisul-flores-ribeirinhas-do-sul-montijo",
-      "fotoarte-montijo",
-      "haus-mediacao-imobiliaria-montijo",
-      "kilomat-montijo",
-      "lusocare-montijo-montijo",
-      "monticlinica-montijo",
-      "sousa-santos-montijo",
       "hipolimpa-montijo",
       "hozon-montijo",
       "janelas-garcia-montijo",
@@ -36,6 +24,23 @@ export const APPROVED_INVITATION_BATCHES: InvitationBatch[] = [
       "sadomove",
       "so-mudancas",
       "solucoes-mudancas"
+    ]
+  },
+  {
+    date: "2027-01-04",
+    slugs: [
+      "calhambeq-sarilhos-grandes",
+      "centro-veterinario-dr-jose-leite-montijo",
+      "clinica-medica-de-pegoes-pegoes",
+      "clinica-veiga-montijo",
+      "farmacia-forum-montijo-montijo",
+      "florisul-flores-ribeirinhas-do-sul-montijo",
+      "fotoarte-montijo",
+      "haus-mediacao-imobiliaria-montijo",
+      "kilomat-montijo",
+      "lusocare-montijo-montijo",
+      "monticlinica-montijo",
+      "sousa-santos-montijo"
     ]
   },
   {
