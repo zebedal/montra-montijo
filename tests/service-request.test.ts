@@ -13,7 +13,9 @@ import {
   getRequestRecipients,
   isServiceOpen
 } from "../lib/service-request-routing";
-import { canSeePhone, summarizeRecipients } from "../lib/service-request-tracking";
+import { getDetailOptions, getRequestTitle, toggleDetail } from "../lib/service-request-details";
+import { getReviewReasons } from "../lib/service-request-filter";
+import { canSeePhone, getReceivedStatus, summarizeRecipients } from "../lib/service-request-tracking";
 import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
@@ -35,6 +37,7 @@ const complete = {
   phone: "912 345 678",
   email: "",
   photo: "",
+  details: "",
   callTime: "any",
   contactMode: "call"
 };
@@ -199,6 +202,55 @@ test("no lançamento, todos os negócios com dono recebem ao mesmo tempo", () =>
     free: 24
   });
   assert.deepEqual(later.map((item) => item.business.user_id), ["b", "a"]);
+});
+
+test("basta escolher o serviço para continuar", () => {
+  const picked = { ...complete, description: "" };
+  assert.deepEqual(getStepErrors(1, picked), {});
+  assert.deepEqual(Object.keys(getStepErrors(1, { ...picked, service: "" })), ["service"]);
+  assert.deepEqual(Object.keys(getStepErrors(1, { ...picked, service: "outro" })), ["description"]);
+});
+
+test("as opções rápidas escolhem uma por linha e dão nome ao pedido", () => {
+  REQUEST_SERVICES.forEach(({ slug }) => {
+    const options = getDetailOptions(slug).flat();
+    assert.equal(new Set(options).size, options.length, slug);
+    assert.ok(options.every((option) => !option.includes(",")), slug);
+  });
+  const weekly = toggleDetail("limpezas", "", "Todas as semanas");
+  const both = toggleDetail("limpezas", weekly, "Casa");
+  assert.equal(both, "Casa, Todas as semanas");
+  assert.equal(toggleDetail("limpezas", both, "Loja"), "Loja, Todas as semanas");
+  assert.equal(toggleDetail("limpezas", both, "Casa"), "Todas as semanas");
+  const request = { service: "limpezas", description: " ", details: both };
+  assert.equal(getRequestTitle(request), both);
+  assert.equal(getRequestTitle({ ...request, details: "" }), "Limpezas");
+});
+
+test("o filtro só retém os pedidos suspeitos", () => {
+  const reasons = (description: string) => getReviewReasons({ name: "Ana", description });
+  REQUEST_SERVICES.forEach(({ example }) => assert.deepEqual(reasons(example), [], example));
+  ["", "Sala com 25 m2, até 1.500 euros", "Pode ser dia 12-01-2027 às 10:30", "Tenho 2 quartos.Preciso de pintar"].forEach(
+    (text) => assert.deepEqual(reasons(text), [], text)
+  );
+  [
+    "Visite www.exemplo.pt",
+    "Veja exemplo.com",
+    "Ligue 912 345 678",
+    "Escreva para ana@example.com",
+    "Somos uma empresa de limpezas",
+    "Ganhe dinheiro em casa",
+    "Preciso de uma consulta"
+  ].forEach((text) => assert.ok(reasons(text).length > 0, text));
+});
+
+test("o negócio vê o estado de cada pedido recebido", () => {
+  const business = { name: "A", hasSeenContact: false, response: null };
+  assert.equal(getReceivedStatus("call", business).label, "Novo");
+  assert.equal(getReceivedStatus("call", { ...business, hasSeenContact: true }).label, "Falta responder");
+  assert.equal(getReceivedStatus("choose", { ...business, response: "interested" }).needsAnswer, false);
+  assert.equal(getReceivedStatus("choose", { ...business, response: "interested", isChosen: true }).label, "Já pode ligar");
+  assert.equal(getReceivedStatus("call", business, true).needsAnswer, false);
 });
 
 test("os emails protegem o que a pessoa escreveu", () => {

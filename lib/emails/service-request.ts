@@ -12,6 +12,8 @@ import {
   quoteRequestTimingLabels,
   type QuoteRequestTiming
 } from "../quote-request";
+import { getRequestTitle } from "../service-request-details";
+import { getReviewReasons } from "../service-request-filter";
 import {
   getRequestService,
   requestCallTimeLabels,
@@ -27,8 +29,12 @@ function getServiceLabel(slug: string) {
 }
 
 function describeRequest(request: ServiceRequestDraft) {
+  const title = getRequestTitle(request);
   return emailPanel(
-    escapeHtml(request.description.trim()).replaceAll("\n", "<br>")
+    [title, request.details !== title && request.details]
+      .filter(Boolean)
+      .map((text) => escapeHtml(String(text)).replaceAll("\n", "<br>"))
+      .join("<br>")
   );
 }
 
@@ -45,9 +51,14 @@ export function buildServiceRequestConfirmationEmail(
       content: [
         describeRequest(request),
         emailParagraph(
-          request.contactMode === "choose"
-            ? "A Montra lê o pedido e envia-o a quem faz este serviço, sem o seu telefone. Avisamos quando houver interessados."
-            : "A Montra lê o pedido e envia-o a quem faz este serviço. Pode ver quantos já o viram e quem vai falar consigo."
+          [
+            getReviewReasons(request).length > 0
+              ? "Vamos confirmar o pedido antes de o enviar a quem faz este serviço."
+              : "O pedido já seguiu para quem faz este serviço.",
+            request.contactMode === "choose"
+              ? "O seu telefone fica escondido. Avisamos quando houver interessados."
+              : "Pode ver quantos já o viram e quem vai falar consigo."
+          ].join(" ")
         ),
         emailButton("Acompanhar o pedido", trackingUrl),
         emailNote(
@@ -59,7 +70,7 @@ export function buildServiceRequestConfirmationEmail(
 }
 
 /**
- * O que cada negócio recebe depois de a Montra aprovar o pedido. Não leva o
+ * O que cada negócio recebe quando o pedido passa no filtro. Não leva o
  * telefone: o negócio abre o pedido na Montra e é aí que conta como visto.
  */
 export function buildServiceRequestEmail(
@@ -107,18 +118,25 @@ export function buildServiceRequestEmail(
   };
 }
 
-/** No modo "choose", sai quando aparece o primeiro interessado. */
-export function buildServiceRequestInterestEmail(
+/** Sai com a primeira resposta. As seguintes aparecem na página do pedido. */
+export function buildServiceRequestReplyEmail(
   request: ServiceRequestDraft,
   businessName: string,
   message: string,
   trackingUrl: string
 ) {
+  const isChoosing = request.contactMode === "choose";
+  const outcome = isChoosing ? "tem interesse" : "vai falar consigo";
+
   return {
-    subject: `${businessName} tem interesse no seu pedido`,
+    subject: isChoosing
+      ? `${businessName} tem interesse no seu pedido`
+      : `${businessName} vai falar consigo`,
     html: renderEmail({
-      title: `${escapeHtml(businessName)} tem interesse`,
-      preheader: "Escolha se lhe quer mostrar o seu telefone.",
+      title: `${escapeHtml(businessName)} ${outcome}`,
+      preheader: isChoosing
+        ? "Escolha se lhe quer mostrar o seu telefone."
+        : "Esteja atento ao telefone.",
       content: [
         emailParagraph("Sobre o seu pedido:"),
         describeRequest(request),
@@ -127,10 +145,37 @@ export function buildServiceRequestInterestEmail(
               `O negócio escreveu: “${escapeHtml(message.trim())}”`
             )
           : "",
-        emailButton("Ver quem tem interesse", trackingUrl),
+        emailButton(
+          isChoosing ? "Ver quem tem interesse" : "Ver o pedido",
+          trackingUrl
+        ),
         emailNote(
-          "O seu telefone continua escondido até escolher. Podem aparecer mais interessados na página do pedido."
+          isChoosing
+            ? "O seu telefone continua escondido até escolher. Podem aparecer mais interessados na página do pedido."
+            : "A chamada pode vir de um número que não conhece. Podem aparecer mais respostas na página do pedido."
         )
+      ].join("")
+    })
+  };
+}
+
+/** Sai dois dias depois do envio, se a pessoa ainda não fechou o pedido. */
+export function buildServiceRequestResolvedEmail(
+  request: ServiceRequestDraft,
+  trackingUrl: string
+) {
+  return {
+    subject: "Já resolveu o seu pedido?",
+    html: renderEmail({
+      title: "Já resolveu o seu pedido?",
+      preheader: "Se sim, feche-o para os negócios deixarem de o ver.",
+      content: [
+        describeRequest(request),
+        emailParagraph(
+          "Se já está resolvido, abra o pedido e carregue em “Já resolvi”. Os negócios deixam de ver o seu contacto."
+        ),
+        emailButton("Abrir o pedido", trackingUrl),
+        emailNote("Se ainda não está, não precisa de fazer nada.")
       ].join("")
     })
   };

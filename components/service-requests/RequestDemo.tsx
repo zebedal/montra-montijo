@@ -14,7 +14,8 @@ import {
   buildServiceRequestConfirmationEmail,
   buildServiceRequestEmail,
   buildServiceRequestFollowUpEmail,
-  buildServiceRequestInterestEmail,
+  buildServiceRequestReplyEmail,
+  buildServiceRequestResolvedEmail,
   type RequestAlternative
 } from "@/lib/emails/service-request";
 import {
@@ -22,28 +23,38 @@ import {
   type RequestContactMode,
   type RequestService
 } from "@/lib/service-request";
+import { getReviewReasons } from "@/lib/service-request-filter";
 import { cn } from "@/lib/utils";
 
 const TAB_LABELS = {
   confirmacao: "Confirmação",
-  aprovar: "A Montra aprova",
+  aprovar: "O filtro",
   negocio: "O negócio recebe",
-  interesse: "Há um interessado",
+  resposta: "Um negócio responde",
   escolhido: "O negócio é escolhido",
-  seguimento: "Sem resposta em 24 horas"
+  seguimento: "Sem resposta em 24 horas",
+  resolvido: "Dois dias depois"
 } as const;
 
 type TabId = keyof typeof TAB_LABELS;
 
 const TABS: Record<RequestContactMode, TabId[]> = {
-  call: ["confirmacao", "aprovar", "negocio", "seguimento"],
+  call: [
+    "confirmacao",
+    "aprovar",
+    "negocio",
+    "resposta",
+    "seguimento",
+    "resolvido"
+  ],
   choose: [
     "confirmacao",
     "aprovar",
     "negocio",
-    "interesse",
+    "resposta",
     "escolhido",
-    "seguimento"
+    "seguimento",
+    "resolvido"
   ]
 };
 
@@ -91,6 +102,7 @@ function RequestDemo({ service, alternatives }: Props) {
           email: "ana@example.com"
         };
   });
+  const reasons = getReviewReasons(request);
   const hasEmail = Boolean(request.email.trim());
 
   return (
@@ -136,11 +148,27 @@ function RequestDemo({ service, alternatives }: Props) {
 
         {tab === "aprovar" && (
           <>
-            <p className="mb-5 leading-7">
-              É isto que a Montra vê antes de o pedido seguir para os negócios.
-            </p>
+            {reasons.length > 0 ? (
+              <div className="mb-5 leading-7">
+                <p>
+                  O filtro reteve este pedido. Só segue se a Montra o aprovar.
+                </p>
+                <ul className="mt-2 list-disc pl-5 font-semibold">
+                  {reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="mb-5 leading-7">
+                Este pedido passou no filtro e seguiu logo para os negócios, sem
+                ninguém ter de o ler. O filtro retém pedidos com links,
+                telefones ou emails no texto, publicidade e assuntos de saúde.
+                Para o ver a funcionar, faça um pedido com um link.
+              </p>
+            )}
             <RequestNote draft={request} />
-            {rejected ? (
+            {reasons.length === 0 ? null : rejected ? (
               <div className="mt-6 leading-7">
                 <p>
                   Pedido recusado. Não segue para nenhum negócio.{" "}
@@ -200,17 +228,19 @@ function RequestDemo({ service, alternatives }: Props) {
           </>
         )}
 
-        {tab === "interesse" && (
+        {tab === "resposta" && (
           <>
             <p className="mb-5 leading-7">
-              Sai para quem pediu, quando o primeiro negócio carrega em “Tenho
-              interesse”. Os seguintes aparecem na página do pedido.
+              Sai para quem pediu, com a primeira resposta. As seguintes
+              aparecem na página do pedido.
             </p>
             <EmailFrame
-              {...buildServiceRequestInterestEmail(
+              {...buildServiceRequestReplyEmail(
                 request,
                 "Negócio de exemplo A",
-                "Posso ir ver na quinta à tarde.",
+                request.contactMode === "choose"
+                  ? "Posso ir ver na quinta à tarde."
+                  : "",
                 TRACKING_URL
               )}
             />
@@ -246,6 +276,17 @@ function RequestDemo({ service, alternatives }: Props) {
                 alternatives,
                 TRACKING_URL
               )}
+            />
+          </>
+        )}
+        {tab === "resolvido" && (
+          <>
+            <p className="mb-5 leading-7">
+              Sai dois dias depois do envio, se a pessoa ainda não tiver fechado
+              o pedido.
+            </p>
+            <EmailFrame
+              {...buildServiceRequestResolvedEmail(request, TRACKING_URL)}
             />
           </>
         )}

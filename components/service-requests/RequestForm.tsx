@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import PageContainer from "@/components/PageContainer";
 import ClosedService from "@/components/service-requests/ClosedService";
 import PhotoField from "@/components/service-requests/PhotoField";
+import QuickDetails from "@/components/service-requests/QuickDetails";
 import RecipientPicker from "@/components/service-requests/RecipientPicker";
 import RequestExamples from "@/components/service-requests/RequestExamples";
 import RequestHero from "@/components/service-requests/RequestHero";
@@ -54,6 +55,7 @@ import {
   isServiceOpen,
   type RequestBusinessOption
 } from "@/lib/service-request-routing";
+import { getReviewReasons } from "@/lib/service-request-filter";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS =
@@ -178,13 +180,20 @@ export default function RequestForm({ businessesByService }: Props) {
   const isChoosing = draft.contactMode === "choose";
   const suggestions = suggestServices(draft.description);
   // "Outro serviço" fica sempre à vista, para ninguém desistir do pedido.
-  const visibleServices = [
-    ...new Set([
-      ...(suggestions.length > 0 ? suggestions : POPULAR_REQUEST_SERVICES),
-      ...(service ? [service] : []),
-      OTHER_REQUEST_SERVICE
-    ])
-  ];
+  // Depois da escolha fica só essa, para as opções rápidas caberem no ecrã.
+  const isPicked = Boolean(service && chosen && !showAll);
+  const visibleServices =
+    isPicked && service
+      ? [service]
+      : [
+          ...new Set([
+            ...(suggestions.length > 0
+              ? suggestions
+              : POPULAR_REQUEST_SERVICES),
+            ...(service ? [service] : []),
+            OTHER_REQUEST_SERVICE
+          ])
+        ];
   useEffect(() => {
     saveRequest("draft", draft);
   }, [draft]);
@@ -198,7 +207,14 @@ export default function RequestForm({ businessesByService }: Props) {
   }, [step]);
 
   function update(changes: Partial<ServiceRequestDraft>) {
-    setDraft((current) => ({ ...current, ...changes }));
+    setDraft((current) => ({
+      ...current,
+      // As opções rápidas são de cada serviço.
+      ...(changes.service !== undefined && changes.service !== current.service
+        ? { details: "" }
+        : {}),
+      ...changes
+    }));
     setErrors((current) => {
       const next = { ...current };
       (Object.keys(changes) as (keyof ServiceRequestDraft)[]).forEach(
@@ -261,7 +277,7 @@ export default function RequestForm({ businessesByService }: Props) {
     saveRecipientChoice(null);
     saveTestBusiness(null);
     router.push(
-      `/fazer-pedido/enviado?servico=${draft.service}&contacto=${draft.contactMode}`
+      `/fazer-pedido/enviado?servico=${draft.service}&contacto=${draft.contactMode}${getReviewReasons(draft).length > 0 ? "&estado=confirmar" : ""}`
     );
   }
 
@@ -279,6 +295,7 @@ export default function RequestForm({ businessesByService }: Props) {
           checked={draft.service === option.slug}
           onChange={() => {
             setChosen(true);
+            setShowAll(false);
             update({ service: option.slug });
           }}
           className="sr-only"
@@ -349,7 +366,11 @@ export default function RequestForm({ businessesByService }: Props) {
                 aria-describedby={
                   errors.description ? "description-error" : undefined
                 }
-                placeholder={`Por exemplo: ${(service ?? POPULAR_REQUEST_SERVICES[0]).example.toLocaleLowerCase("pt-PT")}`}
+                placeholder={
+                  isPicked && draft.service !== OTHER_REQUEST_SERVICE.slug
+                    ? "Quer acrescentar alguma coisa? (facultativo)"
+                    : `Por exemplo: ${(service ?? POPULAR_REQUEST_SERVICES[0]).example.toLocaleLowerCase("pt-PT")}`
+                }
                 className={cn(FIELD_CLASS, "resize-none py-4 leading-7")}
               />
               <FieldError
@@ -391,7 +412,7 @@ export default function RequestForm({ businessesByService }: Props) {
                   onClick={() => setShowAll((current) => !current)}
                   className="min-h-12 cursor-pointer rounded-full px-4 text-base font-medium text-green-800 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-green-600/30"
                 >
-                  {showAll ? "Ver menos" : "Ver todos"}
+                  {showAll ? "Ver menos" : isPicked ? "Mudar" : "Ver todos"}
                 </button>
               </div>
               {showAll && (
@@ -417,6 +438,14 @@ export default function RequestForm({ businessesByService }: Props) {
               )}
               <FieldError id="service-error" message={errors.service} />
             </fieldset>
+
+            {!isClosed && (
+              <QuickDetails
+                service={draft.service}
+                details={draft.details}
+                onChange={(details) => update({ details })}
+              />
+            )}
 
             {isClosed && service && (
               <ClosedService

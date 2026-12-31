@@ -38,3 +38,27 @@ export function canSeePhone(
     ? Boolean(recipient.isChosen)
     : recipient.hasSeenContact;
 }
+
+/** O estado de um pedido na lista do negócio que o recebeu. */
+export function getReceivedStatus(
+  contactMode: string,
+  { hasSeenContact, response, isChosen }: RequestRecipient,
+  isClosed = false
+) {
+  if (isClosed) return { label: "Fechado pelo cliente", needsAnswer: false };
+  if (response === "declined") {
+    return { label: "Respondeu que não pode", needsAnswer: false };
+  }
+  if (contactMode === "choose") {
+    if (isChosen) return { label: "Já pode ligar", needsAnswer: true };
+    if (response === "interested") {
+      return { label: "À espera do cliente", needsAnswer: false };
+    }
+  }
+  if (response === "will_contact") {
+    return { label: "Vai contactar", needsAnswer: false };
+  }
+  return hasSeenContact
+    ? { label: "Falta responder", needsAnswer: true }
+    : { label: "Novo", needsAnswer: true };
+}

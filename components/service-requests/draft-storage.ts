@@ -78,8 +78,8 @@ export function saveRecipientChoice(choice: RecipientChoice | null) {
 const TEST_BUSINESS_KEY = "montra:pedido:negocio-de-teste";
 
 /** Liga os dois lados na versão de teste: o que faz como negócio vê-se no pedido. */
-export function readTestBusiness(): RequestRecipient {
-  const saved = readJson(TEST_BUSINESS_KEY);
+export function readTestBusiness(id = ""): RequestRecipient {
+  const saved = readJson(TEST_BUSINESS_KEY + id);
   const response = saved.response;
   return {
     name: "O seu negócio de teste",
@@ -95,8 +95,8 @@ export function readTestBusiness(): RequestRecipient {
   };
 }
 
-export function saveTestBusiness(recipient: RequestRecipient | null) {
-  saveJson(TEST_BUSINESS_KEY, recipient);
+export function saveTestBusiness(recipient: RequestRecipient | null, id = "") {
+  saveJson(TEST_BUSINESS_KEY + id, recipient);
 }
 
 export function clearRequest(key: Key) {

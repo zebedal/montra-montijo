@@ -417,11 +417,10 @@ export const requestNeedSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Conte um pouco mais, para o negócio perceber o que precisa.")
     .max(600, "O texto não pode ter mais de 600 caracteres."),
   service: z
     .string()
-    .refine((slug) => getRequestService(slug), "Escolha o tipo de serviço."),
+    .refine((slug) => getRequestService(slug), "Escolha o tipo de serviço ou escreva o que precisa."),
   photo: z
     .string()
     .refine(
@@ -463,7 +462,10 @@ export const requestContactSchema = z.object({
 });
 
 export type ServiceRequestDraft = {
+  /** Facultativa, menos em "Outro serviço". */
   description: string;
+  /** Opções rápidas (lib/service-request-details.ts). */
+  details: string;
   service: string;
   locality: string;
   timing: string;
@@ -482,6 +484,7 @@ export type ServiceRequestErrors = Partial<
 
 export const EMPTY_SERVICE_REQUEST: ServiceRequestDraft = {
   description: "",
+  details: "",
   service: "",
   locality: "",
   timing: "",
@@ -512,6 +515,14 @@ export function getStepErrors(
     const field = issue.path[0] as keyof ServiceRequestDraft;
     errors[field] ??= issue.message;
   });
+  // O nome "Outro serviço" não diz nada a quem o recebe.
+  if (
+    step === 1 &&
+    draft.service === OTHER_REQUEST_SERVICE.slug &&
+    draft.description.trim().length < 10
+  ) {
+    errors.description = "Escreva o que precisa, para o negócio perceber.";
+  }
   // Sem email, não havia como avisar a pessoa de que já pode escolher.
   if (
     step === REQUEST_STEPS.length &&

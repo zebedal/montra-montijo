@@ -13,6 +13,7 @@ import {
   type RequestCallTime,
   type ServiceRequestDraft
 } from "@/lib/service-request";
+import { getRequestTitle } from "@/lib/service-request-details";
 import { cn } from "@/lib/utils";
 
 const STRIPES = Array.from({ length: 9 }, (_, index) => index % 2 === 0);
@@ -29,6 +30,7 @@ export default function RequestNote({
   className?: string;
 }) {
   const service = getRequestService(draft.service);
+  const title = getRequestTitle(draft);
   const Icon = service ? categoryIcons[service.slug] : null;
   const rows = [
     { icon: MapPin, label: "Zona", value: draft.locality },
@@ -84,11 +86,14 @@ export default function RequestNote({
         <p
           className={cn(
             "mt-2 line-clamp-6 font-heading text-xl font-bold leading-7 break-words whitespace-pre-line",
-            draft.description.trim() ? "text-brand-ink" : "text-brand-ink/35"
+            title ? "text-brand-ink" : "text-brand-ink/35"
           )}
         >
-          {draft.description.trim() || "O que escrever aparece aqui."}
+          {title || "O que escrever aparece aqui."}
         </p>
+        {draft.details && title !== draft.details && (
+          <p className="mt-2 leading-6">{draft.details}</p>
+        )}
 
         {isRequestPhoto(draft.photo) && (
           // eslint-disable-next-line @next/next/no-img-element -- imagem local em data:
