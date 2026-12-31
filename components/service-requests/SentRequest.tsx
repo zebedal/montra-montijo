@@ -12,12 +12,17 @@ function SentRequestNote() {
   const request = readRequest("sent");
 
   return request ? (
-    <RequestNote draft={request} />
+    <RequestNote
+      draft={request}
+      hiddenPhone={
+        request.contactMode === "choose" ? "Só para quem escolher" : undefined
+      }
+    />
   ) : (
-    <div className="rounded-2xl border p-6">
+    <div className="rounded-2xl bg-white p-6">
       <p className="font-semibold">Este pedido já não está neste browser.</p>
       <Button asChild variant="primary" className="mt-4 h-12 px-6 text-base">
-        <Link href="/pedir-orcamento">Fazer um pedido</Link>
+        <Link href="/fazer-pedido">Fazer um pedido</Link>
       </Button>
     </div>
   );

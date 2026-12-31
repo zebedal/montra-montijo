@@ -10,7 +10,7 @@ export default function BusinessPhones({
   businesses: RequestBusinessOption[];
 }) {
   return (
-    <ul className="mt-4 divide-y divide-brand-line border-y border-brand-line">
+    <ul className="mt-4 divide-y border-y">
       {businesses.map((business) => (
         <li
           key={business.id}

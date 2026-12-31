@@ -373,7 +373,7 @@ export default function BusinessPlanContent({
               {hasServiceRequests && (
                 <li className="flex items-center gap-2">
                   <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
-                  Pedidos de orçamento de clientes
+                  Pedidos de clientes
                 </li>
               )}
             </ul>

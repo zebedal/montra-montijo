@@ -32,9 +32,9 @@ export default async function Page({ searchParams }: Props) {
     : [];
 
   return (
-    <main className="min-h-[70vh] bg-white">
+    <main className="min-h-[70vh] bg-brand-mint-light">
       <PreviewNotice />
-      <PageContainer size="lg" className="py-10 sm:py-14">
+      <PageContainer size="lg" className="py-6 sm:py-14">
         <RequestTracker
           businesses={businesses.filter(({ phone }) => phone).slice(0, 5)}
         />

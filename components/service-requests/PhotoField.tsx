@@ -49,7 +49,7 @@ export default function PhotoField({ photo, onChange }: Props) {
           <Button
             type="button"
             variant="outline"
-            className="h-12 px-5 text-base"
+            className="h-12 bg-white px-5 text-base text-brand-ink"
             onClick={() => onChange("")}
           >
             <X />
@@ -60,7 +60,7 @@ export default function PhotoField({ photo, onChange }: Props) {
         <Button
           type="button"
           variant="outline"
-          className="h-12 px-5 text-base"
+          className="h-12 bg-white px-5 text-base text-brand-ink"
           onClick={() => inputRef.current?.click()}
         >
           <Camera />
@@ -68,7 +68,10 @@ export default function PhotoField({ photo, onChange }: Props) {
         </Button>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+        <p
+          role="alert"
+          className="mt-2 w-fit rounded-lg bg-white px-3 py-1 text-sm font-medium text-destructive"
+        >
           {error}
         </p>
       )}

@@ -20,11 +20,12 @@ const STRIPES = Array.from({ length: 9 }, (_, index) => index % 2 === 0);
 /** O pedido como o negócio o vai ler, com o toldo dos emails da Montra. */
 export default function RequestNote({
   draft,
-  isPhoneHidden = false,
+  hiddenPhone,
   className
 }: {
   draft: ServiceRequestDraft;
-  isPhoneHidden?: boolean;
+  /** Texto a mostrar em vez do telefone. */
+  hiddenPhone?: string;
   className?: string;
 }) {
   const service = getRequestService(draft.service);
@@ -37,13 +38,18 @@ export default function RequestNote({
       value: quoteRequestTimingLabels[draft.timing as QuoteRequestTiming]
     },
     { icon: UserRound, label: "Nome", value: draft.name.trim() },
-    { icon: Phone, label: "Telefone",
-      value: isPhoneHidden ? "Escondido" : parseRequestPhone(draft.phone)
+    {
+      icon: Phone,
+      label: "Telefone",
+      value: hiddenPhone ?? parseRequestPhone(draft.phone)
     },
     {
       icon: Clock,
       label: "Ligar",
-      value: requestCallTimeLabels[draft.callTime as RequestCallTime]
+      // Só depois de haver telefone: antes disso, ainda não foi perguntado.
+      value: draft.phone
+        ? requestCallTimeLabels[draft.callTime as RequestCallTime]
+        : ""
     }
   ];
 

@@ -8,7 +8,10 @@ import {
   escapeHtml,
   renderEmail
 } from "./template";
-import { quoteRequestTimingLabels, type QuoteRequestTiming } from "../quote-request";
+import {
+  quoteRequestTimingLabels,
+  type QuoteRequestTiming
+} from "../quote-request";
 import {
   getRequestService,
   requestCallTimeLabels,
@@ -42,7 +45,9 @@ export function buildServiceRequestConfirmationEmail(
       content: [
         describeRequest(request),
         emailParagraph(
-          "A Montra lê o pedido e passa-o aos negócios que escolheu. Pode ver quantos já o viram e quem vai falar consigo."
+          request.contactMode === "choose"
+            ? "A Montra lê o pedido e envia-o aos negócios que fazem este serviço, sem o seu telefone. Avisamos quando houver interessados."
+            : "A Montra lê o pedido e envia-o aos negócios que fazem este serviço. Pode ver quantos já o viram e quem vai falar consigo."
         ),
         emailButton("Acompanhar o pedido", trackingUrl),
         emailNote(
@@ -89,7 +94,9 @@ export function buildServiceRequestEmail(
         ]),
         emailButton("Abrir o pedido", requestUrl),
         emailParagraph(
-          "O telefone está no pedido. Se não lhe interessar, não precisa de fazer nada."
+          request.contactMode === "choose"
+            ? "O cliente quer ver primeiro quem tem interesse e depois escolhe com quem fala. Se não lhe interessar, não precisa de fazer nada."
+            : "O telefone está no pedido. Se não lhe interessar, não precisa de fazer nada."
         ),
         emailNote(
           "O pedido pode ter seguido para outros negócios. Não paga nada à Montra por este contacto."
@@ -100,11 +107,69 @@ export function buildServiceRequestEmail(
   };
 }
 
+/** No modo "choose", sai quando aparece o primeiro interessado. */
+export function buildServiceRequestInterestEmail(
+  request: ServiceRequestDraft,
+  businessName: string,
+  message: string,
+  trackingUrl: string
+) {
+  return {
+    subject: `${businessName} tem interesse no seu pedido`,
+    html: renderEmail({
+      title: `${escapeHtml(businessName)} tem interesse`,
+      preheader: "Escolha se lhe quer mostrar o seu telefone.",
+      content: [
+        emailParagraph("Sobre o seu pedido:"),
+        describeRequest(request),
+        message.trim()
+          ? emailParagraph(
+              `O negócio escreveu: “${escapeHtml(message.trim())}”`
+            )
+          : "",
+        emailButton("Ver quem tem interesse", trackingUrl),
+        emailNote(
+          "O seu telefone continua escondido até escolher. Podem aparecer mais interessados na página do pedido."
+        )
+      ].join("")
+    })
+  };
+}
+
+/** No modo "choose", avisa o negócio que a pessoa escolheu. */
+export function buildServiceRequestChosenEmail(
+  request: ServiceRequestDraft,
+  businessName: string,
+  requestUrl: string
+) {
+  const firstName = escapeHtml(request.name.trim().split(/\s+/)[0]);
+
+  return {
+    subject: "O cliente escolheu o seu negócio",
+    html: renderEmail({
+      title: `${firstName} quer falar consigo`,
+      preheader: "O telefone já está no pedido.",
+      content: [
+        describeRequest(request),
+        emailDetails([
+          [
+            "Ligar",
+            requestCallTimeLabels[request.callTime as RequestCallTime] ?? ""
+          ]
+        ]),
+        emailButton("Ver o telefone", requestUrl),
+        emailNote("O cliente pode ter escolhido mais do que um negócio.")
+      ].join(""),
+      footer: `Recebeu este email porque ${escapeHtml(businessName)} tem página na Montra Montijo.`
+    })
+  };
+}
+
 export type RequestAlternative = { name: string; phone: string };
 
 /**
  * Sai 24 horas depois de o pedido seguir, se a pessoa deixou email e nenhum
- * negócio marcou "Vou contactar".
+ * negócio respondeu "Vou contactar" ou "Tenho interesse".
  */
 export function buildServiceRequestFollowUpEmail(
   request: ServiceRequestDraft,
@@ -117,13 +182,13 @@ export function buildServiceRequestFollowUpEmail(
       title: "Ainda ninguém respondeu",
       preheader: "Tem aqui outros contactos do mesmo serviço.",
       content: [
-        emailParagraph("Passaram 24 horas e nenhum negócio nos disse que vai falar consigo sobre este pedido:"),
+        emailParagraph(
+          "Passaram 24 horas e nenhum negócio respondeu na Montra a este pedido:"
+        ),
         describeRequest(request),
         emailButton("Ver o pedido", trackingUrl),
         alternatives.length > 0
-          ? emailParagraph(
-              "Pode ligar diretamente a estes negócios:"
-            ) +
+          ? emailParagraph("Pode ligar diretamente a estes negócios:") +
             emailDetails(
               alternatives.map(({ name, phone }) => [
                 escapeHtml(phone),

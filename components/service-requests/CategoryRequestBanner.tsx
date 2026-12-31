@@ -25,7 +25,7 @@ export default function CategoryRequestBanner({
           variant="primary"
           className="h-12 px-6 text-base font-semibold"
         >
-          <Link href={`/pedir-orcamento?servico=${service.slug}`}>
+          <Link href={`/fazer-pedido?servico=${service.slug}`}>
             Fazer um pedido
             <ArrowRight />
           </Link>

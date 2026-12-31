@@ -11,10 +11,9 @@ import {
   EXAMPLE_REQUEST_BUSINESSES,
   getRecipientOptions,
   getRequestRecipients,
-  isServiceOpen,
-  resolveRecipientIds
+  isServiceOpen
 } from "../lib/service-request-routing";
-import { summarizeRecipients } from "../lib/service-request-tracking";
+import { canSeePhone, summarizeRecipients } from "../lib/service-request-tracking";
 import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
@@ -36,7 +35,8 @@ const complete = {
   phone: "912 345 678",
   email: "",
   photo: "",
-  callTime: "any"
+  callTime: "any",
+  contactMode: "call"
 };
 
 test("os pedidos ficam escondidos no site público", () => {
@@ -99,9 +99,9 @@ test("o telefone é obrigatório e o email facultativo", () => {
   ["", "91234567", "123456789", "ana@example.com", "912345678 ana"].forEach(
     (value) => assert.equal(parseRequestPhone(value), null, value)
   );
-  assert.deepEqual(getStepErrors(3, { ...complete, email: "" }), {});
-  assert.deepEqual(getStepErrors(3, { ...complete, email: " ana@example.com " }), {});
-  assert.deepEqual(Object.keys(getStepErrors(3, { ...complete, email: "ana@" })), ["email"]);
+  assert.deepEqual(getStepErrors(4, { ...complete, email: "" }), {});
+  assert.deepEqual(getStepErrors(4, { ...complete, email: " ana@example.com " }), {});
+  assert.deepEqual(Object.keys(getStepErrors(4, { ...complete, email: "ana@" })), ["email"]);
 });
 
 test("um serviço só abre com três negócios com dono", () => {
@@ -111,15 +111,25 @@ test("um serviço só abre com três negócios com dono", () => {
   assert.ok(!isServiceOpen([]));
 });
 
-test("o pedido segue para quatro no máximo, primeiro os da mesma zona", () => {
-  const options = getRecipientOptions(
-    [...EXAMPLE_REQUEST_BUSINESSES, { ...EXAMPLE_REQUEST_BUSINESSES[0], id: "x", canReceive: false }],
-    "Sarilhos Grandes"
+test("o pedido segue para todos os que têm dono", () => {
+  const ownerless = { ...EXAMPLE_REQUEST_BUSINESSES[0], id: "x", canReceive: false };
+  assert.deepEqual(
+    getRecipientOptions([...EXAMPLE_REQUEST_BUSINESSES, ownerless]),
+    EXAMPLE_REQUEST_BUSINESSES
   );
-  assert.deepEqual(options.map(({ id }) => id.at(-1)), ["B", "D", "A", "C", "E"]);
-  assert.equal(resolveRecipientIds(options, null).length, 4);
-  assert.deepEqual(resolveRecipientIds(options, ["exemplo-E", "outro"]), ["exemplo-E"]);
-  assert.deepEqual(resolveRecipientIds(options, []), []);
+});
+
+test("para escolher entre interessados, o email é obrigatório", () => {
+  const choosing = { ...complete, contactMode: "choose" };
+  assert.deepEqual(Object.keys(getStepErrors(4, choosing)), ["email"]);
+  assert.deepEqual(getStepErrors(4, { ...choosing, email: "ana@example.com" }), {});
+});
+
+test("sem ser escolhido, o negócio não vê o telefone", () => {
+  assert.equal(canSeePhone("choose", { hasSeenContact: true }), false);
+  assert.equal(canSeePhone("choose", { hasSeenContact: false, isChosen: true }), true);
+  assert.equal(canSeePhone("call", { hasSeenContact: false }), false);
+  assert.equal(canSeePhone("call", { hasSeenContact: true }), true);
 });
 
 test("só aceita fotografias preparadas pelo browser", () => {
@@ -139,6 +149,7 @@ test("a pessoa só vê o nome de quem a vai contactar", () => {
     sent: 4,
     seen: 3,
     contacting: ["A"],
+    interested: [],
     allDeclined: false
   });
   assert.equal(summarizeRecipients([]).allDeclined, false);
@@ -147,9 +158,9 @@ test("a pessoa só vê o nome de quem a vai contactar", () => {
 test("não se salta um passo com dados em falta", () => {
   assert.equal(getAllowedStep(3, EMPTY_SERVICE_REQUEST), 1);
   assert.equal(getAllowedStep(3, { ...complete, locality: "" }), 2);
-  assert.equal(getAllowedStep(3, complete), 3);
+  assert.equal(getAllowedStep(9, complete), 4);
   assert.equal(getAllowedStep(Number.NaN, complete), 1);
-  assert.deepEqual(Object.keys(getStepErrors(3, { ...complete, phone: "x" })), [
+  assert.deepEqual(Object.keys(getStepErrors(4, { ...complete, phone: "x" })), [
     "phone"
   ]);
 });

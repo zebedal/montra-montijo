@@ -27,15 +27,15 @@ export default async function ServiceRequestDemoPage({ searchParams }: Props) {
   const service = getRequestService(
     typeof servico === "string" ? servico : null
   );
-  if (!service) redirect("/pedir-orcamento");
+  if (!service) redirect("/fazer-pedido");
 
   const businesses =
     (await getRequestBusinesses([service]))?.[service.slug] ?? [];
 
   return (
-    <main className="min-h-[70vh] bg-white">
+    <main className="min-h-[70vh] bg-brand-mint-light">
       <PreviewNotice />
-      <PageContainer size="lg" className="py-10 sm:py-14">
+      <PageContainer size="lg" className="py-6 sm:py-14">
         <h1 className="mb-7 text-3xl font-bold tracking-tight sm:text-4xl">
           O que acontece ao pedido
         </h1>

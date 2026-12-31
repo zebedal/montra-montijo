@@ -26,7 +26,7 @@ export default function RequestStarter() {
         service: suggestServices(description)[0]?.slug ?? ""
       });
     }
-    router.push("/pedir-orcamento");
+    router.push("/fazer-pedido");
   }
 
   return (
@@ -43,8 +43,8 @@ export default function RequestStarter() {
             Precisa de alguém para um serviço?
           </h2>
           <p className="mt-2 max-w-xl text-brand-ink/75">
-            Escreva o pedido uma vez e escolha até quatro negócios do Montijo.
-            Quem puder ajudar fala consigo.
+            Diga-nos do que precisa. Enviamos o pedido a negócios do Montijo que
+            o podem ajudar, e são eles que o contactam.
           </p>
         </div>
         <form
