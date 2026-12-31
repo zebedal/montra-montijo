@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 
 import {
+  checkMetaConnection,
   getMontraPage,
   publishToFacebook,
   publishToInstagram
@@ -76,4 +77,35 @@ test("recusa um token com acesso a mais do que uma página", async (t) => {
   mockMeta(t, [{ data: [page, page] }]);
 
   await assert.rejects(getMontraPage("token"), /2 páginas/);
+});
+
+const scopes = [
+  "pages_show_list",
+  "pages_read_engagement",
+  "pages_manage_posts",
+  "instagram_basic",
+  "instagram_content_publish"
+];
+
+test("confirma a ligação sem publicar nada", async (t) => {
+  const calls = mockMeta(t, [
+    { data: { is_valid: true, expires_at: 0, scopes } },
+    { data: [page] },
+    { data: [] },
+    { data: [] }
+  ]);
+
+  assert.deepEqual(await checkMetaConnection("token"), { expires: "nunca" });
+  assert.deepEqual(calls, [
+    "GET debug_token",
+    "GET me/accounts",
+    "GET pagina/published_posts",
+    "GET insta/media"
+  ]);
+});
+
+test("avisa se faltarem permissões ao token", async (t) => {
+  mockMeta(t, [{ data: { is_valid: true, scopes: scopes.slice(1) } }]);
+
+  await assert.rejects(checkMetaConnection("token"), /pages_show_list/);
 });

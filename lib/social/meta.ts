@@ -52,6 +52,49 @@ export async function getMontraPage(token: string) {
   return data[0];
 }
 
+const PERMISSIONS = [
+  "pages_show_list",
+  "pages_read_engagement",
+  "pages_manage_posts",
+  "instagram_basic",
+  "instagram_content_publish"
+];
+
+/** Confirma que o token serve para publicar nas duas redes, sem publicar nada. */
+export async function checkMetaConnection(token: string) {
+  const { data } = await graph<{
+    data: { is_valid: boolean; expires_at?: number; scopes?: string[] };
+  }>("debug_token", token, { input_token: token });
+  const missing = PERMISSIONS.filter(
+    (permission) => !data.scopes?.includes(permission)
+  );
+
+  if (!data.is_valid || missing.length > 0) {
+    throw new Error(
+      data.is_valid
+        ? `Faltam permissões ao token da Meta: ${missing.join(", ")}.`
+        : "O token da Meta já não é válido."
+    );
+  }
+
+  const page = await getMontraPage(token);
+  const account = page.instagram_business_account?.id;
+
+  if (!account) {
+    throw new Error("A página não tem uma conta profissional de Instagram ligada.");
+  }
+
+  // As mesmas leituras que antecedem cada publicação.
+  await graph(`${page.id}/published_posts`, page.access_token, { limit: "1" });
+  await graph(`${account}/media`, page.access_token, { limit: "1" });
+
+  return {
+    expires: data.expires_at
+      ? new Date(data.expires_at * 1000).toISOString().slice(0, 10)
+      : "nunca"
+  };
+}
+
 type Publication = { caption: string; imageUrl: string };
 
 /** Devolve `false` se a publicação já lá estava. */
