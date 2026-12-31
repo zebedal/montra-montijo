@@ -33,11 +33,31 @@ export async function sendBusinessListingInvitationEmailOnce({
     return { sent: false, alreadySent: true };
   }
 
+  const { data: business, error: businessError } = await supabaseAdmin
+    .from("businesses")
+    .select("street, number, city, categories(name)")
+    .eq("id", businessId)
+    .maybeSingle<{
+      street: string | null;
+      number: string | null;
+      city: string | null;
+      categories: { name: string } | null;
+    }>();
+
+  if (businessError) throw businessError;
+
+  const address = [business?.street, business?.number, business?.city]
+    .filter(Boolean)
+    .join(", ");
+
   await sendBusinessListingInvitationEmail({
     email,
     businessId,
     businessName,
-    businessSlug
+    businessSlug,
+    businessDetails: [business?.categories?.name, address]
+      .filter(Boolean)
+      .join(" · ")
   });
 
   const delivery = {

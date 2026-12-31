@@ -58,6 +58,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 ## Emails
 
 - O convite aos negócios criados pela Montra promete ser "um aviso único". Não o reenvies nem cries outro envio para os mesmos contactos.
+- Todos usam o modelo de `lib/emails/template.ts`. Os de registo e palavra-passe são colados no painel do Supabase: ver `docs/emails.md`.
 - Os emails `...Once` registam o envio em `transactional_email_deliveries`. Mantém essa proteção nos emails novos.
 - Não envies emails reais em testes.
 
