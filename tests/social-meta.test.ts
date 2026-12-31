@@ -79,25 +79,25 @@ test("recusa um token com acesso a mais do que uma página", async (t) => {
   await assert.rejects(getMontraPage("token"), /2 páginas/);
 });
 
-const scopes = [
+const permissions = [
   "pages_show_list",
   "pages_read_engagement",
   "pages_manage_posts",
   "instagram_basic",
   "instagram_content_publish"
-];
+].map((permission) => ({ permission, status: "granted" }));
 
 test("confirma a ligação sem publicar nada", async (t) => {
   const calls = mockMeta(t, [
-    { data: { is_valid: true, expires_at: 0, scopes } },
+    { data: permissions },
     { data: [page] },
     { data: [] },
     { data: [] }
   ]);
 
-  assert.deepEqual(await checkMetaConnection("token"), { expires: "nunca" });
+  await checkMetaConnection("token");
   assert.deepEqual(calls, [
-    "GET debug_token",
+    "GET me/permissions",
     "GET me/accounts",
     "GET pagina/published_posts",
     "GET insta/media"
@@ -105,7 +105,7 @@ test("confirma a ligação sem publicar nada", async (t) => {
 });
 
 test("avisa se faltarem permissões ao token", async (t) => {
-  mockMeta(t, [{ data: { is_valid: true, scopes: scopes.slice(1) } }]);
+  mockMeta(t, [{ data: permissions.slice(1) }]);
 
   await assert.rejects(checkMetaConnection("token"), /pages_show_list/);
 });
