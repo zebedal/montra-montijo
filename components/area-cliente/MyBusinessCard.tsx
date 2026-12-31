@@ -40,17 +40,20 @@ import { toast } from "sonner";
 type Props = {
   business: BusinessSummary;
   canSendTestReport?: boolean;
+  /** Abre logo a escolha do plano, a partir do link do relatório mensal. */
+  openPlanChoice?: boolean;
 };
 
 export default function MyBusinessCard({
   business,
-  canSendTestReport = false
+  canSendTestReport = false,
+  openPlanChoice = false
 }: Props) {
   const [subscriptionDialogOpen, setSubscriptionDialogOpen] = useState<{
     open: boolean;
     variant?: "subscription" | "statistics";
   }>({
-    open: false,
+    open: openPlanChoice,
     variant: "subscription"
   });
   const [deleteOpen, setDeleteOpen] = useState(false);

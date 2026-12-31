@@ -14,11 +14,13 @@ export const metadata: Metadata = {
   }
 };
 
-export default async function ClientAreaPage() {
-  const [businesses, admin] = await Promise.all([
-    getMyBusinesses(),
-    requireAdmin()
-  ]);
+type Props = {
+  searchParams: Promise<{ escolher_plano?: string | string[] }>;
+};
+
+export default async function ClientAreaPage({ searchParams }: Props) {
+  const [businesses, admin, { escolher_plano: choosePlanFor }] =
+    await Promise.all([getMyBusinesses(), requireAdmin(), searchParams]);
 
   if (!businesses || businesses.length === 0) {
     return (
@@ -70,6 +72,9 @@ export default async function ClientAreaPage() {
             key={business.id}
             business={business}
             canSendTestReport={admin.authorized}
+            openPlanChoice={
+              business.id === choosePlanFor && business.plan === "free"
+            }
           />
         ))}
       </div>

@@ -4,9 +4,16 @@ import {
   emailButton,
   emailLink,
   emailNote,
+  emailPanel,
   escapeHtml,
   renderEmail
 } from "@/lib/emails/template";
+import { getBusinessPlanLabel, isPaidBusinessPlan } from "@/lib/business-plan";
+import {
+  describeActivity,
+  getChoosePlanPath,
+  shouldSuggestFeaturedPlan
+} from "@/lib/monthly-report";
 import { resend } from "@/lib/resend/server";
 import { getMonthlyReportSiteUrl } from "@/lib/resend/monthlyReportPreferences";
 
@@ -62,7 +69,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
 }: SendMonthlyFreeBusinessReportEmailParams) {
   const siteUrl = getMonthlyReportSiteUrl();
 
-  const clientAreaUrl = `${siteUrl}/area-cliente`;
+  const choosePlanUrl = `${siteUrl}${getChoosePlanPath(businessId)}`;
   const editBusinessUrl = `${siteUrl}/area-cliente/negocio/${encodeURIComponent(
     businessId
   )}/editar`;
@@ -77,8 +84,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
   const safePeriodLabel = escapeHtml(periodLabel);
   const safeRecommendations = recommendations.slice(0, 2).map((item) => ({
     title: escapeHtml(item.title),
-    description: escapeHtml(item.description),
-    ctaLabel: escapeHtml(item.ctaLabel)
+    description: escapeHtml(item.description)
   }));
   const testText = isTest
     ? "EMAIL DE TESTE — não foi registado como envio mensal\n\n"
@@ -90,7 +96,27 @@ export async function sendMonthlyFreeBusinessReportEmail({
   const activityDescription = hasActivity
     ? "Potenciais clientes continuam a encontrar o seu negócio na Montra Montijo."
     : "Não foram registadas visualizações ou interações durante este período.";
-  const isPremium = plan === "premium";
+  const isPaid = isPaidBusinessPlan(plan);
+  const suggestFeatured = shouldSuggestFeaturedPlan({
+    plan,
+    pageViews,
+    interactions
+  });
+  const activitySummary = describeActivity(pageViews, interactions);
+  const completeProfileText = isPaid
+    ? `O perfil está bem preenchido. Mantenha a informação atualizada para aproveitar a visibilidade do Plano ${getBusinessPlanLabel(plan)}.`
+    : "O perfil está bem preenchido. Mantenha a informação atualizada para quem o visita.";
+  const suggestionTitle = "Quer chegar a mais pessoas?";
+  const suggestionText = `A sua página teve ${activitySummary} neste período. Com o Plano Destaque, aparece antes das páginas gratuitas nas listagens, roda na página inicial e vê como os clientes o contactam. Custa 4,99 € por mês, sem fidelização.`;
+  // A primeira melhoria do perfil é gratuita e vem antes de qualquer plano.
+  const mainAction =
+    recommendations.length > 0
+      ? { label: recommendations[0].ctaLabel, url: editBusinessUrl }
+      : isPaid
+        ? { label: "Consultar estatísticas detalhadas", url: statisticsUrl }
+        : suggestFeatured
+          ? { label: "Conhecer o Plano Destaque", url: choosePlanUrl }
+          : { label: "Ver a página do negócio", url: businessUrl };
   const formatTrend = (value: number | null) => {
     if (value === null) return "Novo neste período";
     if (value > 0) return `↑ ${value}%`;
@@ -113,7 +139,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
     },
     html: renderEmail({
       title: activityTitle,
-      preheader: `${safeBusinessName} recebeu ${pageViews} visualizações e ${interactions} interações em ${safePeriodLabel}.`,
+      preheader: `${safeBusinessName} teve ${activitySummary} em ${safePeriodLabel}.`,
       content: `
                       ${
                         isTest
@@ -145,7 +171,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
                       </p>
 
                       ${
-                        isPremium && insights
+                        isPaid && insights
                           ? `
                             ${
                               insights.milestone
@@ -221,14 +247,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
                                 .join("")}
                             </table>
                           `
-                          : insights
-                            ? `
-                              <div style="margin:0 0 30px;padding:18px;background:#f3f8f5;border:1px solid #c3dfcf;border-radius:12px;">
-                                <strong style="display:block;font-size:16px;line-height:1.5;color:#15452e;">Existem mais detalhes sobre esta atividade</strong>
-                                <p style="margin:7px 0 0;font-size:14px;line-height:1.65;color:#3f6212;">Com o Plano Destaque pode consultar a evolução mensal, os canais utilizados, o dia com mais procura e o gráfico semanal.</p>
-                              </div>
-                            `
-                            : ""
+                          : ""
                       }
 
                       ${
@@ -251,24 +270,15 @@ export async function sendMonthlyFreeBusinessReportEmail({
                           `
                           : `
                             <p style="margin:0;font-size:16px;line-height:1.75;color:#374151;">
-                              ${isPremium ? "O perfil está bem preenchido. Continue a acompanhar os resultados e mantenha a informação atualizada para aproveitar a visibilidade do Plano Destaque." : "O perfil está bem preenchido. Com o <strong>Plano Destaque</strong>, o negócio ganha prioridade nas listagens, presença rotativa na página inicial e acesso às estatísticas detalhadas."}
+                              ${completeProfileText}
                             </p>
                           `
                       }
 
-                      ${emailButton(
-                        safeRecommendations.length > 0
-                          ? safeRecommendations[0].ctaLabel
-                          : isPremium
-                            ? "Consultar estatísticas detalhadas"
-                            : "Ativar Plano Destaque por 4,99 €/mês",
-                        safeRecommendations.length > 0
-                          ? editBusinessUrl
-                          : isPremium
-                            ? statisticsUrl
-                            : clientAreaUrl
-                      )}
-                      ${emailNote(emailLink("Ver a página do negócio", businessUrl))}
+                      ${suggestFeatured && recommendations.length === 0 ? emailPanel(`<strong style="display:block;color:#15452e;">${suggestionTitle}</strong>${suggestionText}`) : ""}
+                      ${emailButton(escapeHtml(mainAction.label), mainAction.url)}
+                      ${suggestFeatured && recommendations.length > 0 ? emailPanel(`<strong style="display:block;color:#15452e;">${suggestionTitle}</strong>${suggestionText}<br><br>${emailLink("Conhecer o Plano Destaque", choosePlanUrl)}`) : ""}
+                      ${mainAction.url === businessUrl ? "" : emailNote(emailLink("Ver a página do negócio", businessUrl))}
       `,
       footer: `Está a receber este resumo porque publicou este negócio na Montra Montijo. Se não pretender receber relatórios mensais, ${emailLink("pode cancelar automaticamente", reportPreferencesUrl)}.`
     }),
@@ -280,7 +290,7 @@ Interações com contactos: ${interactions}
 Cliques na morada para consultar o mapa: ${directionsClicks}
 
 ${
-  isPremium && insights
+  isPaid && insights
     ? `Evolução:
 - Visualizações: ${formatTrend(insights.pageViewsChangePercent)}
 - Interações: ${formatTrend(insights.interactionsChangePercent)}
@@ -291,9 +301,7 @@ ${channelRows.map((item) => `- ${item.label}: ${item.count}`).join("\n")}` : ""}
 
 ${insights.topAction ? `Ação mais procurada: ${insights.topAction.label} (${insights.topAction.count})` : ""}
 ${insights.busiestDay ? `Dia com mais atividade: ${insights.busiestDay.label} (${insights.busiestDay.count} eventos)` : ""}`
-    : insights
-      ? "O Plano Destaque permite consultar a evolução, os canais utilizados, o melhor dia e o gráfico semanal."
-      : ""
+    : ""
 }
 
 ${
@@ -302,16 +310,13 @@ ${
         .slice(0, 2)
         .map((item) => `- ${item.title}: ${item.description}`)
         .join("\n")}`
-    : isPremium
-      ? "O perfil está bem preenchido. Continue a acompanhar os resultados e mantenha a informação atualizada."
-      : "O perfil está bem preenchido. Com o Plano Destaque, o negócio ganha prioridade nas listagens, presença rotativa na página inicial e acesso às estatísticas detalhadas."
+    : completeProfileText
 }
 
-${recommendations.length > 0 ? recommendations[0].ctaLabel : isPremium ? "Consultar estatísticas detalhadas" : "Ativar Plano Destaque — 4,99 €/mês"}:
-${recommendations.length > 0 ? editBusinessUrl : isPremium ? statisticsUrl : clientAreaUrl}
+${suggestFeatured && recommendations.length === 0 ? `${suggestionTitle}\n${suggestionText}\n\n` : ""}${mainAction.label}:
+${mainAction.url}
 
-Ver a página do negócio:
-${businessUrl}
+${suggestFeatured && recommendations.length > 0 ? `${suggestionTitle}\n${suggestionText}\n${choosePlanUrl}\n\n` : ""}${mainAction.url === businessUrl ? "" : `Ver a página do negócio:\n${businessUrl}\n`}
 
 Cancelar os relatórios mensais:
 ${reportPreferencesUrl}
