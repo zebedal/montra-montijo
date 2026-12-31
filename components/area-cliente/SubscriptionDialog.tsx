@@ -26,10 +26,16 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 
+import {
+  canDowngradeToFeatured,
+  hasActiveRenewal
+} from "@/lib/stripe/subscription-status";
 import type { SubscriptionBusiness } from "@/types/business";
 import { cancelBusinessSubscription } from "@/lib/queries/cancelBusinessSubscription";
 import {
   activateBusinessPremium,
+  downgradeBusinessToFeatured,
+  openPaymentMethodUpdate,
   reactivateBusinessSubscription,
   upgradeBusinessToPremium
 } from "@/lib/helpers";
@@ -80,6 +86,7 @@ export default function SubscriptionDialog({
     useState<PaidBusinessPlan | null>(null);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [upgradeConfirmOpen, setUpgradeConfirmOpen] = useState(false);
+  const [downgradeConfirmOpen, setDowngradeConfirmOpen] = useState(false);
   const isPaid = business.plan !== "free";
   // Um plano atribuído pela Montra não tem subscrição para gerir.
   const hasSubscription = Boolean(business.stripe_subscription_id);
@@ -183,10 +190,49 @@ export default function SubscriptionDialog({
     }
   }
 
+  async function handleDowngradeFeatured() {
+    try {
+      setIsUpdating(true);
+      await downgradeBusinessToFeatured(business.id);
+      toast.success("O negócio passou para o plano Destaque.", {
+        position: "top-center"
+      });
+      onOpenChange(false);
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível passar para o plano Destaque.",
+        { position: "top-center" }
+      );
+    } finally {
+      setIsUpdating(false);
+      setDowngradeConfirmOpen(false);
+    }
+  }
+
+  async function handleUpdatePaymentMethod() {
+    try {
+      setIsUpdating(true);
+      await openPaymentMethodUpdate(business.id);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível abrir a página para trocar o pagamento.",
+        { position: "top-center" }
+      );
+      setIsUpdating(false);
+    }
+  }
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className={isPaid ? "sm:max-w-lg" : "sm:max-w-2xl"}>
+        <DialogContent
+          className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${isPaid ? "sm:max-w-lg" : "sm:max-w-2xl"}`}
+        >
           <DialogHeader>
             <DialogTitle>
               {isPaid
@@ -268,6 +314,43 @@ export default function SubscriptionDialog({
                     </p>
                   </div>
                 </div>
+
+                {business.subscription_status === "past_due" &&
+                  !cancellationScheduled && (
+                    <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                      Não conseguimos cobrar a última mensalidade. Troque o
+                      método de pagamento para manter o plano: tentamos logo a
+                      cobrança em falta.
+                    </p>
+                  )}
+
+                {hasActiveRenewal(business) && (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="sm:flex-1"
+                      onClick={() => void handleUpdatePaymentMethod()}
+                      disabled={isUpdating}
+                    >
+                      <CreditCard className="mr-2 h-4 w-4" />
+                      Trocar método de pagamento
+                    </Button>
+
+                    {canDowngradeToFeatured(business) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="sm:flex-1"
+                        onClick={() => setDowngradeConfirmOpen(true)}
+                        disabled={isUpdating}
+                      >
+                        <Crown className="mr-2 h-4 w-4" />
+                        Passar para Destaque
+                      </Button>
+                    )}
+                  </div>
+                )}
 
                 {cancellationScheduled && (
                   <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
@@ -455,6 +538,40 @@ export default function SubscriptionDialog({
               disabled={isUpdating}
             >
               {isUpdating ? "A atualizar..." : "Pagar a diferença e atualizar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog
+        open={downgradeConfirmOpen}
+        onOpenChange={setDowngradeConfirmOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Passar para o plano Destaque?</AlertDialogTitle>
+
+            <AlertDialogDescription>
+              O plano muda já e as campanhas deixam de estar disponíveis. O que
+              pagou a mais pelos dias até{" "}
+              {formatDate(business.current_period_end)}{" "}
+              fica em crédito e é
+              descontado nas próximas mensalidades, que passam a 4,99&nbsp;€.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isUpdating}>
+              Manter Premium
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                void handleDowngradeFeatured();
+              }}
+              disabled={isUpdating}
+            >
+              {isUpdating ? "A mudar..." : "Passar para Destaque"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -3,6 +3,10 @@ import Stripe from "stripe";
 
 import { activateExistingBusinessCheckout } from "@/lib/stripe/activateExistingBusinessCheckout";
 import { fulfillBusinessCheckout } from "@/lib/stripe/fulfillBusinessCheckout";
+import {
+  UPDATE_PAYMENT_METHOD_FLOW,
+  updateSubscriptionPaymentMethod
+} from "@/lib/stripe/updateSubscriptionPaymentMethod";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
@@ -47,6 +51,14 @@ export async function POST(req: Request) {
         const session = event.data.object as Stripe.Checkout.Session;
 
         const flow = session.metadata?.flow;
+
+        if (flow === UPDATE_PAYMENT_METHOD_FLOW) {
+          await updateSubscriptionPaymentMethod(session);
+
+          return NextResponse.json({
+            ok: true
+          });
+        }
 
         /*
          * Ativação Premium de um negócio que já existe.

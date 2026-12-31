@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   canActivateFromCheckout,
+  canDowngradeToFeatured,
   canStartSubscription,
   endedByFailedPayment,
   getPlanForSubscriptionStatus,
@@ -135,4 +136,20 @@ test("distingue o fim por falta de pagamento de um cancelamento", () => {
     false
   );
   assert.equal(endedByFailedPayment(null), false);
+});
+
+test("só passa para Destaque um Premium ativo e com os pagamentos em dia", () => {
+  const premium = { ...active, plan: "premium" };
+
+  assert.equal(canDowngradeToFeatured(premium), true);
+  assert.equal(canDowngradeToFeatured(active), false);
+  assert.equal(canDowngradeToFeatured(assignedByMontra), false);
+  assert.equal(
+    canDowngradeToFeatured({ ...premium, subscription_status: "past_due" }),
+    false
+  );
+  assert.equal(
+    canDowngradeToFeatured({ ...premium, cancel_at_period_end: true }),
+    false
+  );
 });

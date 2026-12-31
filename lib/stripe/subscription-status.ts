@@ -66,6 +66,16 @@ export function canStartSubscription(business: BusinessSubscription) {
   return business.plan === "free" && !hasOngoingSubscription(business);
 }
 
+/** Com um pagamento em falta, a troca daria crédito por dias que não foram pagos. */
+export function canDowngradeToFeatured(business: BusinessSubscription) {
+  return (
+    business.plan === "premium" &&
+    Boolean(business.stripe_subscription_id) &&
+    business.subscription_status === "active" &&
+    !business.cancel_at_period_end
+  );
+}
+
 /** Planos atribuídos à mão, sem Stripe, não têm renovação para cancelar. */
 export function hasActiveRenewal(business: BusinessSubscription) {
   return hasOngoingSubscription(business) && !business.cancel_at_period_end;

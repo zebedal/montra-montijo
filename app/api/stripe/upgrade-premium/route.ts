@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { stripe } from "@/lib/stripe/server";
+import { resetPlanActivatedEmails } from "@/lib/resend/resetSubscriptionEmails";
 import { sendPlanActivatedEmailOnce } from "@/lib/resend/sendPlanActivatedEmailOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
@@ -49,6 +50,7 @@ export async function POST(request: Request) {
     }).eq("id", business.id);
     if (error) throw error;
 
+    await resetPlanActivatedEmails(business.id, updated.id);
     await sendPlanActivatedEmailOnce({
       businessId: business.id,
       subscriptionId: updated.id,

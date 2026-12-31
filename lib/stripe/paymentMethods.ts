@@ -7,9 +7,12 @@ import "server-only";
 export const isSepaDebitEnabled =
   process.env.STRIPE_SEPA_DEBIT_ENABLED === "true";
 
+export const paymentMethodTypes: Array<"card" | "sepa_debit"> =
+  isSepaDebitEnabled ? ["card", "sepa_debit"] : ["card"];
+
 export const subscriptionPaymentOptions = isSepaDebitEnabled
   ? {
-      payment_method_types: ["card" as const, "sepa_debit" as const],
+      payment_method_types: paymentMethodTypes,
       custom_text: {
         submit: {
           message:
@@ -17,4 +20,4 @@ export const subscriptionPaymentOptions = isSepaDebitEnabled
         }
       }
     }
-  : { payment_method_types: ["card" as const] };
+  : { payment_method_types: paymentMethodTypes };

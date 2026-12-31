@@ -23,3 +23,22 @@ export async function resetSubscriptionEmails(
     console.error("Não foi possível repor os avisos de cancelamento:", error);
   }
 }
+
+/** Ao mudar de plano na mesma subscrição, uma mudança futura volta a ser confirmada. */
+export async function resetPlanActivatedEmails(
+  businessId: string,
+  subscriptionId: string
+) {
+  const { error } = await supabaseAdmin
+    .from("transactional_email_deliveries")
+    .delete()
+    .eq("business_id", businessId)
+    .in("email_type", [
+      `plan_activated:featured:${subscriptionId}`,
+      `plan_activated:premium:${subscriptionId}`
+    ]);
+
+  if (error) {
+    console.error("Não foi possível repor os avisos de ativação:", error);
+  }
+}
