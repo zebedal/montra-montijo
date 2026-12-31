@@ -7,6 +7,14 @@ import type {
 
 const TIMEOUT_MS = 15_000;
 
+/**
+ * O interruptor é separado da chave, para testar a conta sem emitir faturas. O
+ * webhook do Stripe já recebe `invoice.paid`.
+ */
+export function isInvoicingEnabled() {
+  return process.env.INVOICEXPRESS_ENABLED === "true";
+}
+
 /** Devolve null enquanto a conta não estiver configurada: nada é emitido. */
 export function getInvoiceXpressApi(): InvoiceXpressApi | null {
   const account = process.env.INVOICEXPRESS_ACCOUNT;
@@ -62,6 +70,11 @@ export function getInvoiceXpressApi(): InvoiceXpressApi | null {
     async finalize(documentId) {
       await call("PUT", `invoice_receipts/${documentId}/change-state.json`, {
         invoice: { state: "finalized" }
+      });
+    },
+    async deleteDraft(documentId) {
+      await call("PUT", `invoice_receipts/${documentId}/change-state.json`, {
+        invoice: { state: "deleted" }
       });
     },
     async sendEmail(documentId, email) {

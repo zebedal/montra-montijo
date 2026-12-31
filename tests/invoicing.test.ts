@@ -10,6 +10,7 @@ import {
   needsInvoiceReceipt
 } from "../lib/invoicexpress/invoice-receipt";
 import {
+  checkInvoicing,
   issueInvoiceReceipt,
   type InvoiceProgress,
   type InvoiceXpressApi
@@ -77,6 +78,9 @@ function setup(
     async finalize() {
       calls.push("finalize");
     },
+    async deleteDraft() {
+      calls.push("delete");
+    },
     async sendEmail() {
       calls.push("email");
     },
@@ -91,7 +95,7 @@ function setup(
         Object.assign(state, changes);
       }
     });
-  return { calls, state, run };
+  return { api, calls, state, run };
 }
 
 test("valida o dígito de controlo do NIF", () => {
@@ -204,4 +208,14 @@ test("um documento anulado à mão não volta a ser emitido nem enviado", async 
   });
   await assert.rejects(run, /canceled/);
   assert.deepEqual(calls, ["get"]);
+});
+
+test("o teste da conta apaga o rascunho e nunca o emite", async () => {
+  const { api, calls } = setup();
+  assert.equal((await checkInvoicing(api, build())).ok, true);
+  assert.deepEqual(calls, ["create", "delete"]);
+
+  const withTax = setup({}, {}, { id: 7, status: "draft", total: 6.14, taxes: 1.15 });
+  assert.equal((await checkInvoicing(withTax.api, build())).ok, false);
+  assert.deepEqual(withTax.calls, ["create", "delete"]);
 });

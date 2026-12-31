@@ -11,6 +11,7 @@ export type InvoiceXpressApi = {
   create(request: InvoiceReceiptRequest): Promise<InvoiceXpressDocument>;
   get(documentId: number): Promise<InvoiceXpressDocument>;
   finalize(documentId: number): Promise<void>;
+  deleteDraft(documentId: number): Promise<void>;
   sendEmail(documentId: number, email: string): Promise<void>;
 };
 
@@ -20,6 +21,34 @@ export type InvoiceProgress = {
   issued: boolean;
   emailed: boolean;
 };
+
+function matchesPayment(
+  document: InvoiceXpressDocument,
+  request: InvoiceReceiptRequest
+) {
+  return (
+    Number(document.total) === Number(request.invoice.items[0].unit_price) &&
+    Number(document.taxes) === 0
+  );
+}
+
+/**
+ * Testa a conta com um rascunho, que é logo apagado. Nunca o torna definitivo:
+ * uma fatura fictícia emitida ficaria na contabilidade real.
+ */
+export async function checkInvoicing(
+  api: InvoiceXpressApi,
+  request: InvoiceReceiptRequest
+) {
+  const document = await api.create(request);
+  await api.deleteDraft(document.id);
+
+  return {
+    ok: matchesPayment(document, request),
+    total: Number(document.total),
+    taxes: Number(document.taxes)
+  };
+}
 
 /**
  * Cria um rascunho, confirma o total e só depois o torna definitivo. Cada passo
@@ -51,8 +80,7 @@ export async function issueInvoiceReceipt({
 
     // Uma resposta perdida pode esconder um documento que já é definitivo.
     if (document.status === "draft") {
-      const expected = Number(request.invoice.items[0].unit_price);
-      if (Number(document.total) !== expected || Number(document.taxes) !== 0) {
+      if (!matchesPayment(document, request)) {
         throw new Error(
           "O rascunho não corresponde ao valor pago sem IVA. Não foi emitido."
         );

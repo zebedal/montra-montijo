@@ -74,7 +74,7 @@ As colunas e as regras completas estão nos ficheiros SQL.
 | `business_sectors` | Setores que agrupam as categorias |
 | `business_campaigns` | Campanhas; só são públicas se ativas, dentro das datas, e de um negócio visível e Premium |
 | `business_quote_requests` | Pedidos de orçamento; cada dono só vê os seus |
-| `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. **Ainda não existe em produção**: ver [faturacao.md](faturacao.md) |
+| `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. Ver [faturacao.md](faturacao.md) |
 
 ## Funções e ficheiros
 
@@ -93,6 +93,7 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261230124034_protect_business_plans_and_media`
 - `20261231073222_add_missing_categories`
 - `20261231074600_remove_generic_stores_category`
+- `20261231132353_add_customer_invoices`
 
 Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
 

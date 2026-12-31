@@ -8,19 +8,19 @@ Cada mensalidade paga gera uma fatura-recibo no InvoiceXpress, enviada por email
 2. O Stripe avisa o site com `invoice.paid`, na primeira mensalidade e em cada renovação.
 3. O site cria um rascunho, confirma que o total é igual ao valor pago e sem IVA, torna-o definitivo e pede ao InvoiceXpress que o envie.
 
-`customer_invoices` guarda cada passo. Se algo falhar, o Stripe repete o aviso e o site continua onde parou, sem emitir outra fatura. À primeira falha, segue um aviso para o email da Montra.
+A tabela `customer_invoices`, já criada em produção, guarda cada passo. Se algo falhar, o Stripe repete o aviso e o site continua onde parou, sem emitir outra fatura. À primeira falha, segue um aviso para o email da Montra.
 
 Uma mensalidade coberta por crédito, sem pagamento, não gera documento. Um NIF com o dígito de controlo errado fica fora da fatura, e o caso aparece nos registos da Vercel.
 
 ## Ativar
 
-A emissão está desligada enquanto faltarem as variáveis. A ordem importa:
+A emissão está desligada enquanto `INVOICEXPRESS_ENABLED` não for `true`. O webhook do Stripe já recebe `invoice.paid`, por isso a ordem importa:
 
-1. Criar a conta no InvoiceXpress, configurar a comunicação à AT e registar a série. O período grátis não inclui a comunicação à AT.
-2. Aplicar `20261231140000_add_customer_invoices.sql`, com autorização.
-3. Confirmar que existe na conta um imposto chamado `IVA0`, com 0%. Se o nome não existir, o InvoiceXpress aplica o imposto por omissão, e o site recusa-se a emitir.
-4. Definir `INVOICEXPRESS_ACCOUNT` e `INVOICEXPRESS_API_KEY` na Vercel, só em produção, e voltar a publicar.
-5. Juntar `invoice.paid` aos avisos do webhook no Stripe.
+1. Criar a conta no InvoiceXpress.
+2. Definir `INVOICEXPRESS_ACCOUNT` e `INVOICEXPRESS_API_KEY` na Vercel, só em produção, e voltar a publicar.
+3. Testar em `/admin/faturacao`, com a conta de administrador. O teste cria um rascunho e apaga-o. Se o imposto `IVA0` não existir na conta, o InvoiceXpress aplica outro e o teste avisa.
+4. Com o primeiro cliente pagante: assinar o plano, configurar a comunicação à AT e registar a série. O período grátis não inclui a comunicação à AT.
+5. Definir `INVOICEXPRESS_ENABLED` como `true` e voltar a publicar.
 
 ## Fica à mão
 
