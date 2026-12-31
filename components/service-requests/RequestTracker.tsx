@@ -25,6 +25,7 @@ import {
   type RequestRecipient
 } from "@/lib/service-request-tracking";
 import type { RequestBusinessOption } from "@/lib/service-request-routing";
+import { getReviewReasons } from "@/lib/service-request-filter";
 import { cn } from "@/lib/utils";
 
 const example = (
@@ -44,7 +45,7 @@ type Stage = {
 };
 
 const WAITING: Stage[] = [
-  { label: "Por aprovar", recipients: null },
+  { label: "A confirmar", recipients: null },
   { label: "Enviado", recipients: [example("A"), example("B"), example("C")] }
 ];
 
@@ -112,8 +113,8 @@ function getHeadline(
 ) {
   if (!summary) {
     return {
-      title: "Estamos a ler o seu pedido",
-      text: "Quando for aprovado, segue para os negócios e aparece aqui."
+      title: "Estamos a confirmar o seu pedido",
+      text: "Assim que estiver confirmado, segue para os negócios e aparece aqui."
     };
   }
   if (summary.interested.length > 0) {
@@ -188,7 +189,9 @@ function RequestTracker({
   const [isClosed, setIsClosed] = useState(() =>
     Boolean(readRequest("closed"))
   );
-  const [stage, setStage] = useState(1);
+  const [stage, setStage] = useState(() =>
+    request && getReviewReasons(request).length > 0 ? 0 : 1
+  );
   const [testBusiness, setTestBusiness] = useState(readTestBusiness);
   const [chosenNames, setChosenNames] = useState<string[]>([]);
 

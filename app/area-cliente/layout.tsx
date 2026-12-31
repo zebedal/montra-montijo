@@ -5,6 +5,7 @@ import ClientAreaSidebar from "@/components/area-cliente/ClientAreaSidebar";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { Metadata } from "next";
+import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
 
 type Props = {
   children: ReactNode;
@@ -26,7 +27,9 @@ export default async function ClientAreaLayout({ children }: Props) {
   return (
     <div className="container mx-auto py-10 px-4">
       <div className="grid gap-8 lg:grid-cols-[260px_1fr] ">
-        <ClientAreaSidebar />
+        <ClientAreaSidebar
+          hasServiceRequests={isServiceRequestPreviewEnabled()}
+        />
 
         <main>{children}</main>
       </div>

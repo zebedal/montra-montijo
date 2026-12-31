@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 
 const STEPS = [
   {
-    title: "Escreve o que precisa",
-    text: "O serviço, a zona e o seu telefone. Pode juntar uma fotografia."
+    title: "Diz do que precisa",
+    text: "Escolhe o serviço ou escreve por palavras suas. Pode juntar uma fotografia."
   },
   {
     title: "Segue para os negócios",
-    text: "A Montra lê o pedido e envia-o aos negócios do Montijo que fazem esse serviço."
+    text: "O pedido chega aos negócios do Montijo que fazem esse serviço. A Montra confirma os que parecem publicidade."
   },
   {
     title: "Quem puder ajudar fala consigo",
@@ -37,7 +37,7 @@ const QUESTIONS = [
   {
     question: "Porque é que alguns serviços não têm pedidos?",
     answer:
-      "Só abrimos um serviço quando há negócios suficientes para responder. Até lá, mostramos os telefones dos que estão na Montra."
+      "Só abrimos um serviço quando há um negócio que possa responder. Até lá, mostramos os telefones dos que estão na Montra."
   },
   {
     question: "Sou obrigado a contratar alguém?",
@@ -56,7 +56,7 @@ const QUESTIONS = [
 ];
 
 const OWNER_POINTS = [
-  "Recebe um email por cada pedido do serviço que faz.",
+  "Recebe um email por cada pedido do serviço que faz e vê-os todos na área de cliente.",
   "Está incluído em todos os planos, também no Gratuito. Não paga por pedido nem por contacto.",
   "Responde diretamente ao cliente e só aos pedidos que lhe interessam."
 ];

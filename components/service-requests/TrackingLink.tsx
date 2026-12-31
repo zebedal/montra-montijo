@@ -1,18 +1,37 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, Copy } from "lucide-react";
 import { toast } from "sonner";
 
-import { readRequest } from "@/components/service-requests/draft-storage";
+import {
+  readRequest,
+  saveRequest
+} from "@/components/service-requests/draft-storage";
 import { Button } from "@/components/ui/button";
+import { getStepErrors, REQUEST_STEPS } from "@/lib/service-request";
 
 /** Sem email, este ecrã é a única oportunidade de guardar o link. */
 function TrackingLink() {
-  const request = readRequest("sent");
+  const [request, setRequest] = useState(() => readRequest("sent"));
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
   const hasEmail = Boolean(request?.email.trim());
   const trackingPath = `/fazer-pedido/acompanhar?servico=${request?.service ?? ""}`;
+
+  function addEmail(event: FormEvent) {
+    event.preventDefault();
+    if (!request) return;
+    const next = { ...request, email: email.trim() };
+    const message = next.email
+      ? getStepErrors(REQUEST_STEPS.length, next).email
+      : "Escreva o seu email.";
+    setError(message ?? "");
+    // No lançamento, é aqui que segue o email de confirmação.
+    if (!message && saveRequest("sent", next)) setRequest(next);
+  }
 
   async function copyLink() {
     try {
@@ -31,9 +50,9 @@ function TrackingLink() {
       <p className="mt-1 leading-7">
         {hasEmail
           ? request?.contactMode === "choose"
-            ? "É aqui que escolhe com quem quer falar. Também lhe enviamos o link por email."
-            : "Também lhe enviamos este link por email."
-          : "Guarde o link. Como não deixou email, é aí que vê se alguém respondeu."}
+            ? "É aqui que escolhe com quem quer falar. Também enviamos o link para o seu email."
+            : `Também enviamos o link para ${request?.email.trim()}.`
+          : "É aqui que vê se alguém respondeu."}
       </p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <Button
@@ -56,6 +75,51 @@ function TrackingLink() {
           Copiar link
         </Button>
       </div>
+      {request && !hasEmail && (
+        <form noValidate onSubmit={addEmail} className="mt-6 border-t pt-5">
+          <label htmlFor="tracking-email" className="font-semibold">
+            Quer receber o link por email?
+          </label>
+          <p id="tracking-email-help" className="mt-1 text-sm leading-6">
+            Também o avisamos quando houver resposta. Não é mostrado aos
+            negócios.
+          </p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <input
+              id="tracking-email"
+              type="email"
+              autoComplete="email"
+              maxLength={160}
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError("");
+              }}
+              aria-invalid={Boolean(error)}
+              aria-describedby={
+                error ? "tracking-email-error" : "tracking-email-help"
+              }
+              className="h-12 min-w-0 shrink-0 rounded-xl sm:flex-1 sm:shrink border border-brand-ink/20 bg-white px-4 text-base outline-none focus-visible:border-green-600 focus-visible:ring-3 focus-visible:ring-green-600/25 aria-invalid:border-destructive"
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              className="h-12 bg-white px-5 text-base"
+            >
+              Receber link
+            </Button>
+          </div>
+          {error && (
+            <p
+              id="tracking-email-error"
+              role="alert"
+              className="mt-2 text-sm font-medium text-destructive"
+            >
+              {error}
+            </p>
+          )}
+        </form>
+      )}
     </section>
   );
 }

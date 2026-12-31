@@ -24,13 +24,14 @@ type Props = {
   searchParams: Promise<{
     servico?: string | string[];
     contacto?: string | string[];
+    estado?: string | string[];
   }>;
 };
 
 export default async function ServiceRequestSentPage({ searchParams }: Props) {
   if (!isServiceRequestPreviewEnabled()) notFound();
 
-  const { servico, contacto } = await searchParams;
+  const { servico, contacto, estado } = await searchParams;
   const service = getRequestService(
     typeof servico === "string" ? servico : null
   );
@@ -41,14 +42,16 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
   ).filter(({ phone }) => phone);
   const isChoosing = contacto === "choose";
   const nextSteps = [
-    "A Montra lê o pedido, para não passar publicidade nem enganos.",
+    ...(estado === "confirmar"
+      ? ["Vamos confirmar o pedido antes de o enviar aos negócios."]
+      : []),
     ...(isChoosing
       ? [
-          "Segue para quem faz este serviço, sem o seu telefone.",
+          "O pedido segue para quem faz este serviço, sem o seu telefone.",
           "Avisamos por email quando houver interessados e escolhe com quem quer falar."
         ]
       : [
-          "Segue para quem faz este serviço. Quem puder ajudar liga-lhe."
+          "O pedido segue para quem faz este serviço. Quem puder ajudar liga-lhe."
         ]),
     "Se ninguém responder em 24 horas, mostramos-lhe outros contactos."
   ];
@@ -88,7 +91,7 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
               href={`/fazer-pedido/demonstracao?servico=${service.slug}`}
               className="mt-7 inline-block text-sm font-medium underline underline-offset-4"
             >
-              Versão de teste: ver a aprovação e os emails
+              Versão de teste: ver o filtro e os emails
             </Link>
 
             {businesses.length > 0 && (

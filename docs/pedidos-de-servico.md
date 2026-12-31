@@ -1,18 +1,22 @@
 # Pedidos de serviço
 
-Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. A Montra aprova-o e envia-o por email a todos os negócios desse serviço com dono, que respondem diretamente. É diferente do pedido de orçamento feito na página de um negócio, que segue só para esse.
+Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. O pedido segue por email para todos os negócios desse serviço com dono, que respondem diretamente. É diferente do pedido de orçamento feito na página de um negócio, que segue só para esse.
 
 ## Estado
 
 É um protótipo. O pedido fica no `sessionStorage` do browser: não é gravado nem enviado. `isServiceRequestPreviewEnabled` (`lib/service-request.ts`) esconde tudo em produção, incluindo o texto na página de planos e a entrada no sitemap.
 
-`/fazer-pedido/demonstracao` mostra a aprovação e os emails. É só para experimentar e deve sair no lançamento.
+`/fazer-pedido/demonstracao` mostra o filtro e os emails. É só para experimentar e deve sair no lançamento.
 
 ## Regras decididas
 
+- Basta escolher o serviço. A descrição é facultativa, menos em "Outro serviço". As opções rápidas de cada serviço estão em `lib/service-request-details.ts`.
+- Ninguém lê os pedidos à mão. `getReviewReasons` (`lib/service-request-filter.ts`) retém só os suspeitos: links, contactos no texto, publicidade e saúde. Esses esperam pela aprovação da Montra.
+- Não há conta para quem pede. Acompanha por um link privado e, se não deixou email, pode pedi-lo no ecrã final. O Sérgio decidiu isto em 31/12/2026: rever se houver pessoas a fazer vários pedidos.
+- Os donos veem todos os pedidos em "Pedidos recebidos" (`/area-cliente/pedidos-orcamento`), junto com os orçamentos da ficha.
 - O pedido segue para todos os negócios do serviço com dono, sem limite. Antes de enviar, a pessoa vê quantos são e pode abrir a lista e tirar algum.
 - A pessoa escolhe entre "Podem ligar-me já" (`call`) e "Quero ver primeiro quem está interessado" (`choose`). No segundo caso, o email é obrigatório e o telefone só aparece aos negócios que escolher (`canSeePhone`).
-- No modo `choose`, a pessoa recebe um email só com o primeiro interessado. Os seguintes aparecem na página do pedido.
+- Quem deixou email recebe a confirmação, a primeira resposta, o aviso das 24 horas sem resposta e, dois dias depois, a pergunta se já resolveu. As respostas seguintes aparecem só na página do pedido.
 - Um serviço aceita pedidos a partir de 1 negócio com dono (`MIN_BUSINESSES_TO_OPEN`). Sem nenhum, mostra os telefones. "Dono" é quem reclamou ou criou a página.
 - Todos recebem ao mesmo tempo, em qualquer plano. Para mudar, ver `REQUEST_DELAY_HOURS` em `lib/service-request-routing.ts`.
 - Os negócios não pagam por pedido nem por contacto.
@@ -30,8 +34,8 @@ Na versão de teste, os serviços fechados deixam continuar com negócios invent
 ## O que falta para lançar
 
 1. Tabelas dos pedidos e dos negócios que os recebem (códigos dos links, visto, resposta, mensagem, escolhido, fechado), com RLS, e a migração em produção. Precisa de autorização.
-2. Rota que recebe o pedido, com limite de envios por pessoa.
-3. Página de aprovação em `/admin` e envio dos emails, com registo em `transactional_email_deliveries`. As tarefas da Vercel neste plano só correm uma vez por dia: para o aviso das 24 horas, agendar o email no Resend quando o pedido é aprovado e cancelá-lo se um negócio responder ou a pessoa fechar o pedido.
+2. Rota que recebe o pedido, com limite de envios por pessoa. O filtro também deve reter o mesmo telefone em muitos pedidos no mesmo dia.
+3. Página em `/admin` para os pedidos retidos e envio dos emails, com registo em `transactional_email_deliveries`. As tarefas da Vercel neste plano só correm uma vez por dia: para o aviso das 24 horas e o dos dois dias, agendar os emails no Resend quando o pedido segue e cancelá-los se um negócio responder (só o das 24 horas) ou a pessoa fechar o pedido (os dois).
 4. Guardar as fotografias num espaço privado e apagá-las com o pedido. Em "Outros contactos", deixar de fora os negócios a quem o pedido já seguiu.
 5. Na homepage e nas categorias, mostrar o botão só quando houver um serviço aberto.
 6. Criar as categorias em falta (`categories: []`), para esses negócios se poderem registar. Precisa de autorização.

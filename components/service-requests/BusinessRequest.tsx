@@ -3,7 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Check, Eye, Phone, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Check, Eye, Phone, X } from "lucide-react";
 
 import RequestNote from "@/components/service-requests/RequestNote";
 import {
@@ -11,6 +12,7 @@ import {
   readTestBusiness,
   saveTestBusiness
 } from "@/components/service-requests/draft-storage";
+import { RECEIVED_EXAMPLES } from "@/components/service-requests/example-requests";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -22,6 +24,7 @@ import {
   canSeePhone,
   type RequestRecipient
 } from "@/lib/service-request-tracking";
+import { Routes } from "@/types";
 
 const EXAMPLE_REQUEST = {
   ...EMPTY_SERVICE_REQUEST,
@@ -37,9 +40,18 @@ const BUTTON = "h-14 w-full px-6 text-base sm:w-auto";
 
 /** O que o negócio abre a partir do email. */
 function BusinessRequest() {
-  const [request] = useState(() => readRequest("sent") ?? EXAMPLE_REQUEST);
-  const [isClosed] = useState(() => Boolean(readRequest("closed")));
-  const [business, setBusiness] = useState(readTestBusiness);
+  const searchParams = useSearchParams();
+  const example = RECEIVED_EXAMPLES.find(
+    ({ id }) => id === searchParams.get("pedido")
+  );
+  const isFromAccount = searchParams.get("origem") === "conta";
+  const [request] = useState(
+    () => example?.request ?? readRequest("sent") ?? EXAMPLE_REQUEST
+  );
+  const [isClosed] = useState(() =>
+    example ? Boolean(example.isClosed) : Boolean(readRequest("closed"))
+  );
+  const [business, setBusiness] = useState(() => readTestBusiness(example?.id));
   const [message, setMessage] = useState(business.message ?? "");
   const phone = parseRequestPhone(request.phone);
   const isChoosing = request.contactMode === "choose";
@@ -49,10 +61,19 @@ function BusinessRequest() {
   function updateBusiness(changes: Partial<RequestRecipient>) {
     const next = { ...business, ...changes };
     setBusiness(next);
-    saveTestBusiness(next);
+    saveTestBusiness(next, example?.id);
   }
 
-  const testLink = (
+  const backLink = isFromAccount && (
+    <Link
+      href={Routes.PEDIDOS_ORCAMENTO}
+      className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-green-800 underline underline-offset-4"
+    >
+      <ArrowLeft className="size-4" aria-hidden="true" />
+      Pedidos recebidos
+    </Link>
+  );
+  const testLink = !example && (
     <Link
       href={`/fazer-pedido/acompanhar?servico=${request.service}`}
       className="mt-8 flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
@@ -64,6 +85,7 @@ function BusinessRequest() {
   if (isClosed) {
     return (
       <div className="max-w-xl">
+        {backLink}
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Este pedido já está resolvido
         </h1>
@@ -225,6 +247,7 @@ function BusinessRequest() {
 
   return (
     <div className="max-w-xl">
+      {backLink}
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
         Pode fazer este serviço?
       </h1>
