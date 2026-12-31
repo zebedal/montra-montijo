@@ -12,6 +12,10 @@ A tabela `customer_invoices`, já criada em produção, guarda cada passo. Se al
 
 Uma mensalidade coberta por crédito, sem pagamento, não gera documento. Um NIF com o dígito de controlo errado fica fora da fatura, e o caso aparece nos registos da Vercel.
 
+## Aviso de pagamento
+
+Cada pagamento envia um aviso para o email da Montra, com os dados necessários para a fatura. Com a emissão automática ligada, as renovações deixam de enviar aviso.
+
 ## Ativar
 
 A emissão está desligada enquanto `INVOICEXPRESS_ENABLED` não for `true`. O webhook do Stripe já recebe `invoice.paid`, por isso a ordem importa:
