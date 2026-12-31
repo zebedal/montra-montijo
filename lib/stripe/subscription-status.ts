@@ -1,4 +1,5 @@
 import type { BusinessPlan, PaidBusinessPlan } from "@/lib/business-plan";
+import { isInFreeMonth } from "@/lib/free-month";
 
 type BusinessSubscription = {
   plan: string;
@@ -61,9 +62,15 @@ function hasOngoingSubscription(business: BusinessSubscription) {
   );
 }
 
-/** Quem cancelou pode voltar a subscrever, mesmo com o id antigo guardado. */
+/**
+ * Quem cancelou pode voltar a subscrever, mesmo com o id antigo guardado. Quem
+ * está no mês grátis pode passar a pagar antes do fim.
+ */
 export function canStartSubscription(business: BusinessSubscription) {
-  return business.plan === "free" && !hasOngoingSubscription(business);
+  return (
+    (business.plan === "free" || isInFreeMonth(business)) &&
+    !hasOngoingSubscription(business)
+  );
 }
 
 /** Com um pagamento em falta, a troca daria crédito por dias que não foram pagos. */

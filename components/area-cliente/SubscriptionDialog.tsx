@@ -30,6 +30,7 @@ import {
   canDowngradeToFeatured,
   hasActiveRenewal
 } from "@/lib/stripe/subscription-status";
+import { formatFreeMonthEnd, isInFreeMonth } from "@/lib/free-month";
 import type { SubscriptionBusiness } from "@/types/business";
 import { cancelBusinessSubscription } from "@/lib/queries/cancelBusinessSubscription";
 import {
@@ -87,7 +88,9 @@ export default function SubscriptionDialog({
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [upgradeConfirmOpen, setUpgradeConfirmOpen] = useState(false);
   const [downgradeConfirmOpen, setDowngradeConfirmOpen] = useState(false);
-  const isPaid = business.plan !== "free";
+  const inFreeMonth = isInFreeMonth(business);
+  // Durante o mês grátis, a janela mostra a escolha do plano.
+  const isPaid = business.plan !== "free" && !inFreeMonth;
   // Um plano atribuído pela Montra não tem subscrição para gerir.
   const hasSubscription = Boolean(business.stripe_subscription_id);
   const isFeatured = business.plan === "featured";
@@ -273,6 +276,15 @@ export default function SubscriptionDialog({
               <BusinessPlanBadge plan={business.plan} showFree />
             </div>
 
+            {inFreeMonth && business.current_period_end && (
+              <p className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm leading-6 text-green-900">
+                Tem o Destaque grátis até{" "}
+                {formatFreeMonthEnd(business.current_period_end)}. Nesse dia, a
+                ficha volta ao plano Gratuito, sem qualquer cobrança. Se ativar
+                um plano antes, a mensalidade começa logo.
+              </p>
+            )}
+
             {isPaid && !hasSubscription && (
               <p className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
                 Este plano foi atribuído pela Montra Montijo e não tem cobranças
@@ -420,7 +432,9 @@ export default function SubscriptionDialog({
                     >
                       {activatingPlan === "featured"
                         ? "A preparar..."
-                        : "Ativar Destaque"}
+                        : inFreeMonth
+                          ? "Continuar com o Destaque"
+                          : "Ativar Destaque"}
                     </Button>
                   </div>
 

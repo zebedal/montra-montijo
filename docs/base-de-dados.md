@@ -24,7 +24,7 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `business_drafts` | Rascunhos antes da publicação | `id`, `user_id`\*, `data`\* (jsonb), `published`\*, `created_at`, `updated_at` |
 | `business_draft_images` | Imagens temporárias dos rascunhos | `id`, `draft_id`\*, `user_id`, `path`\*, `finalized_at`, `created_at` |
 | `stripe_checkouts` | Pagamentos iniciados | `session_id` (text, chave), `draft_id`\*, `business_id`, `status`\*, `error`, `processed_at`, `created_at` |
-| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` e a mensalidade em falta usa `renewal_failed:<subscrição>:<fim do período>`. As reivindicações usam `business_claim_received:<pedido>`, `business_claim_approved:<pedido>` e `business_claim_rejected:<pedido>`. A confirmação de orçamento usa `quote_request_confirmation:<pedido>`, com o email de quem pediu e o `user_id` do dono do negócio | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
+| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` e a mensalidade em falta usa `renewal_failed:<subscrição>:<fim do período>`. As reivindicações usam `business_claim_received:<pedido>`, `business_claim_approved:<pedido>` e `business_claim_rejected:<pedido>`. O aviso de fim do mês grátis usa `free_month_ending`. A confirmação de orçamento usa `quote_request_confirmation:<pedido>`, com o email de quem pediu e o `user_id` do dono do negócio | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
 | `subscriptions` | Existe na base de dados, mas o código não a usa | A subscrição fica em `businesses` |
 | `stripe_events` | Existe na base de dados, mas o código não a usa | `id` (text, chave), `type`\*, `processed_at`\* |
 
@@ -51,7 +51,7 @@ Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_pat
 - **Contactos:** `phone`\*, `whatsapp_phone`, `email`, `website`, `facebook`, `instagram`
 - **Morada:** `street`, `number`, `postal_code`, `city`, `latitude`, `longitude`
 - **Estado:** `is_visible`\*, `is_24_hours`\*, `created_at`, `updated_at`
-- **Plano:** `plan`\* (`free`, `featured` ou `premium`), `stripe_subscription_id`, `subscription_status`, `cancel_at_period_end`\*, `current_period_end`
+- **Plano:** `plan`\* (`free`, `featured` ou `premium`), `stripe_subscription_id`, `subscription_status`, `cancel_at_period_end`\*, `current_period_end`. O mês grátis usa `subscription_status` `free_month` e, no fim, `free_month_ended`, sem `stripe_subscription_id`
 - **Botão próprio:** `primary_cta_enabled`\*, `primary_cta_type`, `primary_cta_destination`, `primary_cta_url`, `primary_cta_message`
 
 O `slug` é único. Não pode haver dois negócios com o mesmo nome na mesma categoria, sem distinguir maiúsculas nem espaços nas pontas.

@@ -9,6 +9,7 @@ type Params = {
   businessId: string;
   businessName: string;
   businessSlug: string;
+  freeMonthEndsAt: string | null;
 };
 
 export async function sendBusinessClaimApprovedEmailOnce({
@@ -16,7 +17,8 @@ export async function sendBusinessClaimApprovedEmailOnce({
   claimantUserId,
   businessId,
   businessName,
-  businessSlug
+  businessSlug,
+  freeMonthEndsAt
 }: Params) {
   // O pedido faz parte do tipo porque um negócio pode voltar a mudar de dono.
   const emailType = `business_claim_approved:${claimId}`;
@@ -43,7 +45,8 @@ export async function sendBusinessClaimApprovedEmailOnce({
     email,
     businessId,
     businessName,
-    businessSlug
+    businessSlug,
+    freeMonthEndsAt
   });
 
   const { error: saveError } = await supabaseAdmin
