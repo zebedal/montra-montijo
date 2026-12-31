@@ -11,6 +11,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isSepaDebitEnabled } from "@/lib/stripe/paymentMethods";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -96,6 +97,9 @@ const faqItems = [
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
   { question: "Posso começar gratuitamente?", answer: "Sim. Pode publicar gratuitamente e ativar um plano pago mais tarde através da área de cliente." },
   { question: "O pagamento é seguro?", answer: "Sim. Os pagamentos são processados pela Stripe. A Montra Montijo não guarda os dados completos do cartão." },
+  ...(isSepaDebitEnabled
+    ? [{ question: "Como posso pagar?", answer: "Com cartão ou por débito direto. No débito direto, indica o IBAN uma vez e a mensalidade sai automaticamente da conta bancária." }]
+    : []),
   { question: "Cada plano aplica-se a quantos negócios?", answer: "Cada subscrição está associada a um negócio. Se gerir vários negócios, pode escolher o plano adequado individualmente para cada um." }
 ];
 

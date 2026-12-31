@@ -5,6 +5,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { canStartSubscription } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
+import { subscriptionPaymentOptions } from "@/lib/stripe/paymentMethods";
 
 type RequestBody = {
   businessId: string;
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      payment_method_types: ["card"],
+      ...subscriptionPaymentOptions,
 
       line_items: [
         {

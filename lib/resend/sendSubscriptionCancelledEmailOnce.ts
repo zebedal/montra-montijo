@@ -9,6 +9,7 @@ type SendSubscriptionCancelledEmailOnceParams = {
   businessName: string;
   businessSlug: string;
   plan: PaidBusinessPlan;
+  paymentFailed: boolean;
 };
 
 type SendSubscriptionCancelledEmailOnceResult = {
@@ -24,7 +25,8 @@ export async function sendSubscriptionCancelledEmailOnce({
   email,
   businessName,
   businessSlug,
-  plan
+  plan,
+  paymentFailed
 }: SendSubscriptionCancelledEmailOnceParams): Promise<SendSubscriptionCancelledEmailOnceResult> {
   const { data: existingDelivery, error: deliveryError } = await supabaseAdmin
     .from("transactional_email_deliveries")
@@ -55,7 +57,8 @@ export async function sendSubscriptionCancelledEmailOnce({
     email,
     businessName,
     businessSlug,
-    plan
+    plan,
+    paymentFailed
   });
 
   const sentAt = new Date().toISOString();

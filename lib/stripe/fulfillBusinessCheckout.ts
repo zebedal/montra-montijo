@@ -14,7 +14,10 @@ import {
 
 import { finalizeBusinessDraftUploads } from "@/lib/server/finalizeBusinessDraftUploads";
 import type { PaidBusinessPlan } from "@/lib/business-plan";
-import { canActivateFromCheckout } from "@/lib/stripe/subscription-status";
+import {
+  canActivateFromCheckout,
+  isCheckoutPaymentAccepted
+} from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 import { isHoneypotTriggered } from "@/lib/honeypot";
 
@@ -75,7 +78,7 @@ export async function fulfillBusinessCheckout(
     throw new Error("A sessão Stripe não corresponde a uma subscrição.");
   }
 
-  if (session.payment_status !== "paid") {
+  if (!isCheckoutPaymentAccepted(session)) {
     throw new Error("O pagamento do checkout ainda não foi confirmado.");
   }
 

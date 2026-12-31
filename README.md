@@ -46,6 +46,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `STRIPE_WEBHOOK_SECRET` | Validação dos avisos do Stripe. Secreta |
 | `STRIPE_PRICE_DESTAQUE` | Id do preço do plano Destaque |
 | `STRIPE_PRICE_PREMIUM_CAMPAIGNS` | Id do preço do plano Premium |
+| `STRIPE_SEPA_DEBIT_ENABLED` | `true` para oferecer débito direto além do cartão. Só depois de o ativar no Stripe e de juntar `checkout.session.async_payment_failed` aos avisos do webhook |
 | `RESEND_API_KEY` | Envio de emails. Secreta |
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
 | `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
