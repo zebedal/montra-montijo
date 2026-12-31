@@ -12,7 +12,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-07-formiga-gulosa",
     date: "2027-01-07",
-    approved: false,
+    approved: true,
     business: {
       slug: "formiga-gulosa-montijo",
       name: "Formiga Gulosa",
@@ -30,7 +30,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-12-bubbles-n-roses",
     date: "2027-01-12",
-    approved: false,
+    approved: true,
     business: {
       slug: "lavandaria-bubbles-n-roses-montijo",
       name: "Bubbles n’ Roses",
@@ -48,7 +48,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-14-glow-lounge",
     date: "2027-01-14",
-    approved: false,
+    approved: true,
     business: {
       slug: "glow-lounge-montijo",
       name: "Glow Lounge",
