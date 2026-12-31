@@ -27,10 +27,6 @@ Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. A Montra aprova-o e envi
 
 Na versão de teste, os serviços fechados deixam continuar com negócios inventados. `/fazer-pedido/acompanhar` e `/fazer-pedido/negocio` usam negócios inventados e estão ligadas: a resposta dada numa aparece na outra. No lançamento, cada link leva um código aleatório próprio, sem conta e fora do Google.
 
-## Por decidir
-
-`/fazer-pedido` tem dois topos para comparar: `?topo=a` (verde) e `?topo=b` (fotografia). Depois da escolha, apagar o outro em `RequestHero.tsx`, o `HeroSwitch.tsx` e o parâmetro `topo`.
-
 ## O que falta para lançar
 
 1. Tabelas dos pedidos e dos negócios que os recebem (códigos dos links, visto, resposta, mensagem, escolhido, fechado), com RLS, e a migração em produção. Precisa de autorização.
