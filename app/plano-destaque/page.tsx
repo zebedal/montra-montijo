@@ -12,6 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isSepaDebitEnabled } from "@/lib/stripe/paymentMethods";
+import {
+  isServiceRequestPreviewEnabled,
+  REQUEST_SERVICES
+} from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -43,12 +47,15 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true }
 };
 
+// Só anuncia os pedidos de serviço onde eles existem.
+const hasServiceRequests = isServiceRequestPreviewEnabled();
+
 const plans = [
   {
     name: "Gratuito",
     price: "0\u00a0€",
     description: "Para criar uma presença local completa e começar a ser encontrado.",
-    features: ["Página pública do negócio", "Contactos, fotografias e horários", "Presença nas categorias e pesquisas"],
+    features: ["Página pública do negócio", "Contactos, fotografias e horários", "Presença nas categorias e pesquisas", ...(hasServiceRequests ? ["Pedidos de orçamento de clientes"] : [])],
     cta: "Começar gratuitamente",
     href: "/criar-negocio",
     icon: BadgeCheck,
@@ -82,6 +89,9 @@ const plans = [
 const comparisonRows = [
   { label: "Página pública completa", free: true, featured: true, premium: true },
   { label: "Presença em categorias e pesquisas", free: true, featured: true, premium: true },
+  ...(hasServiceRequests
+    ? [{ label: "Pedidos de orçamento de clientes", free: true, featured: true, premium: true }]
+    : []),
   { label: "Destaque rotativo na homepage", free: false, featured: true, premium: true },
   { label: "Prioridade nos resultados", free: false, featured: true, premium: true },
   { label: "Badge do plano", free: false, featured: true, premium: true },
@@ -100,6 +110,12 @@ const faqItems = [
   { question: "O pagamento é seguro?", answer: "Sim. Os pagamentos são processados pela Stripe. A Montra Montijo não guarda os dados completos do cartão." },
   ...(isSepaDebitEnabled
     ? [{ question: "Como posso pagar?", answer: "Com cartão ou por débito direto. No débito direto, indica o IBAN uma vez e a mensalidade sai automaticamente da conta bancária." }]
+    : []),
+  ...(hasServiceRequests
+    ? [
+        { question: "Como recebo pedidos de orçamento?", answer: "Quando alguém pede um serviço que o seu negócio faz, recebe o pedido e o contacto da pessoa por email. Responde diretamente, só se lhe interessar. Está incluído em todos os planos e não paga por pedido nem por contacto." },
+        { question: "Que negócios recebem esses pedidos?", answer: `Os negócios com dono registado nestas categorias: ${REQUEST_SERVICES.map((service) => service.label).join(", ")}. A Montra só põe em contacto: o preço, o pagamento e o trabalho são combinados entre o negócio e o cliente.` }
+      ]
     : []),
   { question: "Cada plano aplica-se a quantos negócios?", answer: "Cada subscrição está associada a um negócio. Se gerir vários negócios, pode escolher o plano adequado individualmente para cada um." }
 ];
