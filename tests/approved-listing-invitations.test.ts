@@ -2,18 +2,45 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  APPROVED_INVITATION_SLUGS,
-  isApprovedInvitationDate
+  APPROVED_INVITATION_BATCHES,
+  getApprovedInvitationSlugs,
+  getInvitationDemandNote
 } from "../lib/approved-listing-invitations";
 
-test("os convites só saem no dia aprovado, na hora de Lisboa", () => {
-  assert.equal(isApprovedInvitationDate(new Date("2027-01-04T10:00:00Z")), true);
-  assert.equal(isApprovedInvitationDate(new Date("2027-01-03T23:59:00Z")), false);
-  assert.equal(isApprovedInvitationDate(new Date("2027-01-05T00:00:00Z")), false);
-  assert.equal(isApprovedInvitationDate(new Date("2028-01-04T10:00:00Z")), false);
+test("os convites só saem nos dias aprovados, na hora de Lisboa", () => {
+  const first = getApprovedInvitationSlugs(new Date("2027-01-04T10:00:00Z"));
+  const second = getApprovedInvitationSlugs(new Date("2027-01-11T10:00:00Z"));
+
+  assert.ok(first.includes("kilomat-montijo"));
+  assert.ok(!first.includes("quali-pro-montijo"));
+  assert.ok(second.includes("quali-pro-montijo"));
+  assert.ok(second.includes("turimonti-montijo"));
+
+  for (const day of [
+    "2027-01-03T23:59:00Z",
+    "2027-01-05T00:00:00Z",
+    "2027-01-10T23:59:00Z",
+    "2027-01-12T00:00:00Z",
+    "2028-01-04T10:00:00Z"
+  ]) {
+    assert.deepEqual(getApprovedInvitationSlugs(new Date(day)), []);
+  }
 });
 
-test("a lista aprovada tem 12 fichas diferentes", () => {
-  assert.equal(APPROVED_INVITATION_SLUGS.length, 12);
-  assert.equal(new Set(APPROVED_INVITATION_SLUGS).size, 12);
+test("cada envio tem 12 fichas e nenhuma se repete", () => {
+  const slugs = APPROVED_INVITATION_BATCHES.flatMap((batch) => batch.slugs);
+
+  assert.deepEqual(
+    APPROVED_INVITATION_BATCHES.map((batch) => batch.slugs.length),
+    [12, 12]
+  );
+  assert.equal(new Set(slugs).size, 24);
+});
+
+test("só obras e mudanças falam dos pedidos no Facebook", () => {
+  assert.match(getInvitationDemandNote("quali-pro-montijo") ?? "", /17 pedidos de obras/);
+  assert.match(getInvitationDemandNote("pison-express-montijo") ?? "", /6 pedidos de mudanças/);
+  assert.equal(getInvitationDemandNote("janelas-garcia-montijo"), null);
+  assert.equal(getInvitationDemandNote("hipolimpa-montijo"), null);
+  assert.equal(getInvitationDemandNote("kilomat-montijo"), null);
 });
