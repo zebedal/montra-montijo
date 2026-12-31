@@ -6,7 +6,9 @@ import Link from "next/link";
 import { Check, Eye, PhoneCall, Send } from "lucide-react";
 
 import BusinessPhones from "@/components/service-requests/BusinessPhones";
-import RequestNote from "@/components/service-requests/RequestNote";
+import RequestCard, {
+  type RequestStatus
+} from "@/components/service-requests/RequestCard";
 import {
   clearRequest,
   readRequest,
@@ -25,7 +27,6 @@ import {
   type RequestRecipient
 } from "@/lib/service-request-tracking";
 import type { RequestBusinessOption } from "@/lib/service-request-routing";
-import { getReviewReasons } from "@/lib/service-request-filter";
 import { cn } from "@/lib/utils";
 
 const example = (
@@ -40,12 +41,11 @@ const example = (
 
 type Stage = {
   label: string;
-  recipients: RequestRecipient[] | null;
+  recipients: RequestRecipient[];
   isOverdue?: boolean;
 };
 
 const WAITING: Stage[] = [
-  { label: "A confirmar", recipients: null },
   { label: "Enviado", recipients: [example("A"), example("B"), example("C")] }
 ];
 
@@ -107,16 +107,10 @@ const STAGES: Record<RequestContactMode, Stage[]> = {
 };
 
 function getHeadline(
-  summary: ReturnType<typeof summarizeRecipients> | null,
+  summary: ReturnType<typeof summarizeRecipients>,
   isOverdue: boolean,
   isChoosing: boolean
 ) {
-  if (!summary) {
-    return {
-      title: "Estamos a confirmar o seu pedido",
-      text: "Assim que estiver confirmado, segue para os negócios e aparece aqui."
-    };
-  }
   if (summary.interested.length > 0) {
     const count = summary.interested.length;
     const chosen = summary.interested.filter(({ isChosen }) => isChosen).length;
@@ -189,9 +183,7 @@ function RequestTracker({
   const [isClosed, setIsClosed] = useState(() =>
     Boolean(readRequest("closed"))
   );
-  const [stage, setStage] = useState(() =>
-    request && getReviewReasons(request).length > 0 ? 0 : 1
-  );
+  const [stage, setStage] = useState(0);
   const [testBusiness, setTestBusiness] = useState(readTestBusiness);
   const [chosenNames, setChosenNames] = useState<string[]>([]);
 
@@ -215,7 +207,7 @@ function RequestTracker({
   const stages = STAGES[isChoosing ? "choose" : "call"];
   const { recipients: examples, isOverdue = false } = stages[stage];
   // Junta a resposta que deu como negócio, na página do negócio.
-  const recipients = examples && [
+  const recipients = [
     ...(testBusiness.response || testBusiness.hasSeenContact
       ? [testBusiness]
       : []),
@@ -224,7 +216,7 @@ function RequestTracker({
       isChosen: chosenNames.includes(recipient.name)
     }))
   ];
-  const summary = recipients ? summarizeRecipients(recipients) : null;
+  const summary = summarizeRecipients(recipients);
   const headline = isClosed
     ? {
         title: "Pedido fechado",
@@ -232,40 +224,46 @@ function RequestTracker({
       }
     : getHeadline(summary, isOverdue, isChoosing);
   const category = getRequestService(request.service)?.categories[0];
-  const rows = summary
-    ? [
-        {
-          icon: Send,
-          label:
-            summary.sent === 1
-              ? "Enviado a 1 negócio"
-              : `Enviado a ${summary.sent} negócios`,
-          isDone: true
-        },
-        ...(isChoosing
-          ? []
-          : [
-              {
-                icon: Eye,
-                label:
-                  summary.seen === 0
-                    ? "Ainda ninguém viu"
-                    : summary.seen === 1
-                      ? "Visto por 1"
-                      : `Visto por ${summary.seen}`,
-                isDone: summary.seen > 0
-              },
-              {
-                icon: PhoneCall,
-                label:
-                  summary.contacting.length > 0
-                    ? `Vai contactar: ${summary.contacting.join(", ")}`
-                    : "Ninguém disse que vai contactar",
-                isDone: summary.contacting.length > 0
-              }
-            ])
-      ]
-    : [];
+  const rows = [
+    {
+      icon: Send,
+      label:
+        summary.sent === 1
+          ? "Enviado a 1 negócio"
+          : `Enviado a ${summary.sent} negócios`,
+      isDone: true
+    },
+    ...(isChoosing
+      ? []
+      : [
+          {
+            icon: Eye,
+            label:
+              summary.seen === 0
+                ? "Ainda ninguém viu"
+                : summary.seen === 1
+                  ? "Visto por 1"
+                  : `Visto por ${summary.seen}`,
+            isDone: summary.seen > 0
+          },
+          {
+            icon: PhoneCall,
+            label:
+              summary.contacting.length > 0
+                ? `Vai contactar: ${summary.contacting.join(", ")}`
+                : "Ninguém disse que vai contactar",
+            isDone: summary.contacting.length > 0
+          }
+        ])
+  ];
+
+  const status: RequestStatus = isClosed
+    ? "resolved"
+    : summary.contacting.length > 0 || summary.interested.length > 0
+      ? "answered"
+      : summary.seen > 0 && !isChoosing
+        ? "seen"
+        : "sent";
 
   function choose(recipient: RequestRecipient) {
     if (recipient.name === testBusiness.name) {
@@ -323,7 +321,7 @@ function RequestTracker({
             </p>
           </div>
 
-          {!isClosed && summary && summary.interested.length > 0 && (
+          {!isClosed && summary.interested.length > 0 && (
             <ul className="mt-6 space-y-3">
               {summary.interested.map((recipient) => (
                 <li
@@ -361,7 +359,7 @@ function RequestTracker({
             </ul>
           )}
 
-          {!isClosed && rows.length > 0 && (
+          {!isClosed && (
             <ul className="mt-8 divide-y border-y">
               {rows.map(({ icon: Icon, label, isDone }) => (
                 <li
@@ -385,7 +383,7 @@ function RequestTracker({
           )}
 
           {!isClosed &&
-            (isOverdue || summary?.allDeclined) &&
+            (isOverdue || summary.allDeclined) &&
             businesses.length > 0 && (
               <section className="mt-9">
                 <h2 className="text-lg font-bold">Outros contactos</h2>
@@ -434,8 +432,9 @@ function RequestTracker({
             </Link>
           )}
         </div>
-        <RequestNote
+        <RequestCard
           draft={request}
+          status={status}
           hiddenPhone={isChoosing ? "Só para quem escolher" : undefined}
         />
       </div>

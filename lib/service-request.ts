@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
 import { QUOTE_REQUEST_TIMINGS } from "@/lib/quote-request";
+import { getTextErrors } from "@/lib/service-request-filter";
 import { normalizeText } from "@/lib/utils";
 
 /**
@@ -289,16 +290,6 @@ export const REQUEST_SERVICES: RequestService[] = [
 
 export const POPULAR_REQUEST_SERVICES = REQUEST_SERVICES.slice(0, 8);
 
-const HEALTH_WORDS =
-  /^(medic[oa]s?|consultas?|fisioterap|podolog|dentista|psicolog|endocrin|dermatolog|enfermeir|nutricion|ginecolog|pediatr|ortoped|cardiolog|oftalmolog)/;
-
-/** Pedidos de saúde não devem passar por aqui: o texto teria dados de saúde. */
-export function isHealthRequest(text: string) {
-  return normalizeText(text)
-    .split(/[^a-z0-9]+/)
-    .some((word) => HEALTH_WORDS.test(word));
-}
-
 export function getRequestService(slug: string | null | undefined) {
   return REQUEST_SERVICES.find((service) => service.slug === slug) ?? null;
 }
@@ -515,6 +506,14 @@ export function getStepErrors(
     const field = issue.path[0] as keyof ServiceRequestDraft;
     errors[field] ??= issue.message;
   });
+  // O passo só mostra os erros dos seus campos.
+  const textErrors = getTextErrors(draft);
+  if (step === 1 && textErrors.description) {
+    errors.description ??= textErrors.description;
+  }
+  if (step === REQUEST_STEPS.length && textErrors.name) {
+    errors.name ??= textErrors.name;
+  }
   // O nome "Outro serviço" não diz nada a quem o recebe.
   if (
     step === 1 &&

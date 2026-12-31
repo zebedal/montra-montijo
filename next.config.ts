@@ -1,6 +1,29 @@
 import type { NextConfig } from "next";
 
+const SECURITY_HEADERS = [
+  // Ninguém pode mostrar o site dentro de outro para enganar quem carrega.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()"
+  }
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      {
+        // O endereço de cada pedido é a chave para o abrir: não sai daqui.
+        source: "/fazer-pedido/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }]
+      }
+    ];
+  },
   experimental: {
     // Conserva no Router Cache do browser as páginas dinâmicas já visitadas.
     // As mutações que chamam router.refresh() continuam a forçar dados novos.

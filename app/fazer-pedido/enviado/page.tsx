@@ -24,14 +24,13 @@ type Props = {
   searchParams: Promise<{
     servico?: string | string[];
     contacto?: string | string[];
-    estado?: string | string[];
   }>;
 };
 
 export default async function ServiceRequestSentPage({ searchParams }: Props) {
   if (!isServiceRequestPreviewEnabled()) notFound();
 
-  const { servico, contacto, estado } = await searchParams;
+  const { servico, contacto } = await searchParams;
   const service = getRequestService(
     typeof servico === "string" ? servico : null
   );
@@ -42,9 +41,6 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
   ).filter(({ phone }) => phone);
   const isChoosing = contacto === "choose";
   const nextSteps = [
-    ...(estado === "confirmar"
-      ? ["Vamos confirmar o pedido antes de o enviar aos negócios."]
-      : []),
     ...(isChoosing
       ? [
           "O pedido segue para quem faz este serviço, sem o seu telefone.",
@@ -91,7 +87,7 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
               href={`/fazer-pedido/demonstracao?servico=${service.slug}`}
               className="mt-7 inline-block text-sm font-medium underline underline-offset-4"
             >
-              Versão de teste: ver o filtro e os emails
+              Versão de teste: ver os emails
             </Link>
 
             {businesses.length > 0 && (
