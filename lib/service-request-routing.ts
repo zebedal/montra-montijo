@@ -1,7 +1,7 @@
 import type { BusinessPlan } from "@/lib/business-plan";
 
 /** Um serviço só aceita pedidos quando tem estes negócios com dono. */
-export const MIN_BUSINESSES_TO_OPEN = 3;
+export const MIN_BUSINESSES_TO_OPEN = 1;
 
 /**
  * Horas de espera até cada plano receber um pedido aprovado. No lançamento,

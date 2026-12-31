@@ -46,8 +46,8 @@ export function buildServiceRequestConfirmationEmail(
         describeRequest(request),
         emailParagraph(
           request.contactMode === "choose"
-            ? "A Montra lê o pedido e envia-o aos negócios que fazem este serviço, sem o seu telefone. Avisamos quando houver interessados."
-            : "A Montra lê o pedido e envia-o aos negócios que fazem este serviço. Pode ver quantos já o viram e quem vai falar consigo."
+            ? "A Montra lê o pedido e envia-o a quem faz este serviço, sem o seu telefone. Avisamos quando houver interessados."
+            : "A Montra lê o pedido e envia-o a quem faz este serviço. Pode ver quantos já o viram e quem vai falar consigo."
         ),
         emailButton("Acompanhar o pedido", trackingUrl),
         emailNote(

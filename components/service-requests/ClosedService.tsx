@@ -6,10 +6,7 @@ import {
   getServiceBusinessesLabel,
   type RequestService
 } from "@/lib/service-request";
-import {
-  MIN_BUSINESSES_TO_OPEN,
-  type RequestBusinessOption
-} from "@/lib/service-request-routing";
+import type { RequestBusinessOption } from "@/lib/service-request-routing";
 
 type Props = {
   service: RequestService;
@@ -58,10 +55,9 @@ export default function ClosedService({
 
       <div className="mt-7 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm leading-6">
         <p>
-          <strong>Versão de teste.</strong> No site público, o formulário só
-          abre quando o serviço tiver {MIN_BUSINESSES_TO_OPEN} negócios com
-          dono. Hoje tem{" "}
-          {businesses.filter(({ canReceive }) => canReceive).length}.
+          <strong>Versão de teste.</strong> Este serviço ainda não tem nenhum
+          negócio com dono. No site público, o formulário só abre quando tiver
+          um.
         </p>
         <Button
           type="button"

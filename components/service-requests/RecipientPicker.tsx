@@ -30,7 +30,9 @@ export default function RecipientPicker({
                 : `${count} negócios recebem o seu pedido`}
             </span>
             <span className="block text-sm text-muted-foreground">
-              Ver quem são ou tirar algum
+              {options.length === 1
+                ? "Ver quem é"
+                : "Ver quem são ou tirar algum"}
             </span>
           </span>
           <ChevronDown
