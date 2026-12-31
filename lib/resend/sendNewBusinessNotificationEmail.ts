@@ -1,10 +1,8 @@
 import "server-only";
 
 import { resend } from "@/lib/resend/server";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 import { getSiteUrl } from "@/lib/site-url";
-
-export const NEW_BUSINESS_NOTIFICATION_EMAIL =
-  "sergiopauloneves@gmail.com";
 
 type Params = {
   businessName: string;
@@ -37,7 +35,7 @@ export async function sendNewBusinessNotificationEmail({
 
   const { data, error } = await resend.emails.send({
     from: "Montra Montijo <geral@montramontijo.pt>",
-    to: NEW_BUSINESS_NOTIFICATION_EMAIL,
+    to: MONTRA_EMAIL,
     subject: `Novo negócio na Montra: ${businessName}`,
     html: `
       <!DOCTYPE html>

@@ -1,9 +1,8 @@
 import "server-only";
 
 import { resend } from "@/lib/resend/server";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 import { getSiteUrl } from "@/lib/site-url";
-
-const ADMIN_NOTIFICATION_EMAIL = "sergiopauloneves@gmail.com";
 
 const roleLabels: Record<string, string> = {
   owner: "Proprietário",
@@ -53,7 +52,7 @@ export async function sendBusinessClaimNotificationEmail({
 
   const { data, error } = await resend.emails.send({
     from: "Montra Montijo <geral@montramontijo.pt>",
-    to: ADMIN_NOTIFICATION_EMAIL,
+    to: MONTRA_EMAIL,
     subject: `Nova reivindicação: ${businessName}`,
     html: `
       <!DOCTYPE html>
