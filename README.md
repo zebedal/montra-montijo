@@ -72,6 +72,7 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 | `send-monthly-free-business-reports` | Relatório mensal por email | Dia 1, às 09:00 |
 | `send-incomplete-business-profile-reminders` | Lembrete a páginas incompletas | Todos os dias, às 10:00 |
 | `sync-montijo-events` | Importa eventos do RSS da Câmara do Montijo | Todos os dias, às 05:00 |
+| `send-approved-listing-invitations` | Convite único às 12 fichas aprovadas, só a 04/01/2027 | Não: agendar nesse dia, depois de consultar a lista da DGC |
 | `cleanup-orphan-draft-images` | Apaga imagens temporárias | Não |
 
 ## Publicação
