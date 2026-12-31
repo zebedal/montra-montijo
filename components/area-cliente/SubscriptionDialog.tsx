@@ -79,6 +79,7 @@ export default function SubscriptionDialog({
   const [activatingPlan, setActivatingPlan] =
     useState<PaidBusinessPlan | null>(null);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [upgradeConfirmOpen, setUpgradeConfirmOpen] = useState(false);
   const isPaid = business.plan !== "free";
   // Um plano atribuído pela Montra não tem subscrição para gerir.
   const hasSubscription = Boolean(business.stripe_subscription_id);
@@ -178,6 +179,7 @@ export default function SubscriptionDialog({
       toast.error(error instanceof Error ? error.message : "Não foi possível atualizar para Premium.", { position: "top-center" });
     } finally {
       setIsUpdating(false);
+      setUpgradeConfirmOpen(false);
     }
   }
 
@@ -246,6 +248,8 @@ export default function SubscriptionDialog({
                         ? "Cancelamento agendado"
                         : business.subscription_status === "active"
                           ? "Subscrição ativa"
+                          : business.subscription_status === "past_due"
+                            ? "Pagamento em falta"
                           : "Subscrição inativa"}
                     </p>
                   </div>
@@ -392,7 +396,7 @@ export default function SubscriptionDialog({
             </Button>
 
             {isFeatured && hasSubscription && !cancellationScheduled && (
-              <Button type="button" onClick={() => void handleUpgradePremium()} disabled={isUpdating} className="bg-emerald-950 text-white hover:bg-emerald-900">
+              <Button type="button" onClick={() => setUpgradeConfirmOpen(true)} disabled={isUpdating} className="bg-emerald-950 text-white hover:bg-emerald-900">
                 <BadgeCheck className="mr-2 h-4 w-4" />
                 {isUpdating ? "A atualizar..." : "Atualizar para Premium"}
               </Button>
@@ -425,6 +429,36 @@ export default function SubscriptionDialog({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={upgradeConfirmOpen} onOpenChange={setUpgradeConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Atualizar para o plano Premium?</AlertDialogTitle>
+
+            <AlertDialogDescription>
+              Cobramos agora, no método de pagamento já associado, apenas a
+              diferença entre os dois planos pelos dias que faltam até{" "}
+              {formatDate(business.current_period_end)}. A partir daí, o plano
+              Premium custa 9,99 € por mês, sem fidelização.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isUpdating}>
+              Manter Destaque
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                void handleUpgradePremium();
+              }}
+              disabled={isUpdating}
+            >
+              {isUpdating ? "A atualizar..." : "Pagar a diferença e atualizar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={cancelConfirmOpen} onOpenChange={setCancelConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

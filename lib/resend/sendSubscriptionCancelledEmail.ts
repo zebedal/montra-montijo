@@ -6,36 +6,40 @@ import {
   escapeHtml,
   renderEmail
 } from "@/lib/emails/template";
+import { getBusinessPlanLabel, type PaidBusinessPlan } from "@/lib/business-plan";
 import { resend } from "@/lib/resend/server";
 
 type SendSubscriptionCancelledEmailParams = {
   email: string;
   businessName: string;
   businessSlug: string;
+  plan: PaidBusinessPlan;
 };
 
 export async function sendSubscriptionCancelledEmail({
   email,
   businessName,
-  businessSlug
+  businessSlug,
+  plan
 }: SendSubscriptionCancelledEmailParams) {
   const businessUrl = `https://www.montramontijo.pt/negocio/${businessSlug}`;
   const clientAreaUrl = "https://www.montramontijo.pt/area-cliente";
+  const planLabel = getBusinessPlanLabel(plan);
   const safeBusinessName = escapeHtml(businessName);
 
   const { data, error } = await resend.emails.send({
     from: "Montra Montijo <geral@montramontijo.pt>",
     to: email,
-    subject: `A subscrição Premium de ${businessName} terminou`,
+    subject: `A subscrição ${planLabel} de ${businessName} terminou`,
     html: renderEmail({
-      title: "A sua subscrição Premium terminou",
-      preheader: `A subscrição Premium de ${safeBusinessName} terminou.`,
+      title: `A sua subscrição ${planLabel} terminou`,
+      preheader: `A subscrição ${planLabel} de ${safeBusinessName} terminou.`,
       content: [
         emailParagraph(
-          `A subscrição Premium do negócio <strong>${safeBusinessName}</strong> terminou.`
+          `A subscrição ${planLabel} do negócio <strong>${safeBusinessName}</strong> terminou.`
         ),
         emailParagraph(
-          "O negócio continuará publicado na Montra Montijo com o plano gratuito, mas deixará de beneficiar das funcionalidades e do destaque associados ao plano Premium."
+          `O negócio continuará publicado na Montra Montijo com o plano gratuito, mas deixará de beneficiar das funcionalidades e do destaque associados ao plano ${planLabel}.`
         ),
         emailButton("Abrir área de cliente", clientAreaUrl),
         emailNote(
@@ -44,11 +48,11 @@ export async function sendSubscriptionCancelledEmail({
       ].join("")
     }),
     text: `
-A sua subscrição Premium terminou
+A sua subscrição ${planLabel} terminou
 
-A subscrição Premium do negócio ${businessName} terminou.
+A subscrição ${planLabel} do negócio ${businessName} terminou.
 
-O negócio continuará publicado na Montra Montijo com o plano gratuito, mas deixará de beneficiar das funcionalidades e do destaque associados ao plano Premium.
+O negócio continuará publicado na Montra Montijo com o plano gratuito, mas deixará de beneficiar das funcionalidades e do destaque associados ao plano ${planLabel}.
 
 Área de cliente:
 ${clientAreaUrl}

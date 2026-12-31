@@ -1,4 +1,5 @@
 import { sendSubscriptionCancelledEmail } from "@/lib/resend/sendSubscriptionCancelledEmail";
+import type { PaidBusinessPlan } from "@/lib/business-plan";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type SendSubscriptionCancelledEmailOnceParams = {
@@ -7,6 +8,7 @@ type SendSubscriptionCancelledEmailOnceParams = {
   email: string;
   businessName: string;
   businessSlug: string;
+  plan: PaidBusinessPlan;
 };
 
 type SendSubscriptionCancelledEmailOnceResult = {
@@ -21,7 +23,8 @@ export async function sendSubscriptionCancelledEmailOnce({
   businessId,
   email,
   businessName,
-  businessSlug
+  businessSlug,
+  plan
 }: SendSubscriptionCancelledEmailOnceParams): Promise<SendSubscriptionCancelledEmailOnceResult> {
   const { data: existingDelivery, error: deliveryError } = await supabaseAdmin
     .from("transactional_email_deliveries")
@@ -51,7 +54,8 @@ export async function sendSubscriptionCancelledEmailOnce({
   await sendSubscriptionCancelledEmail({
     email,
     businessName,
-    businessSlug
+    businessSlug,
+    plan
   });
 
   const sentAt = new Date().toISOString();

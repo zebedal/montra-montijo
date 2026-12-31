@@ -18,6 +18,8 @@ import { canActivateFromCheckout } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 import { isHoneypotTriggered } from "@/lib/honeypot";
 
+const CLAIM_TIMEOUT_MS = 5 * 60 * 1000;
+
 type FulfillBusinessCheckoutResult = {
   businessId: string;
   alreadyProcessed: boolean;
@@ -117,68 +119,84 @@ export async function fulfillBusinessCheckout(
 
   console.log("2 - Draft obtido");
 
+  await claimCheckout(session.id);
+
   const businessId = crypto.randomUUID();
 
-  const assets = await moveDraftAssets({
-    supabaseAdmin,
-    draftId: checkout.draft_id,
-    businessId,
-    draft
-  });
+  try {
+    const assets = await moveDraftAssets({
+      supabaseAdmin,
+      draftId: checkout.draft_id,
+      businessId,
+      draft
+    });
 
-  console.log("3 - Assets movidos");
+    console.log("3 - Assets movidos");
 
-  await publishBusiness({
-    supabaseAdmin,
-    businessId,
-    userId,
-    draft: {
-      ...draft,
-      logoUrl: assets.logoUrl,
-      imageUrls: assets.imageUrls
-    },
-    isFeatured: true
-  });
+    await publishBusiness({
+      supabaseAdmin,
+      businessId,
+      userId,
+      draft: {
+        ...draft,
+        logoUrl: assets.logoUrl,
+        imageUrls: assets.imageUrls
+      },
+      isFeatured: true
+    });
 
-  console.log("4 - Business publicado");
+    console.log("4 - Business publicado");
 
-  const { error: subscriptionUpdateError } = await supabaseAdmin
-    .from("businesses")
-    .update({
-      plan,
-      stripe_subscription_id: subscription.id,
-      subscription_status: subscription.status,
-      cancel_at_period_end: subscription.cancel_at_period_end,
-      current_period_end: currentPeriodEnd
-        ? new Date(currentPeriodEnd * 1000).toISOString()
-        : null
-    })
-    .eq("id", businessId);
+    const { error: subscriptionUpdateError } = await supabaseAdmin
+      .from("businesses")
+      .update({
+        plan,
+        stripe_subscription_id: subscription.id,
+        subscription_status: subscription.status,
+        cancel_at_period_end: subscription.cancel_at_period_end,
+        current_period_end: currentPeriodEnd
+          ? new Date(currentPeriodEnd * 1000).toISOString()
+          : null
+      })
+      .eq("id", businessId);
 
-  if (subscriptionUpdateError) {
-    console.error(
-      "Erro ao guardar dados da subscrição:",
-      subscriptionUpdateError
-    );
+    if (subscriptionUpdateError) {
+      console.error(
+        "Erro ao guardar dados da subscrição:",
+        subscriptionUpdateError
+      );
 
-    throw new Error("Não foi possível guardar os dados da subscrição.");
-  }
+      throw new Error("Não foi possível guardar os dados da subscrição.");
+    }
 
-  console.log("5 - Subscrição associada ao negócio");
+    console.log("5 - Subscrição associada ao negócio");
 
-  const { error: checkoutUpdateError } = await supabaseAdmin
-    .from("stripe_checkouts")
-    .update({
-      status: "completed",
-      business_id: businessId,
-      processed_at: new Date().toISOString()
-    })
-    .eq("session_id", session.id);
+    const { error: checkoutUpdateError } = await supabaseAdmin
+      .from("stripe_checkouts")
+      .update({
+        status: "completed",
+        business_id: businessId,
+        processed_at: new Date().toISOString()
+      })
+      .eq("session_id", session.id);
 
-  if (checkoutUpdateError) {
-    console.error("Erro ao atualizar o checkout:", checkoutUpdateError);
+    if (checkoutUpdateError) {
+      console.error("Erro ao atualizar o checkout:", checkoutUpdateError);
 
-    throw new Error("Não foi possível atualizar o checkout.");
+      throw new Error("Não foi possível atualizar o checkout.");
+    }
+  } catch (error) {
+    // Sem isto, uma nova tentativa publicaria uma segunda página igual.
+    await supabaseAdmin.from("businesses").delete().eq("id", businessId);
+
+    // Liberta o checkout, para o Stripe ou o utilizador poderem tentar de novo.
+    await supabaseAdmin
+      .from("stripe_checkouts")
+      .update({ status: "processing", processed_at: null })
+      .eq("session_id", session.id)
+      .eq("status", "publishing");
+
+    throw error;
   }
 
   console.log("6 - Checkout atualizado");
@@ -201,6 +219,37 @@ export async function fulfillBusinessCheckout(
     businessId,
     alreadyProcessed: false
   };
+}
+
+/*
+ * O aviso do Stripe pode chegar repetido, ou ao mesmo tempo que o botão
+ * "Tentar novamente". Só um dos pedidos fica com o checkout, para não publicar
+ * o mesmo negócio duas vezes. Uma tentativa interrompida é libertada ao fim de
+ * CLAIM_TIMEOUT_MS.
+ */
+async function claimCheckout(sessionId: string) {
+  const staleBefore = new Date(Date.now() - CLAIM_TIMEOUT_MS).toISOString();
+
+  const { data, error } = await supabaseAdmin
+    .from("stripe_checkouts")
+    .update({ status: "publishing", processed_at: new Date().toISOString() })
+    .eq("session_id", sessionId)
+    .is("business_id", null)
+    .or(
+      `status.eq.processing,and(status.eq.publishing,processed_at.lt.${staleBefore})`
+    )
+    .select("session_id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao reservar o checkout:", error);
+
+    throw new Error("Não foi possível reservar o checkout.");
+  }
+
+  if (!data) {
+    throw new Error("A publicação deste negócio já está em curso.");
+  }
 }
 
 /*
