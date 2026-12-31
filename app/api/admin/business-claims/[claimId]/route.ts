@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { reviewBusinessClaimSchema } from "@/lib/schemas/reviewBusinessClaimSchema";
+import { sendBusinessClaimApprovedEmailOnce } from "@/lib/resend/sendBusinessClaimApprovedEmailOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type Props = {
@@ -167,6 +168,8 @@ export async function PATCH(request: Request, { params }: Props) {
     .select(
       `
         id,
+        name,
+        slug,
         user_id,
         plan,
         stripe_subscription_id,
@@ -336,6 +339,24 @@ export async function PATCH(request: Request, { params }: Props) {
     console.error(
       "Aprovação concluída, mas não foi possível rejeitar os restantes pedidos:",
       rejectOthersError
+    );
+  }
+
+  /*
+   * Avisar o novo responsável. Uma falha no email não desfaz a aprovação.
+   */
+  try {
+    await sendBusinessClaimApprovedEmailOnce({
+      claimId: claim.id,
+      claimantUserId: claim.claimant_user_id,
+      businessId: business.id,
+      businessName: business.name,
+      businessSlug: business.slug
+    });
+  } catch (emailError) {
+    console.error(
+      "Reivindicação aprovada, mas falhou o email ao responsável:",
+      emailError
     );
   }
 
