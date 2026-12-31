@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import {
-  APPROVED_INVITATION_SLUGS,
-  isApprovedInvitationDate
-} from "@/lib/approved-listing-invitations";
+import { getApprovedInvitationSlugs } from "@/lib/approved-listing-invitations";
 import { sendBusinessListingInvitationEmailOnce } from "@/lib/resend/sendBusinessListingInvitationEmailOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -28,7 +25,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
-  if (!isApprovedInvitationDate(new Date())) {
+  const slugs = getApprovedInvitationSlugs(new Date());
+
+  if (slugs.length === 0) {
     return NextResponse.json({ skipped: "Fora do dia aprovado." });
   }
 
@@ -45,7 +44,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabaseAdmin
     .from("businesses")
     .select("id, user_id, name, slug, email")
-    .in("slug", APPROVED_INVITATION_SLUGS)
+    .in("slug", slugs)
     .eq("user_id", adminUserId)
     .eq("is_visible", true);
 
