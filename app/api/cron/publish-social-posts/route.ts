@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLisbonDate } from "@/lib/lisbon-date";
 import { getSiteUrl } from "@/lib/site-url";
 import {
+  checkMetaConnection,
   getMontraPage,
   publishToFacebook,
   publishToInstagram
@@ -34,14 +35,24 @@ export async function GET(request: NextRequest) {
 
   const post = getPostForDate(SOCIAL_POSTS, getLisbonDate());
 
-  if (!post) {
-    return NextResponse.json({ skipped: "Sem publicação aprovada para hoje." });
-  }
-
   const token = process.env.META_ACCESS_TOKEN;
 
   if (!token) {
     return NextResponse.json({ skipped: "A ligação à Meta não está configurada." });
+  }
+
+  // Nos dias sem publicação, confirma que a ligação continua boa.
+  if (!post) {
+    try {
+      const { expires } = await checkMetaConnection(token);
+      console.log("Ligação à Meta confirmada. Validade do token:", expires);
+
+      return NextResponse.json({ skipped: "Sem publicação aprovada para hoje." });
+    } catch (error) {
+      console.error("A ligação à Meta falhou:", error);
+
+      return NextResponse.json({ error: "A ligação à Meta falhou." }, { status: 500 });
+    }
   }
 
   let canBeClaimed = false;

@@ -20,7 +20,7 @@ Só é preciso `META_ACCESS_TOKEN`, na Vercel, em Production. Deve ser o token d
 
 A app da Meta tem de estar no modo ativo ("Live"). Em desenvolvimento, as publicações podem ficar visíveis só para quem tem um papel na app.
 
-Se o token deixar de funcionar, a rota responde 500 e o erro fica nos registos da Vercel.
+Nos dias sem publicação, a rota só confirma a ligação: validade, permissões e leitura das duas contas. Se o token deixar de funcionar, a rota responde 500 e o erro fica nos registos da Vercel.
 
 ## Limites da Meta
 
