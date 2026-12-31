@@ -8,6 +8,7 @@ import {
   Building2,
   Clock3,
   Compass,
+  LocateFixed,
   MapPin,
   Search,
   Store
@@ -23,6 +24,7 @@ import BusinessHomeCard from "@/components/business/BusinessHomeCard";
 import BusinessesPagination from "@/components/area-cliente/BusinessPagination";
 import PageContainer from "@/components/PageContainer";
 import heroImage from "@/public/images/montijo-praca.webp";
+import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
 
 type SearchParams = Promise<{
@@ -176,6 +178,20 @@ export default async function BusinessesPage({ searchParams }: Props) {
                       <ArrowRight className="ml-2 size-4" />
                     </Link>
                   </Button>
+
+                  {isNearbyMapEnabled() && (
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="border-white/30 bg-white/8 text-white hover:bg-white/15 hover:text-white"
+                    >
+                      <Link href="/perto-de-mim">
+                        <LocateFixed className="mr-2 size-4" />
+                        Ver perto de mim
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </div>
 
