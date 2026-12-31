@@ -5,15 +5,16 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import RequestNote from "@/components/service-requests/RequestNote";
+import RequestCard from "@/components/service-requests/RequestCard";
 import { readRequest } from "@/components/service-requests/draft-storage";
 
-function SentRequestNote() {
+function SentRequestCard() {
   const request = readRequest("sent");
 
   return request ? (
-    <RequestNote
+    <RequestCard
       draft={request}
+      status="sent"
       hiddenPhone={
         request.contactMode === "choose" ? "Só para quem escolher" : undefined
       }
@@ -28,7 +29,7 @@ function SentRequestNote() {
   );
 }
 
-export default dynamic(() => Promise.resolve(SentRequestNote), {
+export default dynamic(() => Promise.resolve(SentRequestCard), {
   ssr: false,
   loading: () => <Skeleton className="h-80 w-full rounded-2xl" />
 });

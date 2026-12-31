@@ -13,7 +13,7 @@ import QuickDetails from "@/components/service-requests/QuickDetails";
 import RecipientPicker from "@/components/service-requests/RecipientPicker";
 import RequestExamples from "@/components/service-requests/RequestExamples";
 import RequestHero from "@/components/service-requests/RequestHero";
-import RequestNote from "@/components/service-requests/RequestNote";
+import RequestCard from "@/components/service-requests/RequestCard";
 import {
   clearRequest,
   readRecipientChoice,
@@ -35,7 +35,6 @@ import {
   getAllowedStep,
   getRequestService,
   getStepErrors,
-  isHealthRequest,
   OTHER_REQUEST_SERVICE,
   POPULAR_REQUEST_SERVICES,
   REQUEST_CALL_TIMES,
@@ -55,7 +54,7 @@ import {
   isServiceOpen,
   type RequestBusinessOption
 } from "@/lib/service-request-routing";
-import { getReviewReasons } from "@/lib/service-request-filter";
+import { isHealthRequest } from "@/lib/service-request-filter";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS =
@@ -277,7 +276,7 @@ export default function RequestForm({ businessesByService }: Props) {
     saveRecipientChoice(null);
     saveTestBusiness(null);
     router.push(
-      `/fazer-pedido/enviado?servico=${draft.service}&contacto=${draft.contactMode}${getReviewReasons(draft).length > 0 ? "&estado=confirmar" : ""}`
+      `/fazer-pedido/enviado?servico=${draft.service}&contacto=${draft.contactMode}`
     );
   }
 
@@ -300,7 +299,7 @@ export default function RequestForm({ businessesByService }: Props) {
           }}
           className="sr-only"
         />
-        {Icon && <Icon className="size-4" aria-hidden="true" />}
+        {Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
         {option.label}
       </label>
     );
@@ -331,7 +330,7 @@ export default function RequestForm({ businessesByService }: Props) {
   );
 
   const note = (
-    <RequestNote
+    <RequestCard
       draft={draft}
       hiddenPhone={isChoosing ? "Só para quem escolher" : undefined}
     />
@@ -380,8 +379,8 @@ export default function RequestForm({ businessesByService }: Props) {
               />
               {isHealthRequest(draft.description) && (
                 <p className="mt-3 rounded-2xl bg-white p-4 text-sm leading-6 text-brand-ink">
-                  Se for um pedido de saúde, não o escreva aqui. Fale
-                  diretamente com um dos{" "}
+                  Para proteger os seus dados de saúde, fale diretamente com um
+                  dos{" "}
                   <Link
                     href="/setores/saude"
                     className="font-semibold text-green-800 underline underline-offset-4"

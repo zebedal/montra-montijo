@@ -20,14 +20,12 @@ import {
 } from "@/lib/quote-request";
 import { getRequestService } from "@/lib/service-request";
 import { getRequestTitle } from "@/lib/service-request-details";
-import { getReviewReasons } from "@/lib/service-request-filter";
 import { getReceivedStatus } from "@/lib/service-request-tracking";
 import { cn } from "@/lib/utils";
 
 function readRequests(): ReceivedExample[] {
   const sent = readRequest("sent");
-  // Um pedido retido ainda não chegou aos negócios.
-  return sent && getReviewReasons(sent).length === 0
+  return sent
     ? [
         {
           id: "",
