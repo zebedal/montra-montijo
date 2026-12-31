@@ -5,6 +5,8 @@ import FeaturedBusinesses from "@/components/business/FeaturedBusinesses";
 import NewBusinesses from "@/components/business/NewBusinesses";
 import { getLisbonDate } from "@/lib/lisbon-date";
 import { Hero } from "@/components/HeroBanner";
+import RequestStarter from "@/components/service-requests/RequestStarter";
+import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
 
 import { getPublicStorageUrl } from "@/lib/helpers";
 import { createClient } from "@/lib/supabase/server";
@@ -326,6 +328,7 @@ export default async function Home() {
 
       <WebsiteJsonLd url={siteUrl} />
       <Hero showNearbyLink={isNearbyMapEnabled()} />
+      {isServiceRequestPreviewEnabled() && <RequestStarter />}
 
       <BusinessCategories
         categories={sectors.length > 0 ? sectors : popularCategories}

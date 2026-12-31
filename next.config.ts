@@ -10,9 +10,10 @@ const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // A localização fica permitida no próprio site, para o "Perto de mim".
   {
     key: "Permissions-Policy",
+    // A localização é usada em /perto-de-mim. Tem de valer para o site todo:
+    // quem lá chega a partir da homepage não volta a carregar o documento.
     value: "camera=(), microphone=(), geolocation=(self)"
   }
 ];

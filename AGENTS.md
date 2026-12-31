@@ -54,6 +54,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
 - Editar um negócio não muda o seu `slug`, para não partir links já partilhados.
 - A aprovação de uma reivindicação transfere o negócio para o requerente e dá-lhe 30 dias de Destaque grátis, uma só vez por negócio (`lib/free-month.ts`). Não há subscrição no Stripe, por isso não conta como cliente pagante nem gera fatura. A tarefa `manage-free-months` avisa perto do fim e devolve a ficha ao Gratuito.
+- Os pedidos de serviço (`/fazer-pedido`) são um protótipo escondido em produção. Não retires essa proteção sem autorização do Sérgio: ver `docs/pedidos-de-servico.md`.
 - "Perto de mim" (`/perto-de-mim`) está em teste e escondido em produção. Não ligues `NEARBY_MAP_ENABLED` em produção sem autorização do Sérgio: ver `docs/perto-de-mim.md`.
 
 ## Emails
