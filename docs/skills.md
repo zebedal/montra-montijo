@@ -24,6 +24,7 @@ Se uma página for `null`, a montra ainda não a tem: os skills não publicam ne
 - **Como escrever o nome:** «do Montijo», em vez de «da nossa terra».
 - **Frases aprovadas:** «O comércio local faz o Montijo. Nós damos-lhe montra.», «O que é nosso, mostra-se.» e «Junte o seu negócio, é grátis.»
 - **Imagem de referência:** `campanha-facebook/design/2-praca-do-montijo-final.png`, nos ficheiros do projeto.
+- **Eventos:** a agenda do site vem de `https://www.mun-montijo.pt/rss-eventos.rss`. Confirma cada evento na página dele no site da Câmara, cujo link está na página do evento na Montra.
 - **Público dos anúncios:** 10 km à volta do Montijo, 25 anos ou mais.
 
 ## Numa montra nova

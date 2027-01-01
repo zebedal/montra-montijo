@@ -12,7 +12,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-05-fim-de-semana",
     date: "2027-01-05",
-    approved: false,
+    approved: true,
     link: "/eventos/fim-de-semana",
     tags: [
       "orquestrametropolitanadelisboa",
