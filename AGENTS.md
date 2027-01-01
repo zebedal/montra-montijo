@@ -58,6 +58,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 - Usa as funções de `lib/business-plan.ts`. "Plano pago" é `featured` ou `premium`; só `premium` dá acesso a campanhas.
 - Para ordenar por plano, usa `lib/business-listing.ts`. Ordenar pela coluna `plan` põe o Destaque depois do Gratuito, por ser ordem alfabética.
 - Os preços estão escritos em várias páginas e componentes. Se mudarem, procura `4,99` e `9,99` em todo o código e confirma os preços no Stripe.
+- Cada conta pode criar até 2 negócios gratuitos (`MAX_FREE_BUSINESSES`, em `lib/free-business-limit.ts`). O mês de Destaque oferecido conta como gratuito; os planos pagos e a conta da Montra não contam. Reivindicar uma ficha e cancelar um plano nunca são bloqueados pelo limite, e ninguém perde negócios por causa dele.
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
 - As fotografias de rua com licença aberta (`lib/open-license-photos.ts`) aparecem só enquanto o negócio não tem imagens suas, e sempre com o autor e a licença. Não as ponhas em `business_images` nem as uses nas redes sociais.
 - Editar um negócio não muda o seu `slug`, para não partir links já partilhados.

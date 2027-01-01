@@ -10,15 +10,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 
+import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
 import { useCreateBusiness } from "@/contexts/CreateBusinessContext";
 import { supabase } from "@/lib/supabase/client";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 import { shouldStartAutomaticCheckout } from "@/lib/business-plan";
+import { formatFreeLimitFeature } from "@/lib/free-business-limit";
 
 type Props = {
   initialDraftId: string | null;
   initialSelectedPlan?: "featured" | "premium" | null;
   canPublishTestBusiness?: boolean;
+  freeLimitReached?: boolean;
   categoryComparison?: string | null;
   hasServiceRequests?: boolean;
 };
@@ -27,6 +30,7 @@ export default function BusinessPlanContent({
   initialDraftId,
   initialSelectedPlan = null,
   canPublishTestBusiness = false,
+  freeLimitReached = false,
   categoryComparison = null,
   hasServiceRequests = false
 }: Props) {
@@ -316,10 +320,13 @@ export default function BusinessPlanContent({
         </h1>
 
         <p className="mt-3 text-muted-foreground">
-          A página gratuita é completa e não tem prazo. Os planos pagos dão mais
-          visibilidade e pode ativá-los agora ou mais tarde.
+          {freeLimitReached
+            ? "Escolha o plano pago que melhor serve este negócio. Os dados que preencheu estão guardados."
+            : "A página gratuita é completa e não tem prazo. Os planos pagos dão mais visibilidade e pode ativá-los agora ou mais tarde."}
         </p>
       </div>
+
+      {freeLimitReached && <FreeLimitNotice />}
 
       <div className="grid w-full gap-6 lg:grid-cols-3">
         <Card className="flex h-full flex-col">
@@ -369,6 +376,11 @@ export default function BusinessPlanContent({
                 Serviços, especialidades e perguntas frequentes
               </li>
 
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
+                {formatFreeLimitFeature()}
+              </li>
+
               {hasServiceRequests && (
                 <li className="flex items-center gap-2">
                   <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
@@ -385,9 +397,11 @@ export default function BusinessPlanContent({
               onClick={publishFree}
               className="w-full"
               size="lg"
-              disabled={!draftId || isSubmitting}
+              disabled={!draftId || isSubmitting || freeLimitReached}
             >
-              {isPublishingFree ? (
+              {freeLimitReached ? (
+                "Limite atingido"
+              ) : isPublishingFree ? (
                 <span className="flex items-center gap-2">
                   <Spinner />A publicar negócio...
                 </span>
