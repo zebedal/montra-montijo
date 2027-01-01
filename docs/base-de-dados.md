@@ -24,7 +24,7 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `business_drafts` | Rascunhos antes da publicação | `id`, `user_id`\*, `data`\* (jsonb), `published`\*, `created_at`, `updated_at` |
 | `business_draft_images` | Imagens temporárias dos rascunhos | `id`, `draft_id`\*, `user_id`, `path`\*, `finalized_at`, `created_at` |
 | `stripe_checkouts` | Pagamentos iniciados | `session_id` (text, chave), `draft_id`\*, `business_id`, `status`\*, `error`, `processed_at`, `created_at` |
-| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` e a mensalidade em falta usa `renewal_failed:<subscrição>:<fim do período>`. As reivindicações usam `business_claim_received:<pedido>`, `business_claim_approved:<pedido>` e `business_claim_rejected:<pedido>`. O aviso de fim do mês grátis usa `free_month_ending`. A confirmação de orçamento usa `quote_request_confirmation:<pedido>`, com o email de quem pediu e o `user_id` do dono do negócio. O aviso interno de pagamento usa `payment_received:<fatura do Stripe>`, sem negócio e com o `user_id` da Montra | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
+| `transactional_email_deliveries` | Emails enviados; um por negócio e tipo. A ativação de plano usa `plan_activated:<plano>:<subscrição>` e a mensalidade em falta usa `renewal_failed:<subscrição>:<fim do período>`. As reivindicações usam `business_claim_received:<pedido>`, `business_claim_approved:<pedido>` e `business_claim_rejected:<pedido>`. O aviso de fim do mês grátis usa `free_month_ending`. A confirmação de orçamento usa `quote_request_confirmation:<pedido>`, com o email de quem pediu e o `user_id` do dono do negócio. Os pedidos de serviço usam `service_request_...:<pedido>`, da mesma forma: ver [pedidos-de-servico.md](pedidos-de-servico.md). O aviso interno de pagamento usa `payment_received:<fatura do Stripe>`, sem negócio e com o `user_id` da Montra | `id`, `user_id`\*, `business_id`, `email_type`\*, `recipient_email`\*, `sent_at`, `created_at` |
 | `subscriptions` | Existe na base de dados, mas o código não a usa | A subscrição fica em `businesses` |
 | `stripe_events` | Existe na base de dados, mas o código não a usa | `id` (text, chave), `type`\*, `processed_at`\* |
 
@@ -77,11 +77,15 @@ As colunas e as regras completas estão nos ficheiros SQL.
 | `business_campaigns` | Campanhas; só são públicas se ativas, dentro das datas, e de um negócio visível e Premium |
 | `business_quote_requests` | Pedidos de orçamento; cada dono só vê os seus |
 | `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. Ver [faturacao.md](faturacao.md) |
+| `service_requests` | Pedidos de serviço, com `is_test` nos que não vêm do site público. Só o servidor acede. Ver [pedidos-de-servico.md](pedidos-de-servico.md) |
+| `service_request_photos` | Fotografia de cada pedido, apagada com ele. Só o servidor acede |
+| `service_request_recipients` | Negócios que receberam cada pedido e o que responderam. Só o servidor acede |
 
 ## Funções e ficheiros
 
 - **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`.
 - **`handle_new_user()`**: cria a linha em `profiles` quando nasce uma conta.
+- **`create_service_request(...)`** e **`purge_service_requests()`**: gravam um pedido de serviço, com os limites de envio, e apagam os que passaram do prazo. Só a service role as pode chamar.
 - **`set_updated_at()`**: atualiza `updated_at` em `business_claims`.
 - **`business-media`** (Storage, leitura pública): logótipos, galerias, campanhas e imagens temporárias.
 - **`category-hero`** (Storage, leitura pública): imagens das categorias, com o nome `<slug>.webp`.
@@ -96,6 +100,7 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261231073222_add_missing_categories`
 - `20261231074600_remove_generic_stores_category`
 - `20261231132353_add_customer_invoices`
+- `20261231195352_add_service_requests`
 
 Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
 

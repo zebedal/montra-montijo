@@ -54,6 +54,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
 | `META_ACCESS_TOKEN` | Publicação no Facebook e no Instagram. Sem ela, nada é publicado. Secreta |
 | `NEARBY_MAP_ENABLED` | Facultativa. `true` mostra "Perto de mim" no site público, `false` esconde-o em todo o lado. Sem ela, só aparece fora de produção. Ver [docs/perto-de-mim.md](docs/perto-de-mim.md) |
+| `SERVICE_REQUESTS_ENABLED` | `true` abre os pedidos de serviço ao público e liga os emails deles. Só tem efeito em produção, e só com autorização do Sérgio. Ver [docs/pedidos-de-servico.md](docs/pedidos-de-servico.md) |
 | `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
 
 `DATABASE_URL` só é lida pela configuração do Prisma. O script de importação lê `.env`, não `.env.local`.
@@ -81,9 +82,13 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 | `sync-montijo-events` | Importa eventos do RSS da Câmara do Montijo | Todos os dias, às 05:00 |
 | `publish-social-posts` | Publica no Facebook e no Instagram o que estiver aprovado para o dia: ver [docs/redes-sociais.md](docs/redes-sociais.md) | Todos os dias, às 17:00 e às 19:00 |
 | `send-approved-listing-invitations` | Convite único às fichas aprovadas: 16 a 01/01/2027, 12 a 04/01/2027 e 6 a 11/01/2027 | A 01/01, a partir das 15:00. Para os outros dias, agendar na própria manhã, depois de consultar a lista da DGC |
+| `send-service-request-emails` | Avisos dos pedidos de serviço às 24 horas e aos dois dias. Desligada até ao lançamento | Todos os dias, às 09:00 e às 18:00 |
+| `purge-service-requests` | Apaga os pedidos de serviço fora de prazo | Todos os dias, às 06:30 |
 | `cleanup-orphan-draft-images` | Apaga imagens temporárias | Não |
 
 ## Publicação
+
+O plano gratuito da Vercel só permite 100 publicações por dia, em todos os ramos. Por isso, os ramos `claude/*` não têm pré-visualização (`vercel.json`): vê o resultado em `develop`.
 
 O trabalho faz-se em `develop`. Um push para `main` publica em produção na Vercel. As migrações da base de dados não estão incluídas no comando de build: ver [docs/base-de-dados.md](docs/base-de-dados.md).
 

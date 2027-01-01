@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import BusinessBreadcrumb from "@/components/business/BusinessBreadcrumb";
 import { BusinessContact } from "@/components/business/BusinessContact";
 import { BusinessGallery } from "@/components/business/BusinessImageGallery";
+import { OpenLicensePhotoFigure } from "@/components/business/OpenLicensePhotoFigure";
+import { getOpenLicensePhoto } from "@/lib/open-license-photos";
 import { BusinessHeader } from "@/components/business/BusinessHeader";
 import { BusinessHours } from "@/components/business/BusinessHours";
 import { BusinessFaqs } from "@/components/business/BusinessFaqs";
@@ -165,6 +167,9 @@ export default async function BusinessPage({ params }: Props) {
     data: { user }
   } = await supabase.auth.getUser();
 
+  // As fotografias do dono têm sempre prioridade sobre as de licença aberta.
+  const openLicensePhoto =
+    images.length === 0 ? getOpenLicensePhoto(business.slug) : null;
   const isBusinessOwner = Boolean(user) && business.user_id === user?.id;
   const isClaimable =
     !business.user_id || business.user_id === process.env.ADMIN_USER_ID;
@@ -331,13 +336,22 @@ export default async function BusinessPage({ params }: Props) {
               activity={planSuggestion}
             />
           )}
-          <BusinessGallery
-            images={images}
-            businessId={business.id}
-            businessSlug={business.slug}
-            isBusinessOwner={isBusinessOwner}
-            isClaimable={isClaimable}
-          />
+          {openLicensePhoto ? (
+            <OpenLicensePhotoFigure
+              photo={openLicensePhoto}
+              businessId={business.id}
+              businessName={business.name}
+              isBusinessOwner={isBusinessOwner}
+            />
+          ) : (
+            <BusinessGallery
+              images={images}
+              businessId={business.id}
+              businessSlug={business.slug}
+              isBusinessOwner={isBusinessOwner}
+              isClaimable={isClaimable}
+            />
+          )}
           <BusinessMap
             businessId={business.id}
             businessName={business.name}

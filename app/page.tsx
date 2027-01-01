@@ -5,6 +5,10 @@ import FeaturedBusinesses from "@/components/business/FeaturedBusinesses";
 import NewBusinesses from "@/components/business/NewBusinesses";
 import { getLisbonDate } from "@/lib/lisbon-date";
 import { Hero } from "@/components/HeroBanner";
+import RequestStarter from "@/components/service-requests/RequestStarter";
+import { getRequestBusinesses } from "@/lib/queries/request-businesses";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
+import { getOpenServices } from "@/lib/service-request-routing";
 
 import { getPublicStorageUrl } from "@/lib/helpers";
 import { createClient } from "@/lib/supabase/server";
@@ -296,6 +300,13 @@ export default async function Home() {
     .slice(0, 6)
     .map((business) => mapBusiness(business, campaignBusinessIds));
 
+  // Sem nenhum negócio que os receba, não se convida a fazer pedidos.
+  const openServices = areServiceRequestsEnabled()
+    ? getOpenServices((await getRequestBusinesses()) ?? {}).map(
+        ({ slug, label }) => ({ slug, label })
+      )
+    : [];
+
   const siteUrl = getSiteUrl();
   const campaigns: CampaignCarouselItem[] = homepageCampaignsData.flatMap((item) => {
     const business = Array.isArray(item.business)
@@ -327,6 +338,7 @@ export default async function Home() {
 
       <WebsiteJsonLd url={siteUrl} />
       <Hero showNearbyLink={isNearbyMapEnabled()} />
+      {openServices.length > 0 && <RequestStarter services={openServices} />}
 
       <BusinessCategories
         categories={sectors.length > 0 ? sectors : popularCategories}

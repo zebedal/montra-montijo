@@ -57,7 +57,12 @@ const links = [
   }
 ];
 
-export default function ClientAreaSidebar() {
+type Props = {
+  /** Junta os pedidos de serviço aos orçamentos (ainda só na versão de teste). */
+  hasServiceRequests: boolean;
+};
+
+export default function ClientAreaSidebar({ hasServiceRequests }: Props) {
   const pathname = usePathname();
   const [pendingNavigation, setPendingNavigation] = useState<{
     from: string;
@@ -98,7 +103,11 @@ export default function ClientAreaSidebar() {
             >
               <Icon className="h-5 w-5 shrink-0 lg:h-4 lg:w-4" />
 
-              <span className="leading-tight">{label}</span>
+              <span className="leading-tight">
+                {hasServiceRequests && href === Routes.PEDIDOS_ORCAMENTO
+                  ? "Pedidos recebidos"
+                  : label}
+              </span>
             </Link>
           );
         })}

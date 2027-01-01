@@ -1,17 +1,25 @@
 import type { LucideIcon } from "lucide-react";
 
 import {
+  AirVent,
   Apple,
+  Armchair,
   Baby,
   Beef,
+  Blinds,
   BookOpen,
   Brain,
+  BrickWall,
+  BrushCleaning,
+  Bug,
   Building2,
   CalendarDays,
   Camera,
   Car,
   CarFront,
   Cake,
+  CircleDot,
+  CircleEllipsis,
   Coffee,
   Disc3,
   Droplets,
@@ -19,19 +27,23 @@ import {
   Flower2,
   GraduationCap,
   HandCoins,
+  HandHeart,
   Hammer,
-  HardHat,
   HeartPulse,
   Hotel,
+  KeyRound,
   Laptop,
   Paintbrush,
+  PartyPopper,
   PawPrint,
   Pill,
   Plug,
+  Refrigerator,
   Scissors,
   Shirt,
   ShoppingCart,
   Sparkles,
+  Spool,
   Store,
   Stethoscope,
   Trees,
@@ -53,7 +65,8 @@ import {
   ShieldCheck,
   Smartphone,
   Sofa,
-  Trophy
+  Trophy,
+  Truck
 } from "lucide-react";
 
 export const categoryIcons: Record<string, LucideIcon> = {
@@ -103,7 +116,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   // Automóvel
   stands: CarFront,
   oficinas: Wrench,
-  pneus: Car,
+  pneus: CircleDot,
   "lavagem-auto": Car,
   tecnologia: Laptop,
 
@@ -112,9 +125,10 @@ export const categoryIcons: Record<string, LucideIcon> = {
   canalizacao: Droplets,
   pintura: Paintbrush,
   reparacoes: Hammer,
-  "construcao-remodelacoes": HardHat,
+  "construcao-remodelacoes": BrickWall,
   jardinagem: Trees,
-  mudancas: Building2,
+  mudancas: Truck,
+  limpezas: BrushCleaning,
 
   // Comércio
   "lojas-especializadas": Store,
@@ -138,7 +152,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   "intermediacao-credito": HandCoins,
 
   // Eventos
-  eventos: CalendarDays,
+  eventos: PartyPopper,
   dj: Disc3,
   fotografia: Camera,
   video: Camera,
@@ -164,5 +178,18 @@ export const categoryIcons: Record<string, LucideIcon> = {
   "escolas-conducao": CarFront,
   "escolas-musica-danca": Music,
   "clubes-modalidades": Trophy,
-  "informatica-telemoveis": Smartphone
+  "informatica-telemoveis": Smartphone,
+
+  // Tipos de pedido sem categoria própria (lib/service-request.ts)
+  "janelas-estores": Blinds,
+  "serralharia-chaves": KeyRound,
+  "carpintaria-moveis": Armchair,
+  "ar-condicionado": AirVent,
+  desinfestacao: Bug,
+  eletrodomesticos: Refrigerator,
+  "apoio-idosos-criancas": HandHeart,
+  costura: Spool,
+  "engomar-lavandaria": Shirt,
+  "cabelo-maquilhagem": Scissors,
+  outro: CircleEllipsis
 };

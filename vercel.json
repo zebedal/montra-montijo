@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "claude/*": false
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/send-monthly-free-business-reports",
@@ -32,6 +37,18 @@
     {
       "path": "/api/cron/send-approved-listing-invitations",
       "schedule": "0 15 1 1 *"
+    },
+    {
+      "path": "/api/cron/send-service-request-emails",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/send-service-request-emails",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron/purge-service-requests",
+      "schedule": "30 6 * * *"
     }
   ]
 }

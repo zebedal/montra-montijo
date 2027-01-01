@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 
 import CategoryBusinessesView from "@/components/categorias/CategoryBusinessView";
 import CategoryHero from "@/components/categorias/CategoryHero";
+import CategoryRequestBanner from "@/components/service-requests/CategoryRequestBanner";
 
 import { getBusinessesByCategory } from "@/lib/queries/business";
+import { getRequestBusinesses } from "@/lib/queries/request-businesses";
 import { createClient } from "@/lib/supabase/server";
 
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
@@ -16,6 +18,11 @@ import {
   getCategoryDescription,
   getCategorySearchTitle
 } from "@/lib/search-titles";
+import {
+  getRequestServiceByCategory,
+  areServiceRequestsEnabled
+} from "@/lib/service-request";
+import { isServiceOpen } from "@/lib/service-request-routing";
 import { getSiteUrl } from "@/lib/site-url";
 
 type Props = {
@@ -40,6 +47,14 @@ const getCategoryBySlug = cache(async (slug: string) => {
 
   return data;
 });
+
+/** O tipo de pedido desta categoria, só se já tiver quem o receba. */
+async function getOpenRequestService(categorySlug: string) {
+  const service = getRequestServiceByCategory(categorySlug);
+  if (!service) return null;
+  const businesses = (await getRequestBusinesses([service]))?.[service.slug];
+  return businesses && isServiceOpen(businesses) ? service : null;
+}
 
 const getCategoryBusinesses = cache(getBusinessesByCategory);
 
@@ -112,6 +127,10 @@ export default async function CategoryPage({ params }: Props) {
 
   const businesses = await getCategoryBusinesses(category.slug);
 
+  const requestService = areServiceRequestsEnabled()
+    ? await getOpenRequestService(category.slug)
+    : null;
+
   const siteUrl = getSiteUrl();
 
   const categoryUrl = `${siteUrl}/categorias/${category.slug}`;
@@ -163,6 +182,8 @@ export default async function CategoryPage({ params }: Props) {
           businessCount={businesses.length}
           sector={sector}
         />
+
+        {requestService && <CategoryRequestBanner service={requestService} />}
 
         <section
           aria-labelledby="category-businesses-heading"
