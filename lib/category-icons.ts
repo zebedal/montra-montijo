@@ -136,6 +136,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   roupa: Shirt,
   calcado: ShoppingBag,
   papelaria: BookOpen,
+  papelarias: BookOpen,
   oticas: Eye,
   lavandarias: Shirt,
   floristas: Flower2,
@@ -159,6 +160,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
 
   // Imobiliário
   imobiliario: Building2,
+  imobiliarias: Building2,
   arrendamento: Home,
   "mediacao-imobiliaria": Building2,
 

@@ -12,6 +12,7 @@ import {
   Sparkles
 } from "lucide-react";
 
+import { BusinessImagePlaceholder } from "@/components/business/BusinessImagePlaceholder";
 import PageContainer from "@/components/PageContainer";
 import { Button } from "@/components/ui/button";
 
@@ -102,9 +103,7 @@ export default function NewBusinesses({ businesses }: Props) {
                         className={`${latestBusiness.imageUrl ? "object-cover" : "bg-white object-contain p-12"} transition-transform duration-700 group-hover:scale-[1.035]`}
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center bg-brand-mint">
-                        <Building2 className="h-14 w-14 text-primary/25" />
-                      </div>
+                      <BusinessImagePlaceholder categorySlug={latestBusiness.category?.slug} />
                     )}
                     <div className="absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-4">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-xs font-semibold text-green-950 shadow-sm">
@@ -267,9 +266,10 @@ function BusinessTile({
                         className={`${business.logoUrl ? "bg-white object-contain p-3" : "object-cover"} transition-transform duration-500 group-hover:scale-105`}
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <Building2 className="h-8 w-8 text-muted-foreground/50" />
-                      </div>
+                      <BusinessImagePlaceholder
+                        categorySlug={business.category?.slug}
+                        size="sm"
+                      />
                     )}
                   </div>
 
