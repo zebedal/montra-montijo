@@ -162,9 +162,14 @@ export function BusinessQuoteRequest({
         </CardContent>
       </Card>
 
-      <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-2 gap-2 rounded-2xl border bg-background/95 p-2 shadow-2xl backdrop-blur lg:hidden">
+      <div className="fixed bottom-6 left-4 z-40 mb-0 flex gap-2 lg:hidden">
         {(whatsappPhone || phone) && (
-          <Button asChild size="lg" variant="outline" className="min-w-0">
+          <Button
+            asChild
+            size="icon"
+            variant="outline"
+            className="size-11 p-0 shadow-md"
+          >
             <a
               href={
                 whatsappPhone
@@ -173,23 +178,25 @@ export function BusinessQuoteRequest({
               }
               target={whatsappPhone ? "_blank" : undefined}
               rel={whatsappPhone ? "noopener noreferrer" : undefined}
+              aria-label={whatsappPhone ? "Contactar por WhatsApp" : "Ligar"}
               onClick={() => trackBusinessEvent(businessId, "phone_click")}
             >
-              {whatsappPhone ? <SiWhatsapp /> : <Phone />}
-              <span className="truncate">
-                {whatsappPhone ? "WhatsApp" : "Ligar"}
-              </span>
+              {whatsappPhone ? (
+                <SiWhatsapp className="text-green-700" />
+              ) : (
+                <Phone className="text-green-700" />
+              )}
             </a>
           </Button>
         )}
         <Button
           type="button"
-          size="lg"
-          className={whatsappPhone || phone ? "min-w-0" : "col-span-2"}
+          variant="outline"
+          className="h-11 px-4 shadow-md"
           onClick={openQuoteRequest}
         >
-          <FileText />
-          <span className="truncate">Pedir orçamento</span>
+          <FileText className="text-green-700" />
+          Pedir orçamento
         </Button>
       </div>
 

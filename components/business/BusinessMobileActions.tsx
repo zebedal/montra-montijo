@@ -29,18 +29,24 @@ export function BusinessMobileActions({
   if (!href) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border bg-background/95 p-2 shadow-2xl backdrop-blur lg:hidden">
-      <Button asChild size="lg" className="w-full">
-        <a
-          href={href}
-          target={whatsappPhone ? "_blank" : undefined}
-          rel={whatsappPhone ? "noopener noreferrer" : undefined}
-          onClick={() => trackBusinessEvent(businessId, "phone_click")}
-        >
-          {whatsappPhone ? <SiWhatsapp /> : <Phone />}
-          {whatsappPhone ? "Contactar por WhatsApp" : "Ligar"}
-        </a>
-      </Button>
-    </div>
+    <Button
+      asChild
+      variant="outline"
+      className="fixed bottom-6 left-4 z-40 mb-0 h-11 px-4 shadow-md lg:hidden"
+    >
+      <a
+        href={href}
+        target={whatsappPhone ? "_blank" : undefined}
+        rel={whatsappPhone ? "noopener noreferrer" : undefined}
+        onClick={() => trackBusinessEvent(businessId, "phone_click")}
+      >
+        {whatsappPhone ? (
+          <SiWhatsapp className="text-green-700" />
+        ) : (
+          <Phone className="text-green-700" />
+        )}
+        {whatsappPhone ? "WhatsApp" : "Ligar"}
+      </a>
+    </Button>
   );
 }
