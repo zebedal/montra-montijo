@@ -8,12 +8,12 @@ Ao melhorar um skill, não escrevas nele dados de uma terra. Uma regra que só s
 
 | Dado | Onde |
 | --- | --- |
-| Nome da montra e da terra, com as contrações («no», «do») | `lib/terra.ts` |
-| Páginas de Facebook e Instagram | `facebookUrl` e `instagramUrl`, em `lib/terra.ts` |
-| Site | `DEFAULT_SITE_URL`, em `lib/site-url.ts` |
-| Email de contacto e remetente | `lib/montra-email.ts` |
-| Câmara, origem da agenda de eventos | `council`, em `lib/terra.ts` |
-| Calendário das publicações | `lib/social/posts.ts`; regras em `docs/redes-sociais.md` |
+| Nome da montra e da terra, com as contrações («no», «do») | `terra/config.ts` |
+| Páginas de Facebook e Instagram | `facebookUrl` e `instagramUrl`, em `terra/config.ts` |
+| Site | `siteUrl`, em `terra/config.ts` |
+| Email de contacto e remetente | `contactEmail`, em `terra/config.ts`; remetente em `lib/montra-email.ts` |
+| Câmara, origem da agenda de eventos | `council`, em `terra/config.ts` |
+| Calendário das publicações | `terra/posts.ts`; regras em `docs/redes-sociais.md` |
 | Planos, preços e regras do negócio | `AGENTS.md` |
 | O que está aberto ao público | O próprio site; os interruptores `..._ENABLED` só dizem o que devia estar |
 
@@ -29,6 +29,6 @@ Se uma página for `null`, a montra ainda não a tem: os skills não publicam ne
 
 ## Numa montra nova
 
-1. Preenche `lib/terra.ts`, `lib/site-url.ts` e `lib/montra-email.ts`.
+1. Preenche os ficheiros de `terra/`.
 2. Reescreve a secção «Próprio do Montijo» com o que o dono aprovar para essa terra. As frases daqui não ficam aprovadas lá.
 3. Confirma que o projeto no Claude tem só o repositório dessa montra, para os skills não trocarem de terra.

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { TERRA } from "@/lib/terra";
+import { THEME } from "@/terra/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -15,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
 
     background_color: "#ffffff",
 
-    theme_color: "#265941",
+    theme_color: THEME.browser,
 
     lang: "pt-PT",
 

@@ -22,6 +22,7 @@ import ShareButton from "@/components/business/ShareButton";
 import { getSiteUrl } from "@/lib/site-url";
 import { getLocalTitle } from "@/lib/local-title";
 import { TERRA } from "@/lib/terra";
+import { SHARE_IMAGE_ALT } from "@/terra/photos";
 
 type Props = {
   params: Promise<{
@@ -133,7 +134,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
               url: `${siteUrl}/images/default-og-image.jpg`,
               width: 1200,
               height: 630,
-              alt: "Praça da República no Montijo"
+              alt: SHARE_IMAGE_ALT
             }
           ]
     },

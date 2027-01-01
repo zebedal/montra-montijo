@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  APPROVED_INVITATION_BATCHES,
   getApprovedInvitationSlugs,
   getInvitationDemandNote
 } from "../lib/approved-listing-invitations";
+import { APPROVED_INVITATION_BATCHES } from "../terra/invitations";
 
 test("os convites só saem nos dias aprovados, na hora de Lisboa", () => {
   const newYear = getApprovedInvitationSlugs(new Date("2027-01-01T15:30:00Z"));

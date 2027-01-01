@@ -23,10 +23,10 @@ import {
 import BusinessHomeCard from "@/components/business/BusinessHomeCard";
 import BusinessesPagination from "@/components/area-cliente/BusinessPagination";
 import PageContainer from "@/components/PageContainer";
-import heroImage from "@/public/images/montijo-praca.webp";
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
 import { TERRA } from "@/lib/terra";
+import { PHOTOS } from "@/terra/photos";
 
 type SearchParams = Promise<{
   page?: string | string[];
@@ -123,7 +123,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
         <PageContainer className="pb-4 pt-5 sm:pb-6 sm:pt-8">
           <section className="relative min-h-[470px] overflow-hidden rounded-[2rem] bg-brand-forest shadow-2xl sm:min-h-[500px]">
             <Image
-              src={heroImage}
+              src={PHOTOS.street.image}
               alt={`Vista sobre ${TERRA.the}`}
               fill
               preload
@@ -278,8 +278,8 @@ export default async function BusinessesPage({ searchParams }: Props) {
             <div className="grid overflow-hidden rounded-[2rem] bg-brand-surface shadow-lg lg:grid-cols-[0.9fr_1.1fr]">
               <div className="relative min-h-[300px] lg:min-h-[480px]">
                 <Image
-                  src="/images/zona-ribeirinha.jpg"
-                  alt="Zona ribeirinha do Montijo"
+                  src={PHOTOS.landscape.image}
+                  alt={PHOTOS.landscape.alt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 52vw"
                   className="object-cover"

@@ -170,7 +170,7 @@ export default function FeaturedBusinesses({ businesses }: Props) {
                       ease: [0.22, 1, 0.36, 1],
                       y: { type: "spring", stiffness: 260, damping: 24 }
                     }}
-                    className="group relative h-[350px] overflow-hidden rounded-[1.75rem] border border-white/80 bg-emerald-950 shadow-[0_22px_55px_rgba(22,65,47,0.14)] sm:h-[390px]"
+                    className="group relative h-[350px] overflow-hidden rounded-[1.75rem] border border-white/80 bg-emerald-950 shadow-[0_22px_55px_rgb(var(--tint-shadow-card)/0.14)] sm:h-[390px]"
                   >
                     <Link
                       href={`/negocio/${business.slug}`}
@@ -189,7 +189,7 @@ export default function FeaturedBusinesses({ businesses }: Props) {
                           className={`${isLogoOnly ? "bg-white object-contain p-14 sm:p-20" : "object-cover"} transition-transform duration-700 group-hover:scale-[1.035]`}
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_top_right,rgba(110,231,183,0.2),transparent_45%)]">
+                        <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_top_right,rgb(var(--tint-glow-soft)/0.2),transparent_45%)]">
                           <Building2 className="h-16 w-16 text-emerald-100/35" />
                         </div>
                       )}
@@ -264,7 +264,7 @@ export default function FeaturedBusinesses({ businesses }: Props) {
                     delay: 0.16,
                     ease: [0.22, 1, 0.36, 1]
                   }}
-                  className="relative flex h-[350px] flex-col overflow-hidden rounded-[1.75rem] border border-emerald-900/10 bg-brand-promo p-6 shadow-[0_22px_55px_rgba(22,65,47,0.1)] sm:h-[390px] sm:p-7"
+                  className="relative flex h-[350px] flex-col overflow-hidden rounded-[1.75rem] border border-emerald-900/10 bg-brand-promo p-6 shadow-[0_22px_55px_rgb(var(--tint-shadow-card)/0.1)] sm:h-[390px] sm:p-7"
                 >
                   <div className="absolute -right-20 -top-24 size-64 rounded-full bg-amber-200/55 blur-3xl" />
                   <div className="absolute -bottom-28 -left-24 size-64 rounded-full bg-emerald-700/15 blur-3xl" />

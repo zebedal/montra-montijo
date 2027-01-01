@@ -13,6 +13,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { VisitAnalytics } from "@/components/analytics/VisitAnalytics";
 import { TERRA } from "@/lib/terra";
+import { SHARE_IMAGE_ALT } from "@/terra/photos";
 
 const inter = Instrument_Sans({
   subsets: ["latin"],
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
         url: "/images/default-og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Praça da República no Montijo"
+        alt: SHARE_IMAGE_ALT
       }
     ]
   },
@@ -126,7 +127,7 @@ export default function RootLayout({
         <VisitAnalytics />
         <GoogleAnalytics
           measurementId={
-            process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-RJ075Y0TZF"
+            process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? TERRA.googleAnalyticsId
           }
         />
       </body>

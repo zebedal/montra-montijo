@@ -12,6 +12,9 @@ import {
 import { resend } from "@/lib/resend/server";
 import { MONTRA_SENDER } from "@/lib/montra-email";
 import { TERRA } from "@/lib/terra";
+import { THEME } from "@/terra/theme";
+
+const COLORS = THEME.email;
 
 type SendIncompleteBusinessProfileEmailParams = {
   email: string;
@@ -51,10 +54,10 @@ export async function sendIncompleteBusinessProfileEmail({
         emailParagraph(
           "Um perfil completo ajuda potenciais clientes a compreender melhor o negócio e a entrar em contacto com mais confiança."
         ),
-        `<p style="margin:24px 0 8px;font-size:14px;font-weight:700;color:#15452e;">Perfil ${completion}% completo</p>
-        <div style="height:10px;overflow:hidden;border-radius:999px;background:#e2f0e8;"><div style="width:${completion}%;height:10px;border-radius:999px;background:#23804f;"></div></div>`,
+        `<p style="margin:24px 0 8px;font-size:14px;font-weight:700;color:${COLORS.strong};">Perfil ${completion}% completo</p>
+        <div style="height:10px;overflow:hidden;border-radius:999px;background:${COLORS.track};"><div style="width:${completion}%;height:10px;border-radius:999px;background:${COLORS.button};"></div></div>`,
         emailPanel(
-          `<strong style="color:#15452e;">Ainda pode adicionar:</strong>
+          `<strong style="color:${COLORS.strong};">Ainda pode adicionar:</strong>
           <ul style="margin:8px 0 0;padding-left:22px;">${safeMissingItems.map((item) => `<li>${item}</li>`).join("")}</ul>`
         ),
         emailButton("Completar o perfil", editUrl)

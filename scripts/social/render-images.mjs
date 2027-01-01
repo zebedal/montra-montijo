@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import { getSiteHost } from "../../lib/site-url.ts";
-import { SOCIAL_POSTS } from "../../lib/social/posts.ts";
+import { SOCIAL_POSTS } from "../../terra/posts.ts";
 import { TERRA } from "../../lib/terra.ts";
 
 const { chromium } = createRequire(import.meta.url)("playwright");

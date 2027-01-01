@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { TERRA } from "./terra/config";
+
 const SECURITY_HEADERS = [
   // Ninguém pode mostrar o site dentro de outro para enganar quem carrega.
   {
@@ -41,11 +43,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "tegalhhmnwqidjupgpgo.supabase.co"
+        hostname: new URL(TERRA.mediaUrl).hostname
       },
       {
         protocol: "https",
-        hostname: "www.mun-montijo.pt",
+        hostname: new URL(TERRA.council.url).hostname,
         pathname: "/**"
       }
     ]

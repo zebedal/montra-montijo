@@ -28,6 +28,7 @@ import type {
   CampaignType
 } from "@/lib/business-campaign";
 import { TERRA } from "@/lib/terra";
+import { SHARE_IMAGE_ALT } from "@/terra/photos";
 
 const homeDescription =
   `Encontre lojas, restaurantes, empresas e serviços ${TERRA.in}. Veja contactos, moradas e horários do comércio local, sem criar conta.`;
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
         url: "/images/default-og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Praça da República no Montijo"
+        alt: SHARE_IMAGE_ALT
       }
     ]
   },
