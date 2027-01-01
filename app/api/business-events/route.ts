@@ -2,7 +2,7 @@ import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 import { getLisbonDate } from "@/lib/lisbon-date";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const allowedEvents = [
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
      * o que é perfeitamente válido.
      */
     if (eventType === "page_view") {
-      const supabase = await createClient();
+      const supabase = await createRequestClient(request);
 
       const {
         data: { user },

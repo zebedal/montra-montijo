@@ -13,11 +13,11 @@ import { sendBusinessPublishedEmailOnce } from "@/lib/resend/sendBusinessPublish
 import { sendNewBusinessNotificationEmailOnce } from "@/lib/resend/sendNewBusinessNotificationEmailOnce";
 import { finalizeBusinessDraftUploads } from "@/lib/server/finalizeBusinessDraftUploads";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 import { isHoneypotTriggered } from "@/lib/honeypot";
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
+  const supabase = await createRequestClient(req);
 
   try {
     const { draftId, isTest, testPlan } = await req.json();

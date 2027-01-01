@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { businessClaimSchema } from "@/lib/schemas/businessClaimSchema";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
 
   try {
     const body = await request.json();
