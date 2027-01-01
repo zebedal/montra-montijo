@@ -20,12 +20,13 @@ import {
   BUSINESSES_PER_PAGE,
   getPublicBusinesses
 } from "@/lib/queries/getPublicBusinesses";
+import AreaTabs from "@/components/business/AreaTabs";
 import BusinessHomeCard from "@/components/business/BusinessHomeCard";
 import BusinessesPagination from "@/components/area-cliente/BusinessPagination";
 import PageContainer from "@/components/PageContainer";
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
-import { NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
+import { OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 import { PHOTOS } from "@/terra/photos";
 
@@ -235,16 +236,9 @@ export default async function BusinessesPage({ searchParams }: Props) {
                     : `Estão disponíveis ${total} negócios.`}
               </p>
 
-              {NEIGHBOURS.map((neighbour) => (
-                <Link
-                  key={neighbour.slug}
-                  href={`/concelhos/${neighbour.slug}`}
-                  className="mt-3 mr-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline"
-                >
-                  <MapPin className="size-4" />
-                  Ver negócios {neighbour.in}
-                </Link>
-              ))}
+              <div className="mt-5">
+                <AreaTabs />
+              </div>
             </div>
 
             {total > 0 && (
