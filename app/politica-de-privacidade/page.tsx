@@ -31,8 +31,7 @@ export default function PrivacyPolicyPage() {
       description="Esta política explica como tratamos os dados pessoais utilizados na Montra Montijo."
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização:{" "}
-        {hasServiceRequests ? "1 de janeiro de 2027" : "30 de dezembro de 2026"}
+        Última atualização: 1 de janeiro de 2027
       </p>
 
       <section className="space-y-4">
@@ -250,6 +249,8 @@ export default function PrivacyPolicyPage() {
             com o seu consentimento, o Google Analytics;
           </li>
 
+          <li>serviços de mapas, como o OpenStreetMap;</li>
+
           <li>
             serviços de segurança ou monitorização de erros, quando utilizados.
           </li>
@@ -262,6 +263,14 @@ export default function PrivacyPolicyPage() {
           através de um código calculado a partir do pedido ao site, que é
           descartado ao fim de 24 horas. Pode opor-se a esta contagem escolhendo
           “Recusar” em “Gerir cookies”, no rodapé.
+        </p>
+
+        <p className="text-muted-foreground">
+          Na página “Perto de mim”, o navegador pergunta se pode usar a sua
+          localização. Se aceitar, ela é usada apenas no seu dispositivo, para
+          ordenar os negócios por distância: não a recebemos nem a guardamos. As
+          imagens dos mapas vêm do OpenStreetMap, que recebe o seu endereço IP e
+          a zona do mapa que está a ver.
         </p>
 
         <p className="text-muted-foreground">
