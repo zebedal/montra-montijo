@@ -73,6 +73,15 @@ export function canStartSubscription(business: BusinessSubscription) {
   );
 }
 
+/** Quem paga o Destaque muda para Premium na própria subscrição, sem novo checkout. */
+export function canUpgradeToPremium(business: BusinessSubscription) {
+  return (
+    business.plan === "featured" &&
+    Boolean(business.stripe_subscription_id) &&
+    !business.cancel_at_period_end
+  );
+}
+
 /** Com um pagamento em falta, a troca daria crédito por dias que não foram pagos. */
 export function canDowngradeToFeatured(business: BusinessSubscription) {
   return (
