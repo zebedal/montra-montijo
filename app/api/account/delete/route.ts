@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 const BLOCKED_SUBSCRIPTION_STATUSES = new Set([
@@ -53,7 +53,7 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
 
   const {
     data: { user },
