@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
+import { formatFreeBusinesses } from "@/lib/free-business-limit";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
@@ -23,7 +24,7 @@ export default function TermsPage() {
       description={`Estes termos regulam o acesso e a utilização da ${TERRA.siteName}.`}
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização: 14 de julho de 2026
+        Última atualização: 1 de janeiro de 2027
       </p>
 
       <section className="space-y-4">
@@ -89,6 +90,13 @@ export default function TermsPage() {
           A {TERRA.siteName} poderá corrigir formatação, ocultar ou remover
           conteúdos manifestamente incorretos, ilegais, duplicados, ofensivos,
           enganosos ou incompatíveis com a finalidade da plataforma.
+        </p>
+
+        <p className="text-muted-foreground">
+          Cada conta pode criar até {formatFreeBusinesses()}. Os negócios com
+          plano pago não contam para este limite. Quando um plano pago termina,
+          o negócio passa a gratuito e mantém-se publicado, mesmo que a conta
+          fique acima do limite.
         </p>
       </section>
 
