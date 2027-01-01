@@ -71,7 +71,7 @@ export const metadata: Metadata = {
 const placements = [
   {
     icon: Home,
-    title: "Na homepage",
+    title: "Na página inicial",
     text: "A campanha entra no carrossel dedicado a campanhas locais em vigor."
   },
   {
@@ -116,7 +116,7 @@ const faqItems = [
   {
     question: "Onde é apresentada a campanha?",
     answer:
-      "Durante o período definido, a campanha pode aparecer no carrossel da homepage e na página pública do negócio. Negócios ocultos podem testar a campanha, mas ela não é mostrada publicamente."
+      "Durante o período definido, a campanha pode aparecer no carrossel da página inicial e na página pública do negócio. Negócios ocultos podem testar a campanha, mas ela não é mostrada publicamente."
   },
   {
     question: "Posso escolher quando começa e termina?",

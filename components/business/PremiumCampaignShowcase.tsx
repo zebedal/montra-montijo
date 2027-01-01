@@ -33,7 +33,7 @@ const campaignImages = [
 
 const benefits = [
   { icon: ImageIcon, title: "Imagem e mensagem", text: "Apresente cada campanha com imagem, título e descrição próprios." },
-  { icon: Home, title: "Destaque na homepage", text: "Apareça no carrossel dedicado às campanhas locais em vigor." },
+  { icon: Home, title: "Destaque na página inicial", text: "Apareça no carrossel dedicado às campanhas locais em vigor." },
   { icon: Store, title: "Presença no negócio", text: "Mostre a campanha também a quem visita a página do seu negócio." },
   { icon: MousePointerClick, title: "Botão próprio", text: "Direcione cada campanha para a ação ou destino mais relevante." },
   { icon: CalendarDays, title: "Datas programadas", text: "Defina antecipadamente quando a campanha começa e termina." },
@@ -62,7 +62,7 @@ export default function PremiumCampaignShowcase() {
               Em vez de apresentar apenas o negócio, pode dar às pessoas uma razão concreta para o visitar agora. Publique ofertas, eventos e novidades com imagem, validade e botão próprios.
             </p>
             <p className="mt-4 max-w-xl leading-7 text-muted-foreground">
-              Cada campanha aparece na página do negócio e no carrossel de campanhas da homepage, criando uma nova oportunidade de descoberta e permitindo acompanhar visualizações e cliques.
+              Cada campanha aparece na página do negócio e no carrossel de campanhas da página inicial, criando uma nova oportunidade de descoberta e permitindo acompanhar visualizações e cliques.
             </p>
             <CampaignTutorialCta
               href="/campanhas"

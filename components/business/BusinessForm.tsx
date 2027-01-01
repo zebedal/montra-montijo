@@ -160,19 +160,19 @@ type ExistingBusinessMatch = {
 const CREATION_STEPS = [
   {
     title: "O essencial",
-    description: "Começa pelos dados que identificam o negócio."
+    description: "Comece pelos dados que identificam o negócio."
   },
   {
     title: "Como trabalha",
-    description: "Indica como os clientes podem contactar e encontrar o negócio."
+    description: "Indique como os clientes podem contactar e encontrar o negócio."
   },
   {
     title: "Dar mais destaque",
-    description: "Enriquece a página agora ou deixa estes detalhes para mais tarde."
+    description: "Enriqueça a página agora ou deixe estes detalhes para mais tarde."
   },
   {
     title: "Rever e continuar",
-    description: "Confirma os dados essenciais antes de escolher o plano."
+    description: "Confirme os dados essenciais antes de escolher o plano."
   }
 ] as const;
 
@@ -407,7 +407,7 @@ export default function BusinessForm({
       complete: description.trim().length >= 80
     },
     {
-      label: "Adicionar o logo do negócio",
+      label: "Adicionar o logótipo do negócio",
       detail: "Ajuda a reconhecer a marca",
       href: "#fotografias",
       complete: Boolean(logoPreview)
@@ -619,7 +619,7 @@ export default function BusinessForm({
       setValidatedAddress(null);
       setValidatedAddressKey("");
       setAddressError(
-        `${message} Podes continuar: a morada será guardada, mas o mapa não será apresentado.`
+        `${message} Pode continuar: a morada será guardada, mas o mapa não será apresentado.`
       );
       setAddressErrorKey(addressKey);
       return null;
@@ -720,7 +720,7 @@ export default function BusinessForm({
     if (data.hasPhysicalAddress && !address && !keepsMapPosition) {
       toast.warning("Não foi possível posicionar a morada no mapa.", {
         description:
-          "O negócio será guardado com a morada indicada, mas sem mapa. Podes corrigi-la mais tarde.",
+          "O negócio será guardado com a morada indicada, mas sem mapa. Pode corrigi-la mais tarde.",
         position: "top-center"
       });
     }
@@ -834,7 +834,7 @@ export default function BusinessForm({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Não foi possível preparar o anúncio.",
+          : "Não foi possível preparar a página.",
         {
           position: "top-center"
         }
@@ -1035,7 +1035,7 @@ export default function BusinessForm({
           showOnceMounted(() =>
             toast.info("Não encontrámos dados guardados neste navegador.", {
               description:
-                "Se começaste noutro navegador ou aparelho, abre lá esta página para continuares.",
+                "Se começou noutro navegador ou aparelho, abra lá esta página para continuar.",
               position: "top-center",
               duration: 8000
             })
@@ -1094,9 +1094,9 @@ export default function BusinessForm({
 
       // A cópia só é apagada quando o rascunho fica guardado na conta.
       showOnceMounted(() =>
-        toast.success("Recuperámos os dados que já tinhas preenchido.", {
+        toast.success("Recuperámos os dados que já tinha preenchido.", {
           description: parsed.hadMedia
-            ? "Por segurança do navegador, seleciona novamente o logo e as imagens."
+            ? "Por segurança do navegador, selecione novamente o logótipo e as imagens."
             : undefined,
           action: {
             label: "Começar de novo",
@@ -1234,8 +1234,8 @@ export default function BusinessForm({
             <div>
               <CardTitle className="text-xl">Editar negócio</CardTitle>
               <p className="mt-2 text-sm text-muted-foreground">
-                Atualiza apenas o que precisares. As alterações só são aplicadas
-                quando guardares.
+                Atualize apenas o que precisar. As alterações só são aplicadas
+                quando guardar.
               </p>
             </div>
 
@@ -1249,7 +1249,7 @@ export default function BusinessForm({
                     id="edit-sections-scroll-hint"
                     className="mt-0.5 text-xs text-muted-foreground"
                   >
-                    Desliza ou utiliza as setas para ver todos os atalhos.
+                    Deslize ou utilize as setas para ver todos os atalhos.
                   </p>
                 </div>
               </div>
@@ -1430,7 +1430,7 @@ export default function BusinessForm({
             onSubmit={handleSubmit(onSubmit, () => {
               toast.error("Existem campos que precisam de ser corrigidos.", {
                 description:
-                  "Levamos-te ao primeiro campo com erro para poderes guardar as alterações.",
+                  "Levamos até ao primeiro campo com erro, para poder guardar as alterações.",
                 position: "top-center"
               });
             })}
@@ -1504,7 +1504,7 @@ export default function BusinessForm({
                       }}
                     >
                       <SelectTrigger id="sector" className="w-full">
-                        <SelectValue placeholder="Seleciona primeiro um setor *" />
+                        <SelectValue placeholder="Selecione primeiro um setor *" />
                       </SelectTrigger>
                       <SelectContent>
                         {sectors.map((sector) => (
@@ -1553,8 +1553,8 @@ export default function BusinessForm({
                           <SelectValue
                             placeholder={
                               hasSectorTaxonomy && !selectedSectorId
-                                ? "Seleciona primeiro um setor"
-                                : "Seleciona uma categoria *"
+                                ? "Selecione primeiro um setor"
+                                : "Selecione uma categoria *"
                             }
                           />
                         </SelectTrigger>
@@ -1577,8 +1577,8 @@ export default function BusinessForm({
                         id="category-help"
                         className="text-sm text-muted-foreground"
                       >
-                        Não encontras o tipo certo? Escolhe a opção mais próxima
-                        ou envia-nos a tua sugestão para{" "}
+                        Não encontra o tipo certo? Escolha a opção mais próxima
+                        ou envie-nos a sua sugestão para{" "}
                         <a
                           href={CATEGORY_REQUEST_EMAIL}
                           className="font-medium text-primary underline-offset-4 hover:underline"
@@ -1612,7 +1612,7 @@ export default function BusinessForm({
                             Não encontrámos um negócio semelhante
                           </p>
                           <p className="mt-0.5 text-xs leading-5 text-green-800">
-                            Podes continuar a criar esta página.
+                            Pode continuar a criar esta página.
                           </p>
                         </div>
                       </div>
@@ -1625,8 +1625,8 @@ export default function BusinessForm({
                             Encontrámos possíveis correspondências
                           </p>
                           <p className="mt-1 text-sm leading-5 text-amber-900/75">
-                            Confirma se alguma destas páginas pertence ao teu
-                            negócio antes de criares uma nova.
+                            Confirme se alguma destas páginas pertence ao seu
+                            negócio antes de criar uma nova.
                           </p>
                         </div>
 
@@ -1658,7 +1658,7 @@ export default function BusinessForm({
                         </div>
 
                         <p className="mt-3 text-xs leading-5 text-amber-900/75">
-                          Se encontrares o teu negócio, abre a página e utiliza
+                          Se encontrar o seu negócio, abra a página e utilize
                           a opção para o reivindicar gratuitamente.
                         </p>
                       </div>
@@ -1666,7 +1666,7 @@ export default function BusinessForm({
 
                     {activeExistingBusinessCheck.status === "error" && (
                       <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                        Não conseguimos fazer a verificação agora. Podes
+                        Não conseguimos fazer a verificação agora. Pode
                         continuar; voltaremos a confirmar antes de publicar.
                       </p>
                     )}
@@ -1680,7 +1680,7 @@ export default function BusinessForm({
                       Especialidades (opcional)
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Seleciona até 4 para ajudar as pessoas a perceber o que
+                      Selecione até 4 para ajudar as pessoas a perceber o que
                       distingue o negócio.
                     </p>
                   </div>
@@ -1948,7 +1948,7 @@ export default function BusinessForm({
                     {...form.register("postalCode")}
                     inputMode="numeric"
                     maxLength={8}
-                    placeholder="Código Postal"
+                    placeholder="Código postal"
                     onChange={(e) => {
                       let value = e.target.value.replace(/\D/g, "");
 
@@ -2035,7 +2035,7 @@ export default function BusinessForm({
               <div>
                 <h2 className="text-lg font-semibold">Área de atuação</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Indica onde te deslocas para prestar serviços. Esta informação
+                  Indique onde se desloca para prestar serviços. Esta informação
                   é independente da morada física.
                 </p>
               </div>
@@ -2085,7 +2085,7 @@ export default function BusinessForm({
                   render={({ field }) => (
                     <div className="space-y-3">
                       <p className="text-sm font-medium">
-                        Onde prestas serviços?
+                        Onde presta serviços?
                       </p>
                       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {MARGEM_SUL_SERVICE_AREAS.map((area) => {
@@ -2133,12 +2133,12 @@ export default function BusinessForm({
             {mode === "create" && !isLoadingUser && !user && (
               <div className="rounded-2xl border border-green-200 bg-green-50 p-5">
                 <p className="font-medium text-green-950">
-                  Vais adicionar fotografias? Cria primeiro a conta
+                  Vai adicionar fotografias? Crie primeiro a conta
                 </p>
                 <p className="mt-1 text-sm leading-6 text-green-800">
                   A conta é precisa para publicar, e as fotografias escolhidas
-                  antes de entrares têm de ser selecionadas outra vez. O que já
-                  escreveste fica guardado. Também podes continuar e
+                  antes de entrar têm de ser selecionadas outra vez. O que já
+                  escreveu fica guardado. Também pode continuar e
                   adicioná-las mais tarde.
                 </p>
                 <Button
@@ -2160,7 +2160,7 @@ export default function BusinessForm({
               id="fotografias"
               className={`scroll-mt-24 space-y-4 ${editorSectionClass}`}
             >
-              <h2 className="text-lg font-semibold">Logo</h2>
+              <h2 className="text-lg font-semibold">Logótipo</h2>
               <LogoUpload
                 onChange={setLogoFile}
                 preview={logoPreview}
@@ -2172,7 +2172,7 @@ export default function BusinessForm({
               <h2 className="text-lg font-semibold">Imagens do negócio</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 A primeira imagem será utilizada como imagem de destaque.
-                Arrasta as imagens para alterar a ordem.
+                Arraste as imagens para alterar a ordem.
               </p>
               <BusinessImagesUpload
                 images={images ?? []}
@@ -2190,7 +2190,7 @@ export default function BusinessForm({
                     Serviços e preços (opcional)
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Mostra até 8 serviços ou produtos principais aos teus
+                    Mostre até 8 serviços ou produtos principais aos seus
                     clientes.
                   </p>
                 </div>
@@ -2315,8 +2315,8 @@ export default function BusinessForm({
                     Perguntas frequentes (opcional)
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Responde antecipadamente às dúvidas mais comuns dos teus
-                    clientes. Podes adicionar até 5.
+                    Responda antecipadamente às dúvidas mais comuns dos seus
+                    clientes. Pode adicionar até 5.
                   </p>
                 </div>
 
@@ -2363,7 +2363,7 @@ export default function BusinessForm({
 
                   <Textarea
                     className="min-h-24"
-                    placeholder="Escreve uma resposta clara e útil."
+                    placeholder="Escreva uma resposta clara e útil."
                     {...register(`faqs.${index}.answer`)}
                   />
                   {errors.faqs?.[index]?.answer && (
@@ -2440,7 +2440,7 @@ export default function BusinessForm({
                     <>
                   <div className="flex items-center justify-between border rounded-md p-3">
                     <div className="text-sm text-muted-foreground">
-                      Define o horário de segunda-feira e aplica a todos os dias
+                      Defina o horário de segunda-feira e aplique-o a todos os dias
                     </div>
 
                     <Button
@@ -2478,7 +2478,7 @@ export default function BusinessForm({
                         A página está pronta para avançar
                       </h2>
                       <p className="mt-1 text-sm leading-6 text-green-800">
-                        No próximo ecrã escolhes como queres publicar. Podes
+                        No próximo ecrã escolhe como quer publicar. Pode
                         editar todos os detalhes mais tarde.
                       </p>
                     </div>
@@ -2543,7 +2543,7 @@ export default function BusinessForm({
                         serviceFields.length === 0 &&
                         !showHours && (
                           <span className="text-sm text-muted-foreground">
-                            Apenas os dados essenciais — podes completar depois.
+                            Apenas os dados essenciais. Pode completar depois.
                           </span>
                         )}
                     </div>
@@ -2633,11 +2633,11 @@ export default function BusinessForm({
       <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Inicia sessão para continuar</DialogTitle>
+            <DialogTitle>Inicie sessão para continuar</DialogTitle>
 
             <DialogDescription className="leading-relaxed">
-              Para guardares o anúncio e publicares o negócio na Montra Montijo,
-              precisas de iniciar sessão ou criar uma conta.
+              Para guardar os dados e publicar o negócio na Montra Montijo,
+              precisa de iniciar sessão ou criar uma conta.
             </DialogDescription>
           </DialogHeader>
 
@@ -2649,12 +2649,12 @@ export default function BusinessForm({
 
               <div className="space-y-1">
                 <p className="text-sm font-medium text-green-900 dark:text-green-300">
-                  Não vais perder o que já preencheste.
+                  Não vai perder o que já preencheu.
                 </p>
 
                 <p className="text-sm text-green-700 dark:text-green-400">
                   Os dados do formulário serão recuperados automaticamente
-                  depois de iniciares sessão. Apenas o logo e as imagens terão
+                  depois de iniciar sessão. Apenas o logótipo e as imagens terão
                   de ser selecionados novamente por questões de segurança do
                   navegador.
                 </p>

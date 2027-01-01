@@ -1,6 +1,6 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(1, "Password obrigatória")
+  email: z.string().email("Email inválido."),
+  password: z.string().min(1, "Indique a palavra-passe.")
 });

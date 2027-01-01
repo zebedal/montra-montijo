@@ -117,8 +117,8 @@ export default function CategoriesView({ categories }: Props) {
             Diretório local do Montijo
           </p>
           <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl">
-            Encontre o que procura,
-            <span className="block text-brand-gold">perto de si.</span>
+            Encontre o que procura{" "}
+            <span className="block text-brand-gold">no Montijo.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/72 sm:text-lg">
             Explore lojas, restaurantes, profissionais e serviços organizados

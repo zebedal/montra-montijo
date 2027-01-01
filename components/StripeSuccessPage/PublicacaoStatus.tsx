@@ -81,7 +81,7 @@ export default function PublicacaoStatus({ initialSessionId }: Props) {
         throw new Error(
           "error" in data && data.error
             ? data.error
-            : "Erro ao carregar estado do checkout."
+            : "Não foi possível carregar o estado do pagamento."
         );
       }
 

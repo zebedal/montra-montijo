@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(
       {
-        error: "Não foi possível verificar o estado do checkout."
+        error: "Não foi possível verificar o estado do pagamento."
       },
       {
         status: 500
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
   if (!checkout) {
     return NextResponse.json(
       {
-        error: "Checkout não encontrado."
+        error: "Pagamento não encontrado."
       },
       {
         status: 404

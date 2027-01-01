@@ -143,7 +143,7 @@ export function OpeningHours({
 
               {hasError && (
                 <p className="text-sm text-red-500">
-                  Revê as horas deste dia. Preenche os dois campos e evita
+                  Reveja as horas deste dia. Preencha os dois campos e evite
                   períodos sobrepostos.
                 </p>
               )}

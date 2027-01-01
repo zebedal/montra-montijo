@@ -36,25 +36,25 @@ export default function Success({
         {
           icon: Camera,
           title: "Adicionar fotografias",
-          description: "Mostra o espaço, trabalhos ou produtos.",
+          description: "Mostre o espaço, trabalhos ou produtos.",
           href: `${editUrl}#fotografias`
         },
         {
           icon: Clock3,
           title: "Definir horário",
-          description: "Ajuda os clientes a saber quando contactar.",
+          description: "Ajude os clientes a saber quando contactar.",
           href: `${editUrl}#horario-funcionamento`
         },
         {
           icon: ListPlus,
           title: "Adicionar serviços",
-          description: "Explica rapidamente o que tens para oferecer.",
+          description: "Explique rapidamente o que tem para oferecer.",
           href: `${editUrl}#servicos-e-precos`
         },
         {
           icon: CircleHelp,
           title: "Responder a dúvidas",
-          description: "Antecipa as perguntas mais frequentes.",
+          description: "Antecipe as perguntas mais frequentes.",
           href: `${editUrl}#perguntas-frequentes`
         }
       ]
@@ -71,13 +71,13 @@ export default function Success({
           Publicação concluída
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-          A página do teu negócio já está criada
+          A página do seu negócio já está criada
         </h1>
 
         <p className="mx-auto max-w-2xl text-base leading-7 text-gray-500 sm:text-lg">
           {isPaid
-            ? `O negócio está publicado com o Plano ${planName}. Agora podes completar o perfil e configurar as ferramentas incluídas no plano.`
-            : "Já pode ser encontrado na Montra. Podes completar o perfil agora ou regressar mais tarde através da área de cliente."}
+            ? `O negócio está publicado com o Plano ${planName}. Agora pode completar o perfil e configurar as ferramentas incluídas no plano.`
+            : "Já pode ser encontrado na Montra. Pode completar o perfil agora ou regressar mais tarde através da área de cliente."}
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export default function Success({
                 Próximo passo recomendado
               </p>
               <h2 className="mt-1 text-xl font-bold text-gray-900">
-                Completa o perfil ao teu ritmo
+                Complete o perfil ao seu ritmo
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
                 Uma página com fotografias, horário e serviços ajuda quem a
@@ -108,14 +108,14 @@ export default function Success({
               <Button asChild variant="outline" className="h-auto justify-start py-4">
                 <Link href={`/area-cliente/negocio/${businessId}/editar#acao-principal`}>
                   <MousePointerClick className="mr-3 h-5 w-5 text-green-700" />
-                  <span className="text-left"><span className="block font-semibold">Configurar ação principal</span><span className="mt-0.5 block text-xs font-normal text-muted-foreground">Conduz visitas para contacto ou marcação.</span></span>
+                  <span className="text-left"><span className="block font-semibold">Configurar ação principal</span><span className="mt-0.5 block text-xs font-normal text-muted-foreground">Conduza as visitas para contacto ou marcação.</span></span>
                 </Link>
               </Button>
               {isPremium && (
                 <Button asChild className="h-auto justify-start bg-emerald-950 py-4 text-white hover:bg-emerald-900">
                   <Link href={`/area-cliente/campanhas?business_id=${businessId}`}>
                     <Megaphone className="mr-3 h-5 w-5 text-emerald-200" />
-                    <span className="text-left"><span className="block font-semibold">Criar campanha</span><span className="mt-0.5 block text-xs font-normal text-white/70">Promove uma novidade ou oferta.</span></span>
+                    <span className="text-left"><span className="block font-semibold">Criar campanha</span><span className="mt-0.5 block text-xs font-normal text-white/70">Promova uma novidade ou oferta.</span></span>
                   </Link>
                 </Button>
               )}

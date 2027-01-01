@@ -5,7 +5,7 @@ function Processing() {
 
       <div className="space-y-2">
         <h1 className="text-xl font-medium text-gray-900">
-          A publicar o teu negócio
+          A publicar o seu negócio
         </h1>
 
         <p className="text-gray-500 max-w-md">
@@ -13,7 +13,7 @@ function Processing() {
         </p>
       </div>
 
-      <p className="text-sm text-gray-400">Não feches esta página</p>
+      <p className="text-sm text-gray-400">Não feche esta página</p>
     </div>
   );
 }

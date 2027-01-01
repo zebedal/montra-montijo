@@ -54,7 +54,11 @@ export default function CategoryBusinessesView({
   return (
     <>
       <div className="mb-8 max-w-md">
-        <CategorySearch value={query} onChange={setQuery} />
+        <CategorySearch
+          value={query}
+          onChange={setQuery}
+          placeholder="Pesquisar nesta categoria..."
+        />
       </div>
 
       {hasSearch ? (

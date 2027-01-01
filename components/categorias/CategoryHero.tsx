@@ -6,6 +6,7 @@ import { useState } from "react";
 import CategoryBreadcrumb from "./CategoryBreadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoryCoverUrl } from "@/lib/helpers";
+import { getLocalTitle } from "@/lib/local-title";
 
 type Props = {
   title: string;
@@ -66,7 +67,9 @@ export default function CategoryHero({
       <div className="container relative z-10 mx-auto flex h-full flex-col justify-center text-white p-5">
         <CategoryBreadcrumb title={title} slug={slug} sector={sector} />
 
-        <h1 className="mt-4 text-4xl font-bold">{title}</h1>
+        <h1 className="mt-4 text-4xl font-bold">
+          {getLocalTitle(title)}
+        </h1>
 
         <p className="mt-2 text-white/80">
           {businessCount} negócio

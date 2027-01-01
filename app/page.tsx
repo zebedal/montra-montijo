@@ -29,11 +29,12 @@ import type {
 } from "@/lib/business-campaign";
 
 const homeDescription =
-  "Explore o comércio local do Montijo num só lugar. Encontre negócios, serviços e profissionais com contactos, áreas de atuação, moradas e horários.";
+  "Encontre lojas, restaurantes, empresas e serviços no Montijo. Veja contactos, moradas e horários do comércio local, sem criar conta.";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Comércio local no Montijo | Montra Montijo"
+    absolute:
+      "Lojas, serviços e comércio local no Montijo | Montra Montijo"
   },
 
   description: homeDescription,
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Comércio local no Montijo",
+    title: "Lojas, serviços e comércio local no Montijo",
     description: homeDescription,
     url: "/",
     type: "website",
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Comércio local no Montijo",
+    title: "Lojas, serviços e comércio local no Montijo",
     description: homeDescription,
     images: ["/images/default-og-image.jpg"]
   },

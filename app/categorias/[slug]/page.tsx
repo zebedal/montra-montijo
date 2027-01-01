@@ -13,6 +13,11 @@ import { createClient } from "@/lib/supabase/server";
 
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import CollectionPageJsonLd from "@/components/seo/CollectionPageJsonLd";
+import { getLocalTitle } from "@/lib/local-title";
+import {
+  getCategoryDescription,
+  getCategorySearchTitle
+} from "@/lib/search-titles";
 import {
   getRequestServiceByCategory,
   areServiceRequestsEnabled
@@ -69,9 +74,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const businesses = await getCategoryBusinesses(category.slug);
 
-  const title = `${category.name} no Montijo`;
+  const title = getCategorySearchTitle(category.slug, category.name);
 
-  const description = `Encontre negócios de ${category.name.toLowerCase()} no Montijo. Consulte empresas, contactos e serviços locais na Montra Montijo.`;
+  const description = getCategoryDescription(
+    getLocalTitle(category.name),
+    businesses.map((business) => business.name)
+  );
 
   const canonical = `/categorias/${category.slug}`;
 
@@ -133,8 +141,8 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <CollectionPageJsonLd
-        name={`${category.name} no Montijo`}
-        description={`Negócios de ${category.name.toLowerCase()} disponíveis no concelho do Montijo.`}
+        name={getCategorySearchTitle(category.slug, category.name)}
+        description={`${category.name}: negócios do concelho do Montijo.`}
         url={categoryUrl}
         items={businesses.map((business) => ({
           name: business.name,
