@@ -38,7 +38,7 @@ yarn next typegen && yarn tsc --noEmit
 
 Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem dois avisos conhecidos: em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form, e em `components/business/BusinessForm.tsx`, por causa do `window.location.assign()`.
 
-Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. Coloca a lógica nova testável em `lib/`. Correm também em cada pull request (`.github/workflows/testes.yml`).
+Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os de pagamentos, edição e reivindicações correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
 
 ## Onde está o quê
 
