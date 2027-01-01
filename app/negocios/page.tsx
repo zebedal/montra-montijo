@@ -26,6 +26,7 @@ import PageContainer from "@/components/PageContainer";
 import heroImage from "@/public/images/montijo-praca.webp";
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 type SearchParams = Promise<{
   page?: string | string[];
@@ -54,13 +55,13 @@ export async function generateMetadata({
 
   const title =
     page > 1
-      ? `Empresas e lojas no Montijo: página ${page}`
-      : "Empresas e lojas no Montijo";
+      ? `Empresas e lojas ${TERRA.in}: página ${page}`
+      : `Empresas e lojas ${TERRA.in}`;
 
   const description =
     page > 1
-      ? `Descubra negócios, serviços e profissionais no Montijo. Consulte a página ${page} do diretório Montra Montijo.`
-      : "Lista de empresas, lojas, restaurantes e serviços do Montijo, com contactos, moradas e horários.";
+      ? `Descubra negócios, serviços e profissionais ${TERRA.in}. Consulte a página ${page} do diretório ${TERRA.siteName}.`
+      : `Lista de empresas, lojas, restaurantes e serviços ${TERRA.of}, com contactos, moradas e horários.`;
 
   const canonical = page > 1 ? `/negocios?page=${page}` : "/negocios";
 
@@ -71,17 +72,17 @@ export async function generateMetadata({
       canonical
     },
     openGraph: {
-      title: `${title} | Montra Montijo`,
+      title: `${title} | ${TERRA.siteName}`,
       description,
       url: canonical,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
       images: ["/images/default-og-image.jpg"]
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Montra Montijo`,
+      title: `${title} | ${TERRA.siteName}`,
       description,
       images: ["/images/default-og-image.jpg"]
     }
@@ -110,8 +111,8 @@ export default async function BusinessesPage({ searchParams }: Props) {
   return (
     <>
       <CollectionPageJsonLd
-        name="Empresas e lojas no Montijo"
-        description="Diretório de empresas, serviços e comércio local do concelho do Montijo."
+        name={`Empresas e lojas ${TERRA.in}`}
+        description={`Diretório de empresas, serviços e comércio local do concelho ${TERRA.of}.`}
         url={`${siteUrl}/negocios`}
         items={businesses.map((business) => ({
           name: business.name,
@@ -123,7 +124,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
           <section className="relative min-h-[470px] overflow-hidden rounded-[2rem] bg-brand-forest shadow-2xl sm:min-h-[500px]">
             <Image
               src={heroImage}
-              alt="Vista sobre o Montijo"
+              alt={`Vista sobre ${TERRA.the}`}
               fill
               preload
               placeholder="blur"
@@ -139,19 +140,18 @@ export default async function BusinessesPage({ searchParams }: Props) {
               <div className="max-w-3xl">
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-brand-label uppercase text-white/85 backdrop-blur-md">
                   <MapPin className="size-3.5 text-brand-gold" />
-                  Diretório local do Montijo
+                  Diretório local {TERRA.of}
                 </div>
 
                 <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                  O comércio local do Montijo,{" "}
+                  O comércio local {TERRA.of},{" "}
                   <span className="block text-brand-gold">
                     todo num só lugar.
                   </span>
                 </h1>
 
                 <p className="mt-5 max-w-2xl text-brand-body text-white/78 sm:text-brand-lead">
-                  Encontre restaurantes, lojas, profissionais e serviços do
-                  Montijo. Consulte contactos, moradas e horários antes de sair
+                  Encontre restaurantes, lojas, profissionais e serviços {TERRA.of}. Consulte contactos, moradas e horários antes de sair
                   de casa.
                 </p>
 
@@ -223,7 +223,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
                 id="businesses-heading"
                 className="mt-2 text-brand-section-title text-brand-ink"
               >
-                Negócios no Montijo
+                Negócios {TERRA.in}
               </h2>
 
               <p className="mt-2 text-sm text-muted-foreground">
@@ -266,7 +266,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
               </h2>
 
               <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Os negócios publicados na Montra Montijo vão aparecer nesta
+                Os negócios publicados na {TERRA.siteName} vão aparecer nesta
                 página.
               </p>
             </div>
@@ -290,7 +290,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
                 <div className="absolute bottom-0 left-0 p-6 text-white sm:p-8">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <MapPin className="h-4 w-4" />
-                    Montijo
+                    {TERRA.name}
                   </div>
 
                   <p className="mt-2 max-w-md text-sm leading-6 text-white/85">
@@ -310,7 +310,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
                 </h2>
 
                 <p className="mt-4 text-brand-body text-muted-foreground">
-                  A Montra Montijo reúne restaurantes, lojas, empresas e
+                  A {TERRA.siteName} reúne restaurantes, lojas, empresas e
                   prestadores de serviços locais num único diretório. Encontre
                   contactos, conheça novas opções e apoie quem faz parte da
                   comunidade.

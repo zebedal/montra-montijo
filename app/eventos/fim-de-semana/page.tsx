@@ -16,33 +16,34 @@ import {
 } from "@/lib/queries/getUpcomingEvents";
 import { getSiteUrl } from "@/lib/site-url";
 import { formatWeekend, getWeekend } from "@/lib/weekend";
+import { TERRA } from "@/lib/terra";
 
 // As datas dependem do dia em que a página é aberta.
 export const dynamic = "force-dynamic";
 
-const title = "Eventos e festas este fim de semana no Montijo";
+const title = `Eventos e festas este fim de semana ${TERRA.in}`;
 const canonical = "/eventos/fim-de-semana";
 
 export function generateMetadata(): Metadata {
   const dates = formatWeekend(getWeekend(getLisbonDate()));
-  const description = `O que fazer no Montijo este fim de semana (${dates}): concertos, teatro, festas e atividades para toda a família.`;
+  const description = `O que fazer ${TERRA.in} este fim de semana (${dates}): concertos, teatro, festas e atividades para toda a família.`;
 
   return {
     title,
     description,
     alternates: { canonical },
     openGraph: {
-      title: `${title} | Montra Montijo`,
+      title: `${title} | ${TERRA.siteName}`,
       description,
       url: canonical,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
       images: ["/images/default-og-image.jpg"]
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Montra Montijo`,
+      title: `${title} | ${TERRA.siteName}`,
       description,
       images: ["/images/default-og-image.jpg"]
     }
@@ -65,7 +66,7 @@ export default async function WeekendEventsPage() {
     <main>
       <CollectionPageJsonLd
         name={title}
-        description={`Eventos no concelho do Montijo, ${formatWeekend(weekend)}.`}
+        description={`Eventos no concelho ${TERRA.of}, ${formatWeekend(weekend)}.`}
         url={`${siteUrl}${canonical}`}
         items={weekendEvents.map((event) => ({
           name: event.title,
@@ -92,7 +93,7 @@ export default async function WeekendEventsPage() {
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              Eventos este fim de semana no Montijo
+              Eventos este fim de semana {TERRA.in}
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
@@ -118,8 +119,8 @@ export default async function WeekendEventsPage() {
 
             <p className="mt-2 text-sm text-muted-foreground">
               {nextEvents.length > 0
-                ? "Veja abaixo o que vem a seguir ou descubra onde comer no Montijo."
-                : "Consulte novamente em breve ou descubra onde comer no Montijo."}
+                ? `Veja abaixo o que vem a seguir ou descubra onde comer ${TERRA.in}.`
+                : `Consulte novamente em breve ou descubra onde comer ${TERRA.in}.`}
             </p>
 
             <Button asChild variant="outline" className="mt-6">

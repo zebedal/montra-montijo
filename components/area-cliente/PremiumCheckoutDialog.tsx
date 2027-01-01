@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
+import { TERRA } from "@/lib/terra";
 
 type PremiumStatusResponse =
   | {
@@ -254,7 +255,7 @@ export default function PremiumCheckoutDialog() {
 
                   <DialogDescription className="mx-auto max-w-sm text-center text-primary-foreground/80">
                     A subscrição foi ativada com sucesso. O seu negócio passa
-                    agora a beneficiar de maior visibilidade na Montra Montijo.
+                    agora a beneficiar de maior visibilidade na {TERRA.siteName}.
                   </DialogDescription>
                 </DialogHeader>
               </div>

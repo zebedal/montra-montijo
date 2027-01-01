@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { TERRA } from "@/lib/terra";
 
 /**
  * A Montra está no regime de isenção de IVA (artigo 53.º do CIVA). Se passar ao
@@ -136,7 +137,7 @@ export function buildInvoiceReceipt({
       },
       items: [
         {
-          name: `Montra Montijo ${planLabel}`,
+          name: `${TERRA.siteName} ${planLabel}`,
           description: period
             ? `${service} (${periodFormatter.format(period.start * 1000)} a ${periodFormatter.format(period.end * 1000)})`
             : service,

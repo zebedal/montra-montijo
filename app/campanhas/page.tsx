@@ -36,32 +36,33 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { getCampaignPrimaryCta } from "@/lib/business-plan";
+import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
-  title: "Campanhas para promover negócios no Montijo",
+  title: `Campanhas para promover negócios ${TERRA.in}`,
   description:
-    "Crie campanhas na Montra Montijo para divulgar ofertas, novidades e eventos, chegar a clientes locais e acompanhar visualizações e cliques.",
+    `Crie campanhas na ${TERRA.siteName} para divulgar ofertas, novidades e eventos, chegar a clientes locais e acompanhar visualizações e cliques.`,
   alternates: { canonical: "/campanhas" },
   openGraph: {
-    title: "Campanhas para negócios no Montijo | Montra Montijo",
+    title: `Campanhas para negócios ${TERRA.in} | ${TERRA.siteName}`,
     description:
       "Divulgue ofertas, novidades e eventos e transforme a atenção de clientes locais em contactos, reservas e visitas.",
     url: "/campanhas",
     type: "website",
     locale: "pt_PT",
-    siteName: "Montra Montijo",
+    siteName: TERRA.siteName,
     images: [
       {
         url: "/images/default-og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Campanhas na Montra Montijo"
+        alt: `Campanhas na ${TERRA.siteName}`
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Campanhas para negócios no Montijo | Montra Montijo",
+    title: `Campanhas para negócios ${TERRA.in} | ${TERRA.siteName}`,
     description: "Divulgue ofertas, novidades e eventos junto de clientes locais.",
     images: ["/images/default-og-image.jpg"]
   },
@@ -183,7 +184,7 @@ export default async function CampaignTutorialPage() {
             <div className="max-w-3xl">
               <Badge className="border border-white/15 bg-white/10 px-4 py-2 text-white hover:bg-white/10">
                 <Megaphone className="mr-2 h-4 w-4 text-emerald-300" />
-                Campanhas Montra Montijo
+                Campanhas {TERRA.siteName}
               </Badge>
               <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                 Transforme ofertas e novidades em campanhas locais

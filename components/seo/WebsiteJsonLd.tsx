@@ -1,4 +1,5 @@
 import { serializeJsonLd } from "@/lib/json-ld";
+import { TERRA } from "@/lib/terra";
 type Props = {
   url: string;
 };
@@ -12,12 +13,12 @@ export default function WebsiteJsonLd({ url }: Props) {
 
     "@id": `${siteUrl}/#website`,
 
-    name: "Montra Montijo",
+    name: TERRA.siteName,
 
     url: siteUrl,
 
     description:
-      "Diretório do comércio local do Montijo com negócios, serviços, profissionais, contactos, áreas de atuação, moradas e horários.",
+      `Diretório do comércio local ${TERRA.of} com negócios, serviços, profissionais, contactos, áreas de atuação, moradas e horários.`,
 
     inLanguage: "pt-PT",
 

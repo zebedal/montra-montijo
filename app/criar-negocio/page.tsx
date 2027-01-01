@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
 import CreateBusinessFlow from "@/components/business/CreateBusinessFlow";
 import { parsePaidBusinessPlan } from "@/lib/business-plan";
+import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
-  title: "Divulgue o seu negócio no Montijo, grátis",
+  title: `Divulgue o seu negócio ${TERRA.in}, grátis`,
 
   description:
-    "Crie gratuitamente a página do seu negócio ou serviço na Montra Montijo e ganhe visibilidade junto de clientes locais.",
+    `Crie gratuitamente a página do seu negócio ou serviço na ${TERRA.siteName} e ganhe visibilidade junto de clientes locais.`,
 
   alternates: {
     canonical: "/criar-negocio"
   },
 
   openGraph: {
-    title: "Divulgue o seu negócio no Montijo, grátis",
+    title: `Divulgue o seu negócio ${TERRA.in}, grátis`,
     description:
-      "Crie gratuitamente a página do seu negócio ou serviço e aumente a sua visibilidade no Montijo.",
+      `Crie gratuitamente a página do seu negócio ou serviço e aumente a sua visibilidade ${TERRA.in}.`,
     url: "/criar-negocio",
     type: "website",
     locale: "pt_PT",
-    siteName: "Montra Montijo"
+    siteName: TERRA.siteName
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Divulgue o seu negócio no Montijo, grátis",
+    title: `Divulgue o seu negócio ${TERRA.in}, grátis`,
     description:
-      "Crie a página do seu negócio ou serviço e dê-lhe mais visibilidade no Montijo."
+      `Crie a página do seu negócio ou serviço e dê-lhe mais visibilidade ${TERRA.in}.`
   },
 
   robots: {

@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { verifyMonthlyReportUnsubscribeToken } from "@/lib/resend/monthlyReportPreferences";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { TERRA } from "@/lib/terra";
 import { Routes } from "@/types";
 
 export const metadata: Metadata = {
@@ -41,7 +43,7 @@ export default async function CancelMonthlyReportsPage({
             .
           </p>
           <Button asChild className="mt-8">
-            <Link href="/">Voltar à Montra Montijo</Link>
+            <Link href="/">Voltar à {TERRA.siteName}</Link>
           </Button>
         </section>
       </main>
@@ -84,8 +86,8 @@ export default async function CancelMonthlyReportsPage({
               definições da sua conta
             </Link>{" "}
             ou escrever-nos para{" "}
-            <a className="underline" href="mailto:geral@montramontijo.pt">
-              geral@montramontijo.pt
+            <a className="underline" href={`mailto:${MONTRA_EMAIL}`}>
+              {MONTRA_EMAIL}
             </a>
             .
           </p>

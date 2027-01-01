@@ -1,3 +1,5 @@
+import { TERRA } from "@/lib/terra";
+
 /** Link do WhatsApp. Acrescenta o indicativo português aos números nacionais. */
 export function getWhatsAppUrl(phone: string, message?: string | null) {
   let digits = phone.replace(/\D/g, "").replace(/^00/, "");
@@ -14,7 +16,7 @@ export function getBusinessWhatsAppUrl(phone: string, businessName: string) {
   return (
     getWhatsAppUrl(
       phone,
-      `Olá! Encontrei ${businessName} na Montra Montijo e gostaria de pedir mais informações.`
+      `Olá! Encontrei ${businessName} na ${TERRA.siteName} e gostaria de pedir mais informações.`
     ) ?? `tel:${phone}`
   );
 }

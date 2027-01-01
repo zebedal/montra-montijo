@@ -2,6 +2,7 @@ import "server-only";
 
 import { resend } from "@/lib/resend/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { MONTRA_SENDER } from "@/lib/montra-email";
 
 type Params = {
   /** Único por negócio. Inclui o id do pedido a que o email diz respeito. */
@@ -36,7 +37,7 @@ export async function sendReservedEmailOnce({
   if (reserveError) throw reserveError;
 
   const { error: sendError } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to,
     ...message
   });

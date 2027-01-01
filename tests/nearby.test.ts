@@ -8,7 +8,7 @@ import {
   getDistance,
   hasValidCoordinates,
   isNearAnyBusiness,
-  MONTIJO_CENTER,
+  TOWN_CENTER,
   searchNearby,
   sortByDistance
 } from "../lib/nearby";
@@ -22,7 +22,7 @@ test("o mapa está aberto ao público e só se esconde quando se pede", () => {
 });
 
 test("a distância é calculada em metros", () => {
-  assert.equal(getDistance(MONTIJO_CENTER, MONTIJO_CENTER), 0);
+  assert.equal(getDistance(TOWN_CENTER, TOWN_CENTER), 0);
   // Um grau de latitude tem cerca de 111,2 km.
   assert.ok(Math.abs(getDistance(at(38, -9), at(39, -9)) - 111_195) < 10);
 });
@@ -40,13 +40,13 @@ test("o mais perto vem primeiro e o plano só desempata", () => {
   const farPaid = { ...far, name: "Z", plan: "premium" as const };
 
   assert.deepEqual(
-    sortByDistance([far, farPaid, near], MONTIJO_CENTER).map(({ name }) => name),
+    sortByDistance([far, farPaid, near], TOWN_CENTER).map(({ name }) => name),
     ["Perto", "Z", "A"]
   );
 });
 
 test("Lisboa conta como longe e Pegões, na outra parte do concelho, não", () => {
-  const businesses = [MONTIJO_CENTER, at(38.683, -8.6076)];
+  const businesses = [TOWN_CENTER, at(38.683, -8.6076)];
 
   assert.equal(isNearAnyBusiness(at(38.7139, -9.1394), businesses), false);
   assert.equal(isNearAnyBusiness(at(38.6697, -8.6447), businesses), true);

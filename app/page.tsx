@@ -23,14 +23,15 @@ import type {
   CampaignCtaType,
   CampaignType
 } from "@/lib/business-campaign";
+import { TERRA } from "@/lib/terra";
 
 const homeDescription =
-  "Encontre lojas, restaurantes, empresas e serviços no Montijo. Veja contactos, moradas e horários do comércio local, sem criar conta.";
+  `Encontre lojas, restaurantes, empresas e serviços ${TERRA.in}. Veja contactos, moradas e horários do comércio local, sem criar conta.`;
 
 export const metadata: Metadata = {
   title: {
     absolute:
-      "Lojas, serviços e comércio local no Montijo | Montra Montijo"
+      `Lojas, serviços e comércio local ${TERRA.in} | ${TERRA.siteName}`
   },
 
   description: homeDescription,
@@ -40,12 +41,12 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Lojas, serviços e comércio local no Montijo",
+    title: `Lojas, serviços e comércio local ${TERRA.in}`,
     description: homeDescription,
     url: "/",
     type: "website",
     locale: "pt_PT",
-    siteName: "Montra Montijo",
+    siteName: TERRA.siteName,
     images: [
       {
         url: "/images/default-og-image.jpg",
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Lojas, serviços e comércio local no Montijo",
+    title: `Lojas, serviços e comércio local ${TERRA.in}`,
     description: homeDescription,
     images: ["/images/default-og-image.jpg"]
   },

@@ -3,25 +3,26 @@ import type { Metadata } from "next";
 import { Mail, MessageSquare } from "lucide-react";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 export const metadata: Metadata = {
   title: "Contactos",
   description:
-    "Entre em contacto com a equipa da Montra Montijo para esclarecimentos, sugestões ou questões relacionadas com a plataforma.",
+    `Entre em contacto com a equipa da ${TERRA.siteName} para esclarecimentos, sugestões ou questões relacionadas com a plataforma.`,
   alternates: {
     canonical: "/contactos"
   }
 };
 
 export default function ContactsPage() {
-  const contactEmail =
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
+  const contactEmail = MONTRA_EMAIL;
 
   return (
     <InstitutionalPage
       eyebrow="Estamos disponíveis"
       title="Contactos"
-      description="Fale connosco para esclarecer dúvidas, comunicar informação incorreta ou apresentar sugestões para a Montra Montijo."
+      description={`Fale connosco para esclarecer dúvidas, comunicar informação incorreta ou apresentar sugestões para a ${TERRA.siteName}.`}
     >
       <section className="grid gap-6 sm:grid-cols-2">
         <article className="rounded-2xl border bg-card p-6">

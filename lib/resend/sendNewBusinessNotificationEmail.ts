@@ -8,8 +8,9 @@ import {
   renderEmail
 } from "@/lib/emails/template";
 import { resend } from "@/lib/resend/server";
-import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 type Params = {
   businessName: string;
@@ -36,7 +37,7 @@ export async function sendNewBusinessNotificationEmail({
   };
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: MONTRA_EMAIL,
     subject: `Novo negócio na Montra: ${businessName}`,
     html: renderEmail({
@@ -44,7 +45,7 @@ export async function sendNewBusinessNotificationEmail({
       preheader: `${safeBusinessName} acaba de ser publicado.`,
       content: [
         emailParagraph(
-          `<strong>${safeBusinessName}</strong> acaba de ser publicado na Montra Montijo.`
+          `<strong>${safeBusinessName}</strong> acaba de ser publicado na ${TERRA.siteName}.`
         ),
         emailDetails([
           ["Plano", planLabels[plan]],
@@ -52,7 +53,7 @@ export async function sendNewBusinessNotificationEmail({
         ]),
         emailButton("Ver negócio", businessUrl)
       ].join(""),
-      footer: "Aviso interno da Montra Montijo."
+      footer: `Aviso interno da ${TERRA.siteName}.`
     })
   });
 

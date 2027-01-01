@@ -7,6 +7,9 @@ import {
   renderEmail
 } from "@/lib/emails/template";
 import { resend } from "@/lib/resend/server";
+import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_SENDER, MONTRA_EMAIL } from "@/lib/montra-email";
 
 type SendBusinessPublishedEmailParams = {
   email: string;
@@ -21,25 +24,25 @@ export async function sendBusinessPublishedEmail({
   businessSlug,
   plan
 }: SendBusinessPublishedEmailParams) {
-  const businessUrl = `https://www.montramontijo.pt/negocio/${businessSlug}`;
-  const clientAreaUrl = "https://www.montramontijo.pt/area-cliente";
+  const businessUrl = `${getSiteUrl()}/negocio/${businessSlug}`;
+  const clientAreaUrl = `${getSiteUrl()}/area-cliente`;
   const safeBusinessName = escapeHtml(businessName);
 
   const planMessage =
     plan === "premium"
       ? "O plano Premium está ativo e a página pública do seu negócio já pode ser consultada."
-      : "A página pública do seu negócio já pode ser consultada na Montra Montijo.";
+      : `A página pública do seu negócio já pode ser consultada na ${TERRA.siteName}.`;
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
-    subject: `${businessName} já está publicado na Montra Montijo`,
+    subject: `${businessName} já está publicado na ${TERRA.siteName}`,
     html: renderEmail({
       title: "O seu negócio já está publicado",
-      preheader: `${safeBusinessName} já está publicado na Montra Montijo.`,
+      preheader: `${safeBusinessName} já está publicado na ${TERRA.siteName}.`,
       content: [
         emailParagraph(
-          `O negócio <strong>${safeBusinessName}</strong> foi publicado com sucesso na Montra Montijo.`
+          `O negócio <strong>${safeBusinessName}</strong> foi publicado com sucesso na ${TERRA.siteName}.`
         ),
         emailParagraph(planMessage),
         emailButton("Ver o meu negócio", businessUrl),
@@ -51,7 +54,7 @@ export async function sendBusinessPublishedEmail({
     text: `
 O seu negócio já está publicado
 
-O negócio ${businessName} foi publicado com sucesso na Montra Montijo.
+O negócio ${businessName} foi publicado com sucesso na ${TERRA.siteName}.
 
 ${planMessage}
 
@@ -62,7 +65,7 @@ ${businessUrl}
 ${clientAreaUrl}
 
 Precisa de ajuda?
-geral@montramontijo.pt
+${MONTRA_EMAIL}
     `.trim()
   });
 

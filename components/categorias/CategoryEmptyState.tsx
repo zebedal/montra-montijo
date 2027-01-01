@@ -3,6 +3,7 @@ import { PlusCircle, Store } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Routes } from "@/types";
+import { TERRA } from "@/lib/terra";
 
 type CategoryEmptyStateProps = {
   categoryName: string;
@@ -23,8 +24,7 @@ export default function CategoryEmptyState({
         </h2>
 
         <p className="mt-3 text-muted-foreground">
-          Esta categoria ainda não tem nenhum negócio publicado na Montra
-          Montijo.
+          Esta categoria ainda não tem nenhum negócio publicado na {TERRA.siteName}.
         </p>
 
         <p className="mt-2 max-w-lg text-sm text-muted-foreground">

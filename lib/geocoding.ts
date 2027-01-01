@@ -1,3 +1,6 @@
+import { TERRA } from "@/lib/terra";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
+
 export interface GeocodedAddress {
   latitude: number;
   longitude: number;
@@ -12,8 +15,6 @@ type NominatimResult = {
     postcode?: string;
   };
 };
-
-const MONTIJO_VIEWBOX = "-9.02,38.86,-8.55,38.52";
 
 export function getStreetNumberForGeocoding(number: string) {
   const match = number.trim().match(/^\d+[a-z]?/i);
@@ -65,7 +66,7 @@ export async function geocodeAddress(
     q: address,
     countrycodes: "pt",
     addressdetails: "1",
-    viewbox: MONTIJO_VIEWBOX,
+    viewbox: TERRA.geocodingViewbox,
     bounded: "1"
   });
 
@@ -73,7 +74,7 @@ export async function geocodeAddress(
     `https://nominatim.openstreetmap.org/search?${searchParams.toString()}`,
     {
       headers: {
-        "User-Agent": "MontraMontijo/1.0 (geral@montramontijo.pt)"
+        "User-Agent": `montra-${TERRA.slug}/1.0 (${MONTRA_EMAIL})`
       },
       cache: "no-store"
     }
@@ -93,7 +94,7 @@ export async function geocodeAddress(
   /*
    * O código postal do OpenStreetMap nem sempre coincide com o dos CTT ou do
    * Google Maps, inclusive para a mesma porta. A pesquisa já está limitada ao
-   * concelho do Montijo; uma divergência entre fontes não deve invalidar uma
+   * concelho; uma divergência entre fontes não deve invalidar uma
    * morada que o Nominatim conseguiu localizar.
    */
 

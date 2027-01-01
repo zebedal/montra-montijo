@@ -1,3 +1,6 @@
+import { TERRA } from "@/lib/terra";
+import { getSiteHost } from "@/lib/site-url";
+
 export type SocialPost = {
   /** Também é o nome da imagem. Não mudes depois de publicada. */
   id: string;
@@ -63,25 +66,25 @@ export function buildCaption({
   if (network === "facebook") {
     parts.push(
       business
-        ? `Conheça este e outros negócios do Montijo: ${link}`
+        ? `Conheça este e outros negócios ${TERRA.of}: ${link}`
         : `Saiba mais: ${link}`
     );
   } else {
     if (business?.instagram) parts.push(`📍 @${business.instagram}`);
     parts.push(
       business
-        ? "Descubra outros negócios do Montijo em www.montramontijo.pt"
-        : "Saiba mais em www.montramontijo.pt"
+        ? `Descubra outros negócios ${TERRA.of} em ${getSiteHost()}`
+        : `Saiba mais em ${getSiteHost()}`
     );
   }
 
   if (business && canBeClaimed) {
     parts.push(
-      "É o dono? Esta ficha foi criada pela Montra Montijo. Pode reivindicá-la grátis e passar a geri-la."
+      `É o dono? Esta ficha foi criada pela ${TERRA.siteName}. Pode reivindicá-la grátis e passar a geri-la.`
     );
   }
 
-  parts.push("#Montijo #ComércioLocal #MontraMontijo");
+  parts.push(TERRA.hashtags);
 
   return parts.join("\n\n");
 }

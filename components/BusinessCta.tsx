@@ -11,6 +11,7 @@ import { ArrowRight, Building2, Check } from "lucide-react";
 import PageContainer from "@/components/PageContainer";
 import { Routes } from "@/types";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
+import { TERRA } from "@/lib/terra";
 
 const advantages = [
   "Página pública para o seu negócio",
@@ -67,7 +68,7 @@ export default function BusinessCta() {
               <h2 className="mt-3 max-w-3xl text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl">
                 O seu negócio merece
                 <span className="block text-green-300">
-                  ser encontrado no Montijo.
+                  ser encontrado {TERRA.in}.
                 </span>
               </h2>
 

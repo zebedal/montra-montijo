@@ -1,4 +1,5 @@
 import { compareByPlanAndName } from "@/lib/business-listing";
+import { TERRA } from "@/lib/terra";
 import type { BusinessPlan } from "@/lib/business-plan";
 import type { OpeningHourEntry } from "@/lib/business-opening-status";
 
@@ -21,11 +22,8 @@ export type NearbyBusiness = Coordinates & {
 
 export type NearbyResult<T = NearbyBusiness> = T & { distance: number };
 
-/** Praça da República: ponto de partida de quem não partilha a localização. */
-export const MONTIJO_CENTER: Coordinates = {
-  latitude: 38.7063,
-  longitude: -8.9738
-};
+/** Ponto de partida de quem não partilha a localização. */
+export const TOWN_CENTER: Coordinates = TERRA.center;
 
 /** A partir daqui, a distância já não ajuda a escolher um negócio. */
 const MAX_NEARBY_METERS = 10_000;

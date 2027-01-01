@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { buildWeeklySummaryEmail } from "@/lib/emails/weekly-summary";
-import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { getWeeklySummary } from "@/lib/queries/getWeeklySummary";
 import { resend } from "@/lib/resend/server";
 import { getSiteUrl } from "@/lib/site-url";
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     // A chave impede o Resend de enviar duas vezes se a tarefa for repetida.
     const { error } = await resend.emails.send(
       {
-        from: "Montra Montijo <geral@montramontijo.pt>",
+        from: MONTRA_SENDER,
         to: MONTRA_EMAIL,
         ...buildWeeklySummaryEmail(
           summary,

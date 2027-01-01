@@ -5,6 +5,7 @@ import {
   escapeHtml,
   renderEmail
 } from "./template";
+import { TERRA } from "@/lib/terra";
 
 type Params = {
   businessName: string;
@@ -33,7 +34,7 @@ export function buildQuoteRequestConfirmationEmail({
       preheader: `${safeBusinessName} já pode ver o seu pedido de orçamento.`,
       content: [
         emailParagraph(
-          `<strong>${safeBusinessName}</strong> já pode ver o pedido de orçamento que enviou através da Montra Montijo.`
+          `<strong>${safeBusinessName}</strong> já pode ver o pedido de orçamento que enviou através da ${TERRA.siteName}.`
         ),
         emailParagraph(nextStep),
         emailParagraph(
@@ -45,7 +46,7 @@ export function buildQuoteRequestConfirmationEmail({
     }),
     text: `O seu pedido foi enviado
 
-${businessName} já pode ver o pedido de orçamento que enviou através da Montra Montijo.
+${businessName} já pode ver o pedido de orçamento que enviou através da ${TERRA.siteName}.
 
 ${nextStep}
 

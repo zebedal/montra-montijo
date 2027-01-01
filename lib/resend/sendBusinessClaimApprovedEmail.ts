@@ -10,9 +10,10 @@ import {
   renderEmail
 } from "@/lib/emails/template";
 import { formatFreeMonthEnd } from "@/lib/free-month";
-import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { resend } from "@/lib/resend/server";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 type Params = {
   email: string;
@@ -42,12 +43,12 @@ export async function sendBusinessClaimApprovedEmail({
     : null;
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
-    subject: `Já pode gerir ${businessName} na Montra Montijo`,
+    subject: `Já pode gerir ${businessName} na ${TERRA.siteName}`,
     text: `O seu pedido foi aprovado
 
-Já pode gerir a ficha de ${businessName} na Montra Montijo. Comece por confirmar os contactos e os horários e por acrescentar fotografias.
+Já pode gerir a ficha de ${businessName} na ${TERRA.siteName}. Comece por confirmar os contactos e os horários e por acrescentar fotografias.
 ${freeMonth ? `\n${freeMonth.title}\n${freeMonth.body}\n` : ""}
 Gerir a minha ficha:
 ${editUrl}
@@ -62,7 +63,7 @@ ${MONTRA_EMAIL}`,
       preheader: `Já pode gerir a ficha de ${safeBusinessName}.`,
       content: [
         emailParagraph(
-          `Já pode gerir a ficha de <strong>${safeBusinessName}</strong> na Montra Montijo.`
+          `Já pode gerir a ficha de <strong>${safeBusinessName}</strong> na ${TERRA.siteName}.`
         ),
         emailParagraph(
           "Comece por confirmar os contactos e os horários e por acrescentar fotografias."

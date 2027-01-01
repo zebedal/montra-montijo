@@ -1,3 +1,4 @@
+import { TERRA } from "@/lib/terra";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -7,9 +8,9 @@ import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getNearbyBusinesses } from "@/lib/queries/getNearbyBusinesses";
 
 export const metadata: Metadata = {
-  title: "Negócios perto de mim no Montijo",
+  title: `Negócios perto de mim ${TERRA.in}`,
   description:
-    "Veja no mapa os negócios do Montijo mais perto de si, por categoria e por distância.",
+    `Veja no mapa os negócios ${TERRA.of} mais perto de si, por categoria e por distância.`,
   alternates: { canonical: "/perto-de-mim" }
 };
 

@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/carousel";
 import { Routes } from "@/types";
 import type { PublicBusiness } from "@/types/business";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   businesses: PublicBusiness[];
@@ -90,8 +91,7 @@ export default function FeaturedBusinesses({ businesses }: Props) {
               Negócios em destaque
             </h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">
-              Descubra espaços, serviços e experiências do comércio local do
-              Montijo.
+              Descubra espaços, serviços e experiências do comércio local {TERRA.of}.
             </p>
           </div>
 

@@ -6,6 +6,7 @@ import {
   escapeHtml,
   renderEmail
 } from "./template";
+import { TERRA } from "@/lib/terra";
 
 export type WeeklySummary = {
   periodLabel: string;
@@ -80,7 +81,7 @@ export function buildWeeklySummaryEmail(
       title: "Resumo da semana",
       preheader: `${summary.newAccounts} contas novas, ${summary.newClaims.length} fichas reclamadas e ${summary.pageViews} visitas às fichas.`,
       content: [
-        emailParagraph(`A Montra Montijo de ${summary.periodLabel}.`),
+        emailParagraph(`A ${TERRA.siteName} de ${summary.periodLabel}.`),
         hasPending ? emailPanel(`<strong>${pending}</strong>`) : "",
         hasPending ? emailButton("Analisar reivindicações", adminClaimsUrl) : "",
         emailDetails(rows.map(([label, value]) => [label, escapeHtml(value)])),
@@ -90,11 +91,11 @@ export function buildWeeklySummaryEmail(
             )
           : ""
       ].join(""),
-      footer: "Aviso interno da Montra Montijo."
+      footer: `Aviso interno da ${TERRA.siteName}.`
     }),
     text: [
       "Resumo da semana",
-      `A Montra Montijo de ${summary.periodLabel}.`,
+      `A ${TERRA.siteName} de ${summary.periodLabel}.`,
       hasPending ? `${pending}\n${adminClaimsUrl}` : "",
       rows.map(([label, value]) => `${label}: ${value}`).join("\n"),
       top.length > 0 ? `Fichas mais vistas\n${top.join("\n")}` : ""
