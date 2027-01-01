@@ -113,10 +113,52 @@ export async function publishToFacebook(
   return true;
 }
 
+/** Entrega a imagem ao Instagram e espera até poder ser publicada. */
+async function prepareInstagramImage(
+  account: string,
+  token: string,
+  params: Record<string, string>
+) {
+  const container = await graph<{ id: string }>(
+    `${account}/media`,
+    token,
+    params,
+    "POST"
+  );
+
+  // A Meta vai buscar a imagem e só depois deixa publicar.
+  for (let attempt = 0; ; attempt++) {
+    const { status_code: status } = await graph<{ status_code: string }>(
+      container.id,
+      token,
+      { fields: "status_code" }
+    );
+
+    if (status === "FINISHED") return container.id;
+
+    if (status !== "IN_PROGRESS" || attempt >= 5) {
+      throw new Error(`O Instagram não preparou a imagem (${status}).`);
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
+}
+
+/** As etiquetas ficam lado a lado, ao fundo da imagem. */
+function getUserTags(tags: string[]) {
+  return JSON.stringify(
+    tags.map((username, index) => ({
+      username,
+      x: (index + 1) / (tags.length + 1),
+      y: 0.85
+    }))
+  );
+}
+
 /** Devolve `false` se a publicação já lá estava. */
 export async function publishToInstagram(
   page: Page,
-  { caption, imageUrl }: Publication
+  { caption, imageUrl, tags = [] }: Publication & { tags?: string[] }
 ) {
   const account = page.instagram_business_account?.id;
 
@@ -133,34 +175,26 @@ export async function publishToInstagram(
 
   if (data.some((media) => isSamePost(caption, media.caption))) return false;
 
-  const container = await graph<{ id: string }>(
-    `${account}/media`,
-    token,
-    { image_url: imageUrl, caption },
-    "POST"
-  );
+  const image = { image_url: imageUrl, caption };
+  let creationId: string;
 
-  // A Meta vai buscar a imagem e só depois deixa publicar.
-  for (let attempt = 0; ; attempt++) {
-    const { status_code: status } = await graph<{ status_code: string }>(
-      container.id,
-      token,
-      { fields: "status_code" }
-    );
+  try {
+    creationId = await prepareInstagramImage(account, token, {
+      ...image,
+      ...(tags.length > 0 && { user_tags: getUserTags(tags) })
+    });
+  } catch (error) {
+    if (tags.length === 0) throw error;
 
-    if (status === "FINISHED") break;
-
-    if (status !== "IN_PROGRESS" || attempt >= 8) {
-      throw new Error(`O Instagram não preparou a imagem (${status}).`);
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    // Uma conta privada ou que mudou de nome não pode travar a publicação.
+    console.error("O Instagram recusou a imagem com etiquetas:", tags, error);
+    creationId = await prepareInstagramImage(account, token, image);
   }
 
   await graph(
     `${account}/media_publish`,
     token,
-    { creation_id: container.id },
+    { creation_id: creationId },
     "POST"
   );
 

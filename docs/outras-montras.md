@@ -27,7 +27,7 @@ Nunca passa do Montijo para outra montra:
 | Nomes antigos de localidades | `lib/business-localities.ts` |
 | Descrições das fotografias | Os ficheiros indicados em `tests/terra.test.ts` |
 | Domínio, email de contacto e Google Analytics | `lib/site-url.ts`, `lib/montra-email.ts` e os valores por omissão no código |
-| Logótipo, cores e fotografias | `public/images/`, `public/social/`, `app/globals.css` |
+| Logótipo, cores e fotografias | `public/images/`, `public/social/`, `scripts/social/imagens/`, `app/globals.css` |
 | Dados inseridos por migrações | `supabase/migrations/` |
 | Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress e Meta |
 
