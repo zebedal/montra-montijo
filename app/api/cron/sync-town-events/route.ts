@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { fetchMontijoEvents } from "@/lib/rss/events";
-import { buildEventRows } from "@/lib/rss/event-rows";
+import { buildEventRows } from "@/lib/events/event-rows";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fetchTownEvents } from "@/terra/events";
 
 export async function GET(request: NextRequest) {
   const authorization = request.headers.get("authorization");
@@ -22,14 +22,14 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const events = await fetchMontijoEvents();
+    const events = await fetchTownEvents();
 
     if (events.length === 0) {
       return NextResponse.json({
         success: true,
         received: 0,
         synchronized: 0,
-        message: "O RSS não devolveu eventos válidos."
+        message: "A agenda não devolveu eventos válidos."
       });
     }
 

@@ -20,7 +20,7 @@ As outras publicações usam ficheiros de `scripts/social/imagens/`. Só entram 
 
 ## Acrescentar uma publicação
 
-1. Junta a publicação a `lib/social/posts.ts`, com `approved: false`.
+1. Junta a publicação a `terra/posts.ts`, com `approved: false`.
 2. Cria a imagem com `npx tsx scripts/social/render-images.mjs` e vê-a antes de a mostrar. Para refazer uma, junta o `id` ao comando.
 3. Mostra o texto e a imagem ao Sérgio. Depois do sim, muda para `approved: true` e publica o site.
 

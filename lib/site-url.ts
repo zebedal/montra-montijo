@@ -1,4 +1,7 @@
-const DEFAULT_SITE_URL = "https://www.montramontijo.pt";
+import { TERRA } from "@/lib/terra";
+
+const DEFAULT_SITE_URL = TERRA.siteUrl;
+const DEFAULT_HOST = new URL(DEFAULT_SITE_URL).hostname;
 
 export function getSiteUrl() {
   const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
@@ -17,8 +20,8 @@ export function getSiteUrl() {
       return DEFAULT_SITE_URL;
     }
 
-    if (url.hostname === "montramontijo.pt") {
-      url.hostname = "www.montramontijo.pt";
+    if (`www.${url.hostname}` === DEFAULT_HOST) {
+      url.hostname = DEFAULT_HOST;
     }
 
     return url.toString().replace(/\/$/, "");

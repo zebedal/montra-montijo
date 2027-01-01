@@ -178,7 +178,7 @@ export default async function CampaignTutorialPage() {
       <FaqJsonLd items={faqItems} />
 
       <section className="relative overflow-hidden bg-emerald-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(52,211,153,0.18),transparent_34%),radial-gradient(circle_at_8%_85%,rgba(251,191,36,0.13),transparent_30%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgb(var(--tint-glow-mint)/0.18),transparent_34%),radial-gradient(circle_at_8%_85%,rgb(var(--tint-glow-amber)/0.13),transparent_30%)]" />
         <PageContainer className="relative py-16 sm:py-20 lg:py-24">
           <div className="grid items-center gap-14 lg:grid-cols-[1fr_0.88fr]">
             <div className="max-w-3xl">
