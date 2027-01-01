@@ -108,7 +108,7 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 
 Em 01/01/2027, todas as migrações do repositório estavam em produção.
 
-`data_de_fim_dos_eventos` aplica-se **antes** de publicar o código, que sem ela não mostra eventos. O código anterior continua a funcionar com ela. Depois de publicar, corre `sync-montijo-events` para preencher as datas.
+`data_de_fim_dos_eventos` aplica-se **antes** de publicar o código, que sem ela não mostra eventos. O código anterior continua a funcionar com ela. Depois de publicar, corre `sync-town-events` para preencher as datas.
 
 Para uma alteração nova:
 
