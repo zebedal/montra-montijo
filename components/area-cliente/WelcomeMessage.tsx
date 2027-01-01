@@ -59,9 +59,9 @@ export default function WelcomeMessage() {
       </h2>
 
       <p className="mt-3 max-w-2xl text-pretty leading-7 text-white/85">
-        A sua conta está pronta. Tem um negócio? Veja primeiro se ele já tem
-        página na Montra. Se a encontrar, pode pedir para ficar a geri-la. Se
-        não, crie uma de graça.
+        A sua conta está pronta. Se tem um negócio, a página dele pode já
+        existir, porque a Montra criou algumas. Se a encontrar, peça para ficar
+        a geri-la. Se não, crie uma de graça.
       </p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -72,7 +72,7 @@ export default function WelcomeMessage() {
         >
           <Link href="/search">
             <Search className="size-4" />
-            Procurar o meu negócio
+            Ver se já tem página
           </Link>
         </Button>
 

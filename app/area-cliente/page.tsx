@@ -53,7 +53,7 @@ export default async function ClientAreaPage({ searchParams }: Props) {
             </div>
 
             <h2 className="mt-6 text-xl font-bold">
-              Ainda não tem nenhum negócio
+              Ainda não há negócios na sua conta
             </h2>
 
             <p className="mt-3 text-muted-foreground">
