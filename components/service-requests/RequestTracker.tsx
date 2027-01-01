@@ -16,7 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getRequestService } from "@/lib/service-request";
 import type { TrackedRequest } from "@/lib/service-request-tracking";
-import type { RequestBusinessOption } from "@/lib/service-request-routing";
+import {
+  getOtherContacts,
+  type RequestBusinessOption
+} from "@/lib/service-request-routing";
 import { cn } from "@/lib/utils";
 
 function getHeadline(
@@ -56,13 +59,13 @@ function getHeadline(
   if (summary.allDeclined) {
     return {
       title: "Desta vez, nenhum negócio pode",
-      text: "Pode ligar a outro negócio ou fechar o pedido."
+      text: "Pode ligar diretamente a um negócio ou fechar o pedido."
     };
   }
   if (isOverdue) {
     return {
       title: "Ainda ninguém respondeu",
-      text: "Já passaram 24 horas. Não espere mais: ligue a outro negócio."
+      text: "Já passaram 24 horas. Não espere mais: ligue diretamente."
     };
   }
   if (isChoosing) {
@@ -117,9 +120,10 @@ function RequestTracker({
 
   const { request, isClosed, isOverdue, summary } = data;
   const isChoosing = request.contactMode === "choose";
-  const businesses = (businessesByService[request.service] ?? [])
-    .filter(({ phone }) => phone)
-    .slice(0, 5);
+  const businesses = getOtherContacts(
+    businessesByService[request.service] ?? [],
+    data.businessIds
+  );
   const headline = isClosed
     ? {
         title: "Pedido fechado",
@@ -264,7 +268,7 @@ function RequestTracker({
             (isOverdue || summary.allDeclined) &&
             businesses.length > 0 && (
               <section className="mt-9">
-                <h2 className="text-lg font-bold">Outros contactos</h2>
+                <h2 className="text-lg font-bold">Ligue diretamente</h2>
                 <BusinessPhones businesses={businesses} />
               </section>
             )}

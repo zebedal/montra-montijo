@@ -4,7 +4,7 @@ Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. O pedido segue por email
 
 ## Estado
 
-Os pedidos já são gravados na base de dados, mas nenhum negócio é avisado: os emails ainda não são enviados. Fora do site público ficam com `is_test`, nunca aparecem em produção e deixam de abrir ao fim de 7 dias. `isServiceRequestPreviewEnabled` (`lib/service-request.ts`) esconde tudo em produção, incluindo o texto na página de planos e a entrada no sitemap.
+Os pedidos já são gravados na base de dados. Os emails estão prontos mas desligados: só saem do site público e com `SERVICE_REQUEST_EMAILS_ENABLED=true` (`areRequestEmailsEnabled`). Em develop nunca sai nenhum, mesmo com a variável ligada. Fora do site público, os pedidos ficam com `is_test`, nunca aparecem em produção e deixam de abrir ao fim de 7 dias. `isServiceRequestPreviewEnabled` (`lib/service-request.ts`) esconde tudo em produção, incluindo o texto na página de planos e a entrada no sitemap.
 
 `/fazer-pedido/demonstracao` mostra os emails. É só para experimentar e deve sair no lançamento.
 
@@ -32,14 +32,32 @@ Os pedidos já são gravados na base de dados, mas nenhum negócio é avisado: o
 
 Na versão de teste, um serviço sem donos pode receber pedidos com os negócios criados pela Montra, que aparecem na conta de administração. Quem faz o pedido recebe também um link para o abrir como o primeiro negócio.
 
+## Emails
+
+| Quando | Para quem | `email_type` |
+| --- | --- | --- |
+| O pedido segue | Cada negócio com dono | `service_request_new:<pedido>` |
+| O pedido segue, ou a pessoa junta o email | Quem pediu | `service_request_confirmation:<pedido>` |
+| Primeira resposta positiva | Quem pediu | `service_request_reply:<pedido>` |
+| A pessoa escolhe um negócio | Esse negócio | `service_request_chosen:<pedido>` |
+| 24 horas sem resposta positiva | Quem pediu | `service_request_follow_up:<pedido>` |
+| Dois dias, se não fechou | Quem pediu | `service_request_resolved:<pedido>` |
+
+Os textos estão em `lib/emails/service-request.ts`, as horas e os limites em `lib/service-request-notifications.ts` e o envio em `lib/resend/sendServiceRequestEmails.ts`.
+
+- Os dois últimos saem pela tarefa `send-service-request-emails`, às 09:00 e às 18:00 UTC: o das 24 horas pode demorar até 39. A tarefa confirma o estado do pedido nesse momento e repete os outros emails que tenham falhado. A página do pedido mostra os contactos logo às 24 horas.
+- O plano grátis do Resend envia 100 emails por dia, contando os de registo e pagamento. Os pedidos param nos 80, e os avisos a negócios nos 60. Os avisos que ficarem por enviar seguem na tarefa seguinte, se o pedido ainda não tiver 24 horas. Se o limite começar a ser atingido, é altura de rever o plano do Resend.
+- Cada pessoa recebe no máximo 10 por dia, para ninguém encher a caixa de outra.
+- Os emails para quem pediu não repetem o nome nem o texto escrito: o endereço pode ser de outra pessoa.
+- Os contactos sugeridos começam por quem ainda não recebeu o pedido (`getOtherContacts`).
+
 ## O que falta para lançar
 
-1. Envio dos emails, com registo em `transactional_email_deliveries`. As tarefas da Vercel neste plano só correm uma vez por dia: para o aviso das 24 horas e o dos dois dias, agendar os emails no Resend quando o pedido segue e cancelá-los se um negócio responder (só o das 24 horas) ou a pessoa fechar o pedido (os dois).
-2. Em "Outros contactos", deixar de fora os negócios a quem o pedido já seguiu.
-3. Na homepage e nas categorias, mostrar o botão só quando houver um serviço aberto.
-4. Criar as categorias em falta (`categories: []`), para esses negócios se poderem registar. Precisa de autorização.
-5. Política de privacidade e termos: dados do pedido, partilha com os negócios e prazo de conservação.
-6. Retirar o aviso de versão de teste, a demonstração e a proteção de produção.
+1. Com autorização do Sérgio, pôr `SERVICE_REQUEST_EMAILS_ENABLED=true` na Vercel, só em Production.
+2. Na homepage e nas categorias, mostrar o botão só quando houver um serviço aberto.
+3. Criar as categorias em falta (`categories: []`), para esses negócios se poderem registar. Precisa de autorização.
+4. Política de privacidade e termos: dados do pedido, partilha com os negócios e prazo de conservação.
+5. Retirar o aviso de versão de teste, a demonstração e a proteção de produção.
 
 ## Segurança
 
@@ -49,12 +67,12 @@ Os ficheiros são `lib/service-request-access.ts` (códigos e validação), `lib
 
 - **Base de dados fechada.** RLS ligado, sem políticas nem permissões para `anon` e `authenticated`. Só o servidor lê e escreve, com `admin.ts`, depois de validar quem pede.
 - **Validação repetida no servidor.** Os mesmos esquemas Zod e `getTextErrors`, com tamanho máximo do pedido e campos desconhecidos recusados. O servidor decide quem recebe: do browser só aceita os negócios a retirar.
-- **Links impossíveis de adivinhar.** Um código aleatório de 32 bytes para quem pede e outro para cada negócio. A base de dados guarda só o `sha256`. Um código de negócio não abre o lado de quem pediu, nem o contrário. Um código errado ou fora de prazo recebe sempre o mesmo 404.
+- **Links impossíveis de adivinhar.** Um código aleatório de 32 bytes para quem pede e outro para cada negócio. A base de dados guarda só o `sha256`. Os links dos emails levam o id assinado com a chave do servidor (`createEmailToken`), com o mesmo prazo: trocar a `SUPABASE_SERVICE_ROLE_KEY` invalida os que já saíram. Um código de negócio não abre o lado de quem pediu, nem o contrário. Um código errado ou fora de prazo recebe sempre o mesmo 404.
 - **O código nunca sai do browser no endereço.** Vai depois do `#`, por isso não aparece em registos do servidor nem noutros sites. As rotas recebem-no no corpo de um `POST`: abrir um link nunca altera nada. Nos emails, manter o `#`.
 - **Telefone protegido.** Só sai do servidor quando `canSeePhone` o permite. O email nunca é enviado ao negócio. Um pedido fechado não devolve nada.
 - **Área de cliente.** Cada leitura e resposta confirma que o negócio pertence à conta com sessão iniciada.
 - **Limites de envio.** 5 por hora e 15 por dia da mesma ligação (guardada em `hash`), 5 por dia do mesmo telefone ou email e 200 por dia no total. Estão em `create_service_request`, com um bloqueio para não falharem com envios simultâneos. Há também um campo escondido para robôs. Se houver abuso, juntar um teste contra robôs.
 - **Só pedidos do próprio site.** `isSameOrigin` confirma o `Origin` em todas as rotas.
 - **Fotografias.** Só JPEG confirmado pelo conteúdo, com tamanho máximo, guardado na base de dados e entregue só a quem pode ver o pedido.
-- **Dados guardados o mínimo.** `/api/cron/purge-service-requests` apaga tudo 60 dias depois do pedido (7 nos de teste) ou 30 depois de fechado. Só corre em produção. Os erros registam só o código, nunca os dados.
+- **Dados guardados o mínimo.** `/api/cron/purge-service-requests` apaga tudo 60 dias depois do pedido (7 nos de teste) ou 30 depois de fechado, e o registo dos emails ao fim de 60. Só corre em produção. Os erros registam só o código, nunca os dados.
 - **Textos.** Escapados nos emails, sem links e sem caracteres invisíveis.

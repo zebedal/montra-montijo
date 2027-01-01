@@ -4,6 +4,7 @@ import {
   createAccessToken,
   getPhotoData,
   hashAccessToken,
+  readEmailToken,
   type BusinessAction,
   type TrackingAction
 } from "@/lib/service-request-access";
@@ -12,6 +13,7 @@ import {
   parseRequestPhone,
   type ServiceRequestDraft
 } from "@/lib/service-request";
+import type { RequestEmailEvent } from "@/lib/service-request-notifications";
 import {
   canRespond,
   canSeePhone,
@@ -103,10 +105,21 @@ function toDraft(row: RequestRow, photo: string): ServiceRequestDraft {
 }
 
 export type CreatedRequest = {
+  id: string;
   token: string;
-  /** Pela ordem de `businessIds`. Só servem para os emails e para os testes. */
+  /** Pela ordem de `businessIds`. Só servem para os testes. */
   businessTokens: string[];
 };
+
+/** O resultado e, se algo mudou, o que pode dar origem a emails. */
+type Result<View> = { view: View; event: RequestEmailEvent | null };
+
+/** Assina os links dos emails. Trocar esta chave invalida os que já saíram. */
+export function getRequestSecret() {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error("Falta a chave do servidor");
+  return secret;
+}
 
 /** `null` quando esta pessoa já fez demasiados pedidos. */
 export async function createServiceRequest(
@@ -120,7 +133,7 @@ export async function createServiceRequest(
     token: createAccessToken()
   }));
 
-  const { error } = await supabaseAdmin.rpc("create_service_request", {
+  const { data, error } = await supabaseAdmin.rpc("create_service_request", {
     p_request: {
       token_hash: hashAccessToken(token),
       is_test: isTestEnvironment(),
@@ -146,7 +159,11 @@ export async function createServiceRequest(
   if (error?.message === "rate_limited") return null;
   if (error) fail("Gravar o pedido", error);
 
-  return { token, businessTokens: recipients.map((item) => item.token) };
+  return {
+    id: String(data),
+    token,
+    businessTokens: recipients.map((item) => item.token)
+  };
 }
 
 async function findRequest(column: "id" | "token_hash", value: string) {
@@ -193,16 +210,22 @@ async function getRecipients(requestId: string) {
   if (businesses.error) fail("Ler os nomes dos negócios", businesses.error);
 
   const byId = new Map(businesses.data.map((item) => [item.id, item]));
-  return rows.map((row) => toRecipient(row, byId.get(row.business_id)));
+  return {
+    recipients: rows.map((row) => toRecipient(row, byId.get(row.business_id))),
+    businessIds: rows.map((row) => row.business_id)
+  };
 }
 
 /** `null` se o código não abrir nenhum pedido. */
 export async function trackRequest(
   input: TrackingAction
-): Promise<TrackedRequest | null> {
-  const tokenHash = hashAccessToken(input.token);
-  const row = await findRequest("token_hash", tokenHash);
+): Promise<Result<TrackedRequest> | null> {
+  const signedId = readEmailToken("request", input.token, getRequestSecret());
+  const row = signedId
+    ? await findRequest("id", signedId)
+    : await findRequest("token_hash", hashAccessToken(input.token));
   if (!row) return null;
+  let event: RequestEmailEvent | null = null;
 
   if (input.action === "close" || input.action === "reopen") {
     row.closed_at = input.action === "close" ? new Date().toISOString() : null;
@@ -221,6 +244,7 @@ export async function trackRequest(
       .is("requester_email", null);
     if (error) fail("Juntar o email", error);
     row.requester_email = input.email;
+    event = { type: "email_added", requestId: row.id };
   }
 
   if (
@@ -228,25 +252,33 @@ export async function trackRequest(
     !row.closed_at &&
     row.contact_mode === "choose"
   ) {
-    const { error } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("service_request_recipients")
       .update({ chosen_at: new Date().toISOString() })
       .eq("id", input.recipientId)
       // Só um negócio deste pedido, e só se tiver mostrado interesse.
       .eq("request_id", row.id)
       .eq("response", "interested")
-      .is("chosen_at", null);
+      .is("chosen_at", null)
+      .select("id");
     if (error) fail("Escolher o negócio", error);
+    if (data.length > 0) {
+      event = {
+        type: "chosen",
+        requestId: row.id,
+        recipientId: input.recipientId
+      };
+    }
   }
 
-  const [recipients, photo] = await Promise.all([
+  const [{ recipients, businessIds }, photo] = await Promise.all([
     getRecipients(row.id),
     getPhoto(row.id)
   ]);
   const summary = summarizeRecipients(recipients);
   const hours = (Date.now() - Date.parse(row.created_at)) / 3_600_000;
 
-  return {
+  const view: TrackedRequest = {
     request: {
       ...toDraft(row, photo),
       phone: parseRequestPhone(row.requester_phone) ?? ""
@@ -256,18 +288,23 @@ export async function trackRequest(
     isOverdue:
       hours >= OVERDUE_HOURS &&
       summary.contacting.length + summary.interested.length === 0,
-    summary
+    summary,
+    businessIds
   };
+  return { view, event };
 }
 
 async function findRecipient(input: BusinessAction, userId: string | null) {
+  const signedId = input.token
+    ? readEmailToken("recipient", input.token, getRequestSecret())
+    : null;
   const query = supabaseAdmin
     .from("service_request_recipients")
     .select(RECIPIENT_COLUMNS);
   const { data, error } = await (
-    input.token
+    input.token && !signedId
       ? query.eq("token_hash", hashAccessToken(input.token))
-      : query.eq("id", input.recipientId!)
+      : query.eq("id", signedId ?? input.recipientId!)
   ).maybeSingle();
   if (error) fail("Ler o pedido do negócio", error);
   if (!data) return null;
@@ -291,12 +328,13 @@ async function findRecipient(input: BusinessAction, userId: string | null) {
 export async function openBusinessRequest(
   input: BusinessAction,
   userId: string | null
-): Promise<BusinessRequestView | null> {
+): Promise<Result<BusinessRequestView> | null> {
   const row = await findRecipient(input, userId);
   if (!row) return null;
   const request = await findRequest("id", row.request_id);
   if (!request) return null;
-  if (request.closed_at) return { isClosed: true };
+  if (request.closed_at) return { view: { isClosed: true }, event: null };
+  let event: RequestEmailEvent | null = null;
 
   const now = new Date().toISOString();
   let changes: Partial<RecipientRow> & { responded_at?: string | null } = {};
@@ -325,13 +363,18 @@ export async function openBusinessRequest(
       .eq("id", row.id);
     // Se o cliente o escolheu entretanto, a resposta já não muda.
     if (input.action === "respond") update = update.is("chosen_at", null);
-    const { error } = await update;
+    const { data, error } = await update.select("id");
     if (error) fail("Guardar a resposta", error);
-    Object.assign(row, changes);
+    if (data.length > 0) {
+      Object.assign(row, changes);
+      if (changes.response && changes.response !== "declined") {
+        event = { type: "replied", requestId: request.id, recipientId: row.id };
+      }
+    }
   }
 
   const recipient = toRecipient(row);
-  return {
+  const view: BusinessRequestView = {
     isClosed: false,
     request: toDraft(request, await getPhoto(request.id)),
     phone: canSeePhone(request.contact_mode, recipient)
@@ -342,6 +385,97 @@ export async function openBusinessRequest(
     message: row.message,
     isChosen: Boolean(row.chosen_at)
   };
+  return { view, event };
+}
+
+export type RequestForEmails = {
+  id: string;
+  createdAt: string;
+  isClosed: boolean;
+  /** Sem telefone nem email. A fotografia é só um sinal de que existe. */
+  request: ServiceRequestDraft;
+  email: string | null;
+  recipients: {
+    id: string;
+    response: RequestRecipient["response"];
+    message: string;
+    isChosen: boolean;
+    business: { id: string; name: string; userId: string | null };
+  }[];
+};
+
+/** O que os emails precisam de saber. Só para o servidor, nunca para o site. */
+export async function getRequestForEmails(
+  requestId: string
+): Promise<RequestForEmails | null> {
+  const row = await findRequest("id", requestId);
+  if (!row) return null;
+
+  const [photo, recipients] = await Promise.all([
+    supabaseAdmin
+      .from("service_request_photos")
+      .select("request_id")
+      .eq("request_id", row.id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("service_request_recipients")
+      .select(RECIPIENT_COLUMNS)
+      .eq("request_id", row.id)
+      .order("id")
+  ]);
+  if (photo.error) fail("Ler a fotografia", photo.error);
+  if (recipients.error) fail("Ler os negócios do pedido", recipients.error);
+
+  const rows = recipients.data as RecipientRow[];
+  const businesses = await supabaseAdmin
+    .from("businesses")
+    .select("id, name, user_id")
+    .in(
+      "id",
+      rows.map((item) => item.business_id)
+    );
+  if (businesses.error) fail("Ler os donos dos negócios", businesses.error);
+  const byId = new Map(businesses.data.map((item) => [item.id, item]));
+
+  return {
+    id: row.id,
+    createdAt: row.created_at,
+    isClosed: Boolean(row.closed_at),
+    request: toDraft(row, photo.data ? "sim" : ""),
+    email: row.requester_email,
+    recipients: rows.flatMap((item) => {
+      const business = byId.get(item.business_id);
+      return business
+        ? [
+            {
+              id: item.id,
+              response: item.response,
+              message: item.message,
+              isChosen: Boolean(item.chosen_at),
+              business: {
+                id: business.id as string,
+                name: business.name as string,
+                userId: business.user_id as string | null
+              }
+            }
+          ]
+        : [];
+    })
+  };
+}
+
+/** Pedidos abertos feitos desde `since`, do mais antigo ao mais recente. */
+export async function getOpenRequestIds(since: string) {
+  const { data, error } = await supabaseAdmin
+    .from("service_requests")
+    .select("id")
+    .eq("is_test", isTestEnvironment())
+    .is("closed_at", null)
+    .gt("created_at", since)
+    .order("created_at", { ascending: true })
+    .limit(500);
+  if (error) fail("Ler os pedidos abertos", error);
+  return data.map(({ id }) => id as string);
 }
 
 export type ReceivedRequest = {

@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import { getBusinessLocality } from "@/lib/business-localities";
 import { REQUEST_SERVICES } from "@/lib/service-request";
 import type { RequestBusinessOption } from "@/lib/service-request-routing";
@@ -5,9 +7,11 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Negócios visíveis de cada tipo de serviço. `null` se a leitura falhar. */
 export async function getRequestBusinesses(
-  services = REQUEST_SERVICES
+  services = REQUEST_SERVICES,
+  /** As tarefas automáticas não têm sessão: usam o acesso do servidor. */
+  client?: SupabaseClient
 ): Promise<Record<string, RequestBusinessOption[]> | null> {
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const { data, error } = await supabase
     .from("businesses")
     .select("id, name, slug, phone, city, user_id, category:categories!inner(slug)")

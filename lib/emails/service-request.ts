@@ -12,7 +12,7 @@ import {
   quoteRequestTimingLabels,
   type QuoteRequestTiming
 } from "../quote-request";
-import { getRequestTitle } from "../service-request-details";
+import { formatDetails, getRequestTitle } from "../service-request-details";
 import {
   getRequestService,
   requestCallTimeLabels,
@@ -29,10 +29,28 @@ function getServiceLabel(slug: string) {
 
 function describeRequest(request: ServiceRequestDraft) {
   const title = getRequestTitle(request);
+  const details = formatDetails(request.details);
   return emailPanel(
-    [title, request.details !== title && request.details]
+    [title, details !== title && details]
       .filter(Boolean)
       .map((text) => escapeHtml(String(text)).replaceAll("\n", "<br>"))
+      .join("<br>")
+  );
+}
+
+/**
+ * Para quem pediu. Qualquer pessoa pode escrever o email de outra no
+ * formulário: sem o texto livre, ninguém o usa para enviar mensagens alheias
+ * em nome da Montra.
+ */
+function describeOwnRequest(request: ServiceRequestDraft) {
+  return emailPanel(
+    [
+      `<strong>${getServiceLabel(request.service)}</strong>`,
+      escapeHtml(formatDetails(request.details)),
+      escapeHtml(request.locality)
+    ]
+      .filter(Boolean)
       .join("<br>")
   );
 }
@@ -48,7 +66,7 @@ export function buildServiceRequestConfirmationEmail(
       title: "Já temos o seu pedido",
       preheader: "Guarde este email para acompanhar o pedido.",
       content: [
-        describeRequest(request),
+        describeOwnRequest(request),
         emailParagraph(
           [
             "O pedido já seguiu para quem faz este serviço.",
@@ -59,7 +77,7 @@ export function buildServiceRequestConfirmationEmail(
         ),
         emailButton("Acompanhar o pedido", trackingUrl),
         emailNote(
-          "O link é só seu: quem o tiver pode ver e fechar o pedido. Quando estiver resolvido, feche-o aí."
+          "O link é só seu: quem o tiver pode ver e fechar o pedido. Se não fez este pedido, pode ignorar este email."
         )
       ].join("")
     })
@@ -136,7 +154,7 @@ export function buildServiceRequestReplyEmail(
         : "Esteja atento ao telefone.",
       content: [
         emailParagraph("Sobre o seu pedido:"),
-        describeRequest(request),
+        describeOwnRequest(request),
         message.trim()
           ? emailParagraph(
               `O negócio escreveu: “${escapeHtml(message.trim())}”`
@@ -167,7 +185,7 @@ export function buildServiceRequestResolvedEmail(
       title: "Já resolveu o seu pedido?",
       preheader: "Se sim, feche-o para os negócios deixarem de o ver.",
       content: [
-        describeRequest(request),
+        describeOwnRequest(request),
         emailParagraph(
           "Se já está resolvido, abra o pedido e carregue em “Já resolvi”. Os negócios deixam de ver o seu contacto."
         ),
@@ -210,7 +228,7 @@ export function buildServiceRequestChosenEmail(
 export type RequestAlternative = { name: string; phone: string };
 
 /**
- * Sai 24 horas depois de o pedido seguir, se a pessoa deixou email e nenhum
+ * Sai entre 24 e 39 horas depois de o pedido seguir, se a pessoa deixou email e nenhum
  * negócio respondeu "Vou contactar" ou "Tenho interesse".
  */
 export function buildServiceRequestFollowUpEmail(
@@ -219,15 +237,15 @@ export function buildServiceRequestFollowUpEmail(
   trackingUrl: string
 ) {
   return {
-    subject: "Ainda sem resposta ao seu pedido",
+    subject: "Outros contactos para o seu pedido",
     html: renderEmail({
-      title: "Ainda ninguém respondeu",
-      preheader: "Tem aqui outros contactos do mesmo serviço.",
+      title: "Ainda ninguém se mostrou disponível",
+      preheader: "Tem aqui telefones de negócios do mesmo serviço.",
       content: [
         emailParagraph(
-          "Passaram 24 horas e nenhum negócio respondeu na Montra a este pedido:"
+          "Já passaram 24 horas desde que fez este pedido:"
         ),
-        describeRequest(request),
+        describeOwnRequest(request),
         emailButton("Ver o pedido", trackingUrl),
         alternatives.length > 0
           ? emailParagraph("Pode ligar diretamente a estes negócios:") +

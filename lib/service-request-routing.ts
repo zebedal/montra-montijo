@@ -55,6 +55,20 @@ export function isServiceOpen(businesses: RequestBusinessOption[]) {
 }
 
 /**
+ * Telefones para quando ninguém responde. Se o pedido já seguiu para todos,
+ * mostra esses: vale mais ligar-lhes do que não ter a quem.
+ */
+export function getOtherContacts(
+  businesses: RequestBusinessOption[],
+  contactedIds: string[],
+  limit = 5
+) {
+  const withPhone = businesses.filter(({ phone }) => phone);
+  const others = withPhone.filter(({ id }) => !contactedIds.includes(id));
+  return (others.length > 0 ? others : withPhone).slice(0, limit);
+}
+
+/**
  * O pedido segue para todos os que têm dono, em qualquer plano. Na versão de
  * teste também pode seguir para os outros, porque nenhum recebe emails.
  */

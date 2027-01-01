@@ -184,7 +184,7 @@ function RequestDemo({ service, alternatives }: Props) {
         {tab === "seguimento" && (
           <>
             <p className="mb-5 leading-7">
-              Sai sozinho 24 horas depois de o pedido seguir, só se nenhum
+              Sai sozinho quando passam 24 horas (às 9h ou às 18h), só se nenhum
               negócio tiver respondido.
               {!hasEmail &&
                 " Este pedido não tem email, por isso a pessoa não receberia esta mensagem. Vê os mesmos contactos na página do pedido."}
