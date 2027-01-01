@@ -307,7 +307,8 @@ export default function FeaturedBusinesses({ businesses }: Props) {
 
                     <Button
                       asChild
-                      className="mt-5 rounded-full bg-emerald-950 px-5 text-white hover:bg-emerald-900"
+                      variant="highlight"
+                      className="mt-5 rounded-full px-5"
                     >
                       <Link href={Routes.PLANO_DESTAQUE}>
                         Conhecer os planos

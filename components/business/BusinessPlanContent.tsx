@@ -459,7 +459,8 @@ export default function BusinessPlanContent({
             <Button
               type="button"
               onClick={() => choosePaidPlan("featured")}
-              className="mt-auto w-full bg-primary-green hover:bg-primary-green/90"
+              variant="highlight"
+              className="mt-auto w-full"
               size="lg"
               disabled={!draftId || isSubmitting}
             >

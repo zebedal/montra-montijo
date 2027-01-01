@@ -426,7 +426,8 @@ export default function SubscriptionDialog({
                     </ul>
                     <Button
                       type="button"
-                      className="mt-5 w-full bg-brand-primary text-white hover:bg-green-700"
+                      variant="highlight"
+                      className="mt-5 w-full"
                       onClick={() => void handleActivatePlan("featured")}
                       disabled={isUpdating}
                     >
