@@ -1,17 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Plus, Search, X } from "lucide-react";
+import { X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 import { supabase } from "@/lib/supabase/client";
 import { TERRA } from "@/lib/terra";
 import { WELCOME_CLOSED_KEY } from "@/lib/welcome";
-import { Routes } from "@/types";
 
 export default function WelcomeMessage() {
   const router = useRouter();
@@ -59,42 +55,9 @@ export default function WelcomeMessage() {
       </h2>
 
       <p className="mt-3 max-w-2xl text-pretty leading-7 text-white/85">
-        A sua conta está pronta. Se tem um negócio, a página dele pode já
-        existir, porque a Montra criou algumas. Se a encontrar, peça para ficar
-        a geri-la. Se não, crie uma de graça.
+        A sua conta está pronta. Já pode adicionar o seu negócio, de graça, e
+        guardar os seus favoritos.
       </p>
-
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Button
-          asChild
-          size="lg"
-          className="bg-white text-brand-forest hover:bg-white/90"
-        >
-          <Link href="/search">
-            <Search className="size-4" />
-            Procurar página
-          </Link>
-        </Button>
-
-        <Button
-          asChild
-          size="lg"
-          variant="outline"
-          className="border-white/50 bg-transparent text-white hover:bg-white/10 hover:text-white"
-        >
-          <Link
-            href={Routes.CRIAR_NEGOCIO}
-            onClick={() =>
-              trackAnalyticsEvent("business_registration_cta_click", {
-                source: "client_area_welcome"
-              })
-            }
-          >
-            <Plus className="size-4" />
-            Criar página grátis
-          </Link>
-        </Button>
-      </div>
     </section>
   );
 }

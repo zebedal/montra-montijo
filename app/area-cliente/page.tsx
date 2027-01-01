@@ -1,4 +1,4 @@
-import { Building2 } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -62,18 +62,16 @@ export default async function ClientAreaPage({ searchParams }: Props) {
               muito mais.
             </p>
 
-            {/* As boas-vindas já têm este botão. */}
-            {!showWelcome && (
-              <Button
-                asChild
-                size="lg"
-                className="mt-6 bg-brand-primary text-white hover:bg-green-700"
-              >
-                <Link href={Routes.CRIAR_NEGOCIO}>
-                  Criar a página do meu negócio
-                </Link>
-              </Button>
-            )}
+            <Button
+              asChild
+              size="lg"
+              className="mt-6 bg-brand-primary text-white hover:bg-green-700"
+            >
+              <Link href={Routes.CRIAR_NEGOCIO}>
+                <Plus className="size-4" />
+                Adicionar negócio
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
