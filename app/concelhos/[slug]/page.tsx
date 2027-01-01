@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, MapPin } from "lucide-react";
 
-import AreaTabs from "@/components/business/AreaTabs";
 import BusinessHomeCard from "@/components/business/BusinessHomeCard";
 import PageContainer from "@/components/PageContainer";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
@@ -111,9 +110,7 @@ export default async function NeighbourPage({ params }: Props) {
         </section>
       </PageContainer>
 
-      <PageContainer className="space-y-10 pt-4">
-        <AreaTabs current={neighbour.slug} />
-
+      <PageContainer className="space-y-14 pt-8">
         {located.length > 0 ? (
           <BusinessGrid
             title={`Negócios ${neighbour.in}`}
