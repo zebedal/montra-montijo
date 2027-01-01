@@ -26,7 +26,7 @@ export type SocialPost = {
     /**
      * Fotografia real do próprio negócio, posta na ficha pelo dono: o caminho
      * em `business_images.url`. Sem negócio, um JPEG de `scripts/social/imagens`.
-     * Só as publicações de eventos dispensam fotografia.
+     * As publicações de eventos usam antes a imagem de cada evento.
      */
     photo?: string;
     /** Autor e licença da fotografia, quando a licença o exige. */
@@ -36,7 +36,16 @@ export type SocialPost = {
     /** Lado do telemóvel. Por omissão, à direita. */
     screenSide?: "left";
     /** Cartaz de agenda. Confirma cada linha na página do organizador. */
-    events?: { day: string; time: string; title: string; place: string }[];
+    events?: {
+      day: string;
+      time: string;
+      title: string;
+      place: string;
+      /** Endereço da imagem oficial deste evento. Obrigatória. */
+      image: string;
+      /** Zona da imagem a mostrar, como em `background-position`. */
+      position?: string;
+    }[];
     /** De onde vieram os eventos. */
     source?: string;
     /** Zona da fotografia a mostrar, como em `background-position`. */
