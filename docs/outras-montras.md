@@ -34,6 +34,8 @@ Nunca passa do Montijo para outra montra:
 
 As regras e os desenhos das publicações são iguais em todas as montras: os temas, a ordem, as imagens dos eventos e a identificação dos envolvidos (`docs/redes-sociais.md`, `lib/social/post.ts`, `lib/social/meta.ts` e `scripts/social/render-images.mjs`). O que muda é o conteúdo de `lib/social/posts.ts`, as fotografias e os dados de `lib/terra.ts`, incluindo a cor, a frase e a pasta das fotografias. Cada montra tem a sua app e o seu token da Meta, e cada publicação precisa de aprovação para essa terra.
 
+O limite de negócios gratuitos por conta é igual em todas as montras. Está em `lib/free-business-limit.ts`, os textos do site leem-no de lá e não precisa de migração nem de variáveis. Cada montra só tem de confirmar que `ADMIN_USER_ID` está preenchido, porque a conta da Montra fica fora do limite.
+
 Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade aberta no Montijo não fica aberta nas outras por causa disso. Atenção aos que já vêm ligados por omissão, como `NEARBY_MAP_ENABLED`.
 
 ### Proteção contra bots
