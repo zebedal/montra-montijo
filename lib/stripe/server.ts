@@ -6,5 +6,10 @@ import Stripe from "stripe";
  */
 export const stripe = new Stripe(
   process.env.STRIPE_SECRET_KEY || "chave_por_configurar",
-  { apiVersion: "2026-06-24.dahlia" }
+  {
+    apiVersion: "2026-06-24.dahlia",
+    // O cliente por omissão espera por um evento que a Cloudflare não emite e
+    // deixa todos os pedidos pendurados.
+    httpClient: Stripe.createFetchHttpClient()
+  }
 );
