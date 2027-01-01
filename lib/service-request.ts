@@ -7,7 +7,7 @@ import { normalizeText } from "@/lib/utils";
 
 /**
  * Os pedidos de serviço ainda estão em teste: são gravados, mas nenhum
- * negócio é avisado. Ficam escondidos no site público, mesmo que o código
+ * negócio é avisado (ver `areRequestEmailsEnabled`). Ficam escondidos no site público, mesmo que o código
  * chegue a `main`.
  */
 export function isServiceRequestPreviewEnabled(

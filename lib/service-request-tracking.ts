@@ -89,6 +89,8 @@ export type TrackedRequest = {
   isClosed: boolean;
   isOverdue: boolean;
   summary: ReturnType<typeof summarizeRecipients>;
+  /** A quem seguiu, para não os repetir em "Outros contactos". */
+  businessIds: string[];
 };
 
 /** O que o negócio vê. Sem `phone`, ainda não o pode ver. */

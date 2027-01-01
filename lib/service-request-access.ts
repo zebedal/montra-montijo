@@ -1,4 +1,9 @@
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual
+} from "node:crypto";
 
 import { z } from "zod";
 
@@ -13,6 +18,8 @@ import { getDetailOptions } from "@/lib/service-request-details";
 /** Só no servidor: os códigos e as verificações de quem usa um pedido. */
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+const EMAIL_TOKEN =
+  /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.([A-Za-z0-9_-]{43})$/;
 
 /** 32 bytes aleatórios: não há como adivinhar o link de um pedido. */
 export function createAccessToken() {
@@ -22,6 +29,40 @@ export function createAccessToken() {
 /** O que fica na base de dados. Do `sha256` não se volta ao código. */
 export function hashAccessToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
+}
+
+type EmailTokenKind = "request" | "recipient";
+
+/**
+ * O código dos links nos emails. A base de dados só tem o `sha256` do código
+ * original, por isso os emails que saem depois levam o id assinado com a chave
+ * do servidor. Quem lesse a base de dados não conseguia fazer um destes.
+ */
+export function createEmailToken(
+  kind: EmailTokenKind,
+  id: string,
+  secret: string
+) {
+  const signature = createHmac("sha256", secret)
+    .update(`service-request-email:${kind}:${id}`)
+    .digest("base64url");
+  return `${id}.${signature}`;
+}
+
+/** O id, só se a assinatura for a deste lado do pedido. */
+export function readEmailToken(
+  kind: EmailTokenKind,
+  token: string,
+  secret: string
+) {
+  const id = token.match(EMAIL_TOKEN)?.[1];
+  if (!id) return null;
+  const expected = Buffer.from(createEmailToken(kind, id, secret));
+  const received = Buffer.from(token);
+  return expected.length === received.length &&
+    timingSafeEqual(expected, received)
+    ? id
+    : null;
 }
 
 /** Impede um site alheio de fazer pedidos em nome de quem o visita. */
@@ -81,7 +122,10 @@ const text = (max: number) =>
     .max(max)
     .transform((value) => value.replace(HIDDEN_CHARACTERS, "").trim());
 
-export const tokenSchema = z.string().regex(TOKEN);
+export const tokenSchema = z.union([
+  z.string().regex(TOKEN),
+  z.string().regex(EMAIL_TOKEN)
+]);
 
 export const newRequestSchema = z.strictObject({
   draft: z.strictObject({

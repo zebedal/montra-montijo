@@ -1,4 +1,5 @@
 import { openBusinessRequest } from "@/lib/queries/service-requests";
+import { notifyAfterResponse } from "@/lib/resend/sendServiceRequestEmails";
 import {
   businessActionSchema,
   readJsonBody
@@ -30,6 +31,8 @@ export const POST = protectRequestRoute(async (request) => {
     userId = data.user?.id ?? null;
   }
 
-  const view = await openBusinessRequest(input, userId);
-  return view ? requestResponse(view) : requestNotFound();
+  const result = await openBusinessRequest(input, userId);
+  if (!result) return requestNotFound();
+  notifyAfterResponse(result.event);
+  return requestResponse(result.view);
 });

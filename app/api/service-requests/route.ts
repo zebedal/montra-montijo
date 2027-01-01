@@ -1,5 +1,9 @@
 import { getRequestBusinesses } from "@/lib/queries/request-businesses";
-import { createServiceRequest } from "@/lib/queries/service-requests";
+import {
+  createServiceRequest,
+  getRequestSecret
+} from "@/lib/queries/service-requests";
+import { notifyAfterResponse } from "@/lib/resend/sendServiceRequestEmails";
 import {
   getRequestService,
   isServiceRequestPreviewEnabled
@@ -65,12 +69,10 @@ export const POST = protectRequestRoute(async (request) => {
     );
   }
 
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret) throw new Error("Falta a chave do servidor");
   const created = await createServiceRequest(
     draft,
     recipients.map(({ id }) => id),
-    hashAddress(request.headers, secret)
+    hashAddress(request.headers, getRequestSecret())
   );
   if (!created) {
     return requestResponse(
@@ -79,7 +81,7 @@ export const POST = protectRequestRoute(async (request) => {
     );
   }
 
-  // No lançamento, é aqui que seguem os emails, cada um com o seu código.
+  notifyAfterResponse({ type: "created", requestId: created.id });
   return requestResponse({
     token: created.token,
     // Sem emails na versão de teste, é a única forma de abrir o outro lado.

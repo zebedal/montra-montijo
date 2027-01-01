@@ -1,4 +1,5 @@
 import { trackRequest } from "@/lib/queries/service-requests";
+import { notifyAfterResponse } from "@/lib/resend/sendServiceRequestEmails";
 import {
   readJsonBody,
   trackingActionSchema
@@ -19,6 +20,8 @@ export const POST = protectRequestRoute(async (request) => {
   );
   if (!parsed.success) return requestNotFound();
 
-  const tracked = await trackRequest(parsed.data);
-  return tracked ? requestResponse(tracked) : requestNotFound();
+  const result = await trackRequest(parsed.data);
+  if (!result) return requestNotFound();
+  notifyAfterResponse(result.event);
+  return requestResponse(result.view);
 });
