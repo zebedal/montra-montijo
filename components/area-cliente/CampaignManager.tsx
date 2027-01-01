@@ -59,6 +59,7 @@ import {
 } from "@/lib/helpers";
 import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
 import { uploadFile } from "@/lib/supabase/upload";
+import { THEME } from "@/terra/theme";
 import { Routes } from "@/types";
 import type { SubscriptionBusiness } from "@/types/business";
 
@@ -84,6 +85,17 @@ const MAX_CAMPAIGN_IMAGE_SIZE_MB = 5;
 
 function plusDays(days: number) {
   return addDaysToDate(getLisbonDate(), days);
+}
+
+function CampaignEmptyIcon() {
+  return (
+    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40">
+      <Megaphone
+        className="h-7 w-7 text-primary-green dark:text-green-400"
+        strokeWidth={1.75}
+      />
+    </div>
+  );
 }
 
 function CampaignBenefit() {
@@ -210,7 +222,7 @@ export function CampaignManager({
         <CampaignBenefit />
         <Card id="ativar-premium" className="scroll-mt-24 border-dashed">
           <CardContent className="py-16 text-center">
-            <Megaphone className="mx-auto h-10 w-10 text-muted-foreground" />
+            <CampaignEmptyIcon />
             <h2 className="mt-4 text-xl font-semibold">
               Precisa de um negócio com Plano Premium
             </h2>
@@ -334,24 +346,24 @@ export function CampaignManager({
                     ? prefersReducedMotion
                       ? {
                           boxShadow: [
-                            "0 0 0 0 rgba(22,163,74,0)",
-                            "0 0 0 4px rgba(22,163,74,0.3)",
-                            "0 0 0 0 rgba(22,163,74,0)"
+                            `0 0 0 0 rgba(${THEME.pulse},0)`,
+                            `0 0 0 4px rgba(${THEME.pulse},0.3)`,
+                            `0 0 0 0 rgba(${THEME.pulse},0)`
                           ]
                         }
                       : {
                           x: [0, -9, 8, -6, 5, -2, 0],
                           scale: [1, 1.012, 1],
                           boxShadow: [
-                            "0 0 0 0 rgba(22,163,74,0)",
-                            "0 0 0 5px rgba(22,163,74,0.3)",
-                            "0 0 0 0 rgba(22,163,74,0)"
+                            `0 0 0 0 rgba(${THEME.pulse},0)`,
+                            `0 0 0 5px rgba(${THEME.pulse},0.3)`,
+                            `0 0 0 0 rgba(${THEME.pulse},0)`
                           ]
                         }
                     : {
                         x: 0,
                         scale: 1,
-                        boxShadow: "0 0 0 0 rgba(22,163,74,0)"
+                        boxShadow: `0 0 0 0 rgba(${THEME.pulse},0)`
                       }
                 }
                 transition={{
@@ -449,7 +461,7 @@ export function CampaignManager({
       ) : (
         <Card className="border-dashed">
           <CardContent className="py-16 text-center">
-            <Megaphone className="mx-auto h-10 w-10 text-muted-foreground" />
+            <CampaignEmptyIcon />
             <h2 className="mt-4 text-xl font-semibold">
               Ainda não tem campanhas
             </h2>

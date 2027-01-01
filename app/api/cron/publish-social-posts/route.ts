@@ -15,7 +15,7 @@ import {
   getPostImageUrl,
   type SocialNetwork
 } from "@/lib/social/post";
-import { SOCIAL_POSTS } from "@/lib/social/posts";
+import { SOCIAL_POSTS } from "@/terra/posts";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;

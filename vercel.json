@@ -23,7 +23,7 @@
       "schedule": "0 7 * * *"
     },
     {
-      "path": "/api/cron/sync-montijo-events",
+      "path": "/api/cron/sync-town-events",
       "schedule": "0 5 * * *"
     },
     {

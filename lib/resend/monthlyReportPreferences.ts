@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 const TOKEN_DURATION_SECONDS = 60 * 60 * 24 * 365;
 
@@ -15,7 +16,7 @@ export function getMonthlyReportSiteUrl() {
   const siteUrl = getSiteUrl();
 
   return siteUrl.includes("localhost")
-    ? "https://www.montramontijo.pt"
+    ? TERRA.siteUrl
     : siteUrl;
 }
 

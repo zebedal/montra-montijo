@@ -8,7 +8,7 @@ import {
   getPostForDate,
   isSamePost
 } from "../lib/social/post";
-import { SOCIAL_POSTS } from "../lib/social/posts";
+import { SOCIAL_POSTS } from "../terra/posts";
 
 const siteUrl = "https://www.montramontijo.pt";
 const post = {
