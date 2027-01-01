@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
-  ArrowRight,
   CalendarDays,
   ExternalLink,
   ImagePlus,
@@ -30,6 +29,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
+import { PremiumUpgradeOptions } from "@/components/area-cliente/PremiumUpgradeOptions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -60,6 +60,7 @@ import {
 import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
 import { uploadFile } from "@/lib/supabase/upload";
 import { Routes } from "@/types";
+import type { SubscriptionBusiness } from "@/types/business";
 
 type Business = {
   id: string;
@@ -72,6 +73,8 @@ type Business = {
 
 type Props = {
   businesses: Business[];
+  /** Negócios da conta que ainda não têm o Plano Premium. */
+  upgradableBusinesses?: SubscriptionBusiness[];
   campaigns: BusinessCampaign[];
   initialBusinessId?: string;
   canPreviewHidden?: boolean;
@@ -109,6 +112,7 @@ function CampaignBenefit() {
 
 export function CampaignManager({
   businesses,
+  upgradableBusinesses = [],
   campaigns,
   initialBusinessId,
   canPreviewHidden = false
@@ -215,33 +219,10 @@ export function CampaignManager({
               ativa do Plano Premium. Este plano permite promover ofertas,
               eventos e novidades na página inicial e na página do negócio.
             </p>
-            <ol className="mx-auto mt-6 max-w-md space-y-2 text-left text-sm text-muted-foreground">
-              <li>
-                <span className="font-medium text-foreground">1.</span> Aceda à
-                sua área de cliente.
-              </li>
-              <li>
-                <span className="font-medium text-foreground">2.</span> Escolha
-                o negócio que pretende promover e abra a gestão da subscrição.
-              </li>
-              <li>
-                <span className="font-medium text-foreground">3.</span>{" "}
-                Ative ou atualize para o Plano Premium e conclua a subscrição.
-              </li>
-            </ol>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button asChild>
-                <Link href={Routes.AREA_CLIENTE}>
-                  Ir para os meus negócios
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href={Routes.PLANO_DESTAQUE}>
-                  Conhecer o Plano Premium
-                </Link>
-              </Button>
-            </div>
+            <PremiumUpgradeOptions businesses={upgradableBusinesses} />
+            <Button asChild variant="link" className="mt-4">
+              <Link href={Routes.PLANO_DESTAQUE}>Conhecer o Plano Premium</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>

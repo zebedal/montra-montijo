@@ -28,6 +28,7 @@ import {
 
 import {
   canDowngradeToFeatured,
+  canUpgradeToPremium,
   hasActiveRenewal
 } from "@/lib/stripe/subscription-status";
 import { formatFreeMonthEnd, isInFreeMonth } from "@/lib/free-month";
@@ -94,7 +95,6 @@ export default function SubscriptionDialog({
   const isPaid = business.plan !== "free" && !inFreeMonth;
   // Um plano atribuído pela Montra não tem subscrição para gerir.
   const hasSubscription = Boolean(business.stripe_subscription_id);
-  const isFeatured = business.plan === "featured";
   const cancellationScheduled = business.cancel_at_period_end === true;
 
   async function handleCancelSubscription() {
@@ -235,7 +235,7 @@ export default function SubscriptionDialog({
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
-          className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${isPaid ? "sm:max-w-lg" : "sm:max-w-2xl"}`}
+          className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${isPaid ? "sm:max-w-xl" : "sm:max-w-2xl"}`}
         >
           <DialogHeader>
             <DialogTitle>
@@ -494,7 +494,7 @@ export default function SubscriptionDialog({
               Fechar
             </Button>
 
-            {isFeatured && hasSubscription && !cancellationScheduled && (
+            {canUpgradeToPremium(business) && (
               <Button type="button" onClick={() => setUpgradeConfirmOpen(true)} disabled={isUpdating} className="bg-emerald-950 text-white hover:bg-emerald-900">
                 <BadgeCheck className="mr-2 h-4 w-4" />
                 {isUpdating ? "A atualizar..." : "Atualizar para Premium"}
