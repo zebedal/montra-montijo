@@ -88,14 +88,3 @@ export function verifyMonthlyReportUnsubscribeToken(token: string) {
     return null;
   }
 }
-
-export function hasUnsubscribedFromMonthlyReports(appMetadata: unknown) {
-  if (!appMetadata || typeof appMetadata !== "object") {
-    return false;
-  }
-
-  return (
-    "monthly_business_reports_unsubscribed" in appMetadata &&
-    appMetadata.monthly_business_reports_unsubscribed === true
-  );
-}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { hasUnsubscribedFromMonthlyReports } from "@/lib/resend/monthlyReportPreferences";
+import { hasUnsubscribedFromMonthlyReports } from "@/lib/report-subscription";
 import { sendIncompleteBusinessProfileEmailOnce } from "@/lib/resend/sendIncompleteBusinessProfileEmailOnce";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
