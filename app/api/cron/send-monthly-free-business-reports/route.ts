@@ -7,7 +7,7 @@ import {
   type MonthlyReportRecommendation
 } from "@/lib/resend/sendMonthlyFreeBusinessReportEmail";
 import { sendMonthlyFreeBusinessReportEmailOnce } from "@/lib/resend/sendMonthlyFreeBusinessReportEmailOnce";
-import { hasUnsubscribedFromMonthlyReports } from "@/lib/resend/monthlyReportPreferences";
+import { hasUnsubscribedFromMonthlyReports } from "@/lib/report-subscription";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getPrimaryCtaLabel } from "@/lib/business-primary-cta";
