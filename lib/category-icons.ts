@@ -6,6 +6,7 @@ import {
   Beef,
   BookOpen,
   Brain,
+  BrushCleaning,
   Building2,
   CalendarDays,
   Camera,
@@ -115,6 +116,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   "construcao-remodelacoes": HardHat,
   jardinagem: Trees,
   mudancas: Building2,
+  limpezas: BrushCleaning,
 
   // Comércio
   "lojas-especializadas": Store,
@@ -122,6 +124,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   roupa: Shirt,
   calcado: ShoppingBag,
   papelaria: BookOpen,
+  papelarias: BookOpen,
   oticas: Eye,
   lavandarias: Shirt,
   floristas: Flower2,
@@ -145,6 +148,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
 
   // Imobiliário
   imobiliario: Building2,
+  imobiliarias: Building2,
   arrendamento: Home,
   "mediacao-imobiliaria": Building2,
 
