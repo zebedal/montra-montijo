@@ -33,8 +33,8 @@ const BUSINESS_COLUMNS = `
 type GetPublicBusinessesOptions = {
   page?: number;
   limit?: number;
-  /** Só os negócios com um destes valores na coluna. */
-  only?: { column: "city" | "id"; values: readonly string[] };
+  /** Condições do Supabase, separadas por vírgulas: basta cumprir uma. */
+  where?: string;
 };
 
 export type GetPublicBusinessesResult = {
@@ -87,7 +87,7 @@ function normalizeCategory(
 export async function getPublicBusinesses({
   page = 1,
   limit = BUSINESSES_PER_PAGE,
-  only
+  where
 }: GetPublicBusinessesOptions = {}): Promise<GetPublicBusinessesResult> {
   const supabase = await createClient();
   const adminPreviewUserId = await getAdminPreviewUserId();
@@ -115,10 +115,10 @@ export async function getPublicBusinesses({
     .or(visibilityFilter)
     .eq("plan", "free");
 
-  if (only) {
-    paidQuery = paidQuery.in(only.column, only.values);
-    freeCountQuery = freeCountQuery.in(only.column, only.values);
-    freeQuery = freeQuery.in(only.column, only.values);
+  if (where) {
+    paidQuery = paidQuery.or(where);
+    freeCountQuery = freeCountQuery.or(where);
+    freeQuery = freeQuery.or(where);
   }
 
   // Ordenar tudo por `plan` punha o Destaque depois do Gratuito (ordem

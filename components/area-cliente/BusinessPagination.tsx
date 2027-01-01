@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { getBusinessesHref } from "@/lib/locality-filter";
 
 type Props = {
   currentPage: number;
   totalPages: number;
+  local?: string;
 };
 
 function getVisiblePages(currentPage: number, totalPages: number) {
@@ -24,14 +26,13 @@ function getVisiblePages(currentPage: number, totalPages: number) {
   return Array.from(pages).sort((a, b) => a - b);
 }
 
-function getPageHref(page: number) {
-  return page <= 1 ? "/negocios" : `/negocios?page=${page}`;
-}
-
 export default function BusinessesPagination({
   currentPage,
-  totalPages
+  totalPages,
+  local
 }: Props) {
+  const getPageHref = (page: number) => getBusinessesHref({ page, local });
+
   if (totalPages <= 1) {
     return null;
   }

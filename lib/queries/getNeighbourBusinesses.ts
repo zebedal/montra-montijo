@@ -1,4 +1,5 @@
 import type { Neighbour } from "@/lib/neighbours";
+import { inLocalities } from "@/lib/locality-filter";
 import { getPublicBusinesses } from "@/lib/queries/getPublicBusinesses";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,12 +22,12 @@ export async function getNeighbourBusinesses(neighbour: Neighbour) {
   const [located, serving] = await Promise.all([
     getPublicBusinesses({
       limit: MAX_BUSINESSES,
-      only: { column: "city", values: neighbour.localities }
+      where: inLocalities(neighbour.localities)
     }),
     ids.length > 0
       ? getPublicBusinesses({
           limit: MAX_BUSINESSES,
-          only: { column: "id", values: ids }
+          where: `id.in.(${ids.join(",")})`
         })
       : null
   ]);

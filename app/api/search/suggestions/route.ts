@@ -8,7 +8,11 @@ import {
   normalizeSearchValue,
   type CategoryRow
 } from "@/lib/search-suggestions";
-import { removePlaceName, toSingular } from "@/lib/search-query";
+import {
+  removePlaceName,
+  splitNeighbourQuery,
+  toSingular
+} from "@/lib/search-query";
 import type { BusinessPlan } from "@/lib/business-plan";
 
 type Suggestion =
@@ -46,6 +50,8 @@ export async function GET(request: Request) {
     }
 
     const supabase = await createClient();
+    const { neighbour, rest } = splitNeighbourQuery(query);
+    const searched = rest || query;
 
     const [
       businesses,
@@ -53,8 +59,9 @@ export async function GET(request: Request) {
       { data: sectorData, error: sectorsError }
     ] =
       await Promise.all([
-        searchBusinesses(query, {
-          limit: 6
+        searchBusinesses(searched, {
+          limit: 6,
+          neighbour: rest ? neighbour : undefined
         }),
 
         supabase
@@ -89,7 +96,7 @@ export async function GET(request: Request) {
 
     const sectors = sectorData ?? [];
     const categories = (categoryData ?? []) as CategoryRow[];
-    const typed = removePlaceName(query);
+    const typed = removePlaceName(searched);
     const singular = toSingular(typed);
 
     let matchedSectors = matchSectors(sectors, typed);

@@ -11,6 +11,8 @@ import {
   getNeighbourInQuery,
   NEIGHBOURS
 } from "../lib/neighbours";
+import { getBusinessesHref, getLocalityFilter } from "../lib/locality-filter";
+import { keepInNeighbour, splitNeighbourQuery } from "../lib/search-query";
 import { TERRA } from "../lib/terra";
 
 test("os concelhos vizinhos são coerentes com o resto dos dados da terra", () => {
@@ -45,4 +47,41 @@ test("a pesquisa reconhece o concelho vizinho", () => {
     );
   }
   assert.equal(getNeighbourInQuery(`cabeleireiro ${TERRA.in}`), undefined);
+});
+
+test("a pesquisa separa o que se procura do concelho vizinho", () => {
+  for (const neighbour of NEIGHBOURS) {
+    for (const place of [neighbour.in, ...neighbour.localities]) {
+      assert.deepEqual(splitNeighbourQuery(`restaurantes ${place}`), {
+        neighbour,
+        rest: "restaurantes"
+      });
+      assert.equal(splitNeighbourQuery(place).rest, "");
+    }
+
+    const rows = [
+      { id: "fora", city: TERRA.name },
+      { id: "serve", city: null },
+      { id: "la", city: neighbour.localities[0] }
+    ];
+    assert.deepEqual(
+      keepInNeighbour(rows, neighbour, new Set(["serve"])).map(({ id }) => id),
+      ["la", "serve"]
+    );
+  }
+  assert.deepEqual(splitNeighbourQuery(`café ${TERRA.in}`), {
+    rest: `café ${TERRA.in}`
+  });
+});
+
+test("o filtro por localidade mantém-se ao mudar de página", () => {
+  assert.equal(getBusinessesHref({}), "/negocios#negocios");
+  for (const { slug } of NEIGHBOURS) {
+    assert.equal(getLocalityFilter(slug)?.slug, slug);
+    assert.equal(
+      getBusinessesHref({ page: 2, local: slug }),
+      `/negocios?local=${slug}&page=2#negocios`
+    );
+  }
+  assert.equal(getLocalityFilter("outra"), undefined);
 });

@@ -20,18 +20,20 @@ import {
   BUSINESSES_PER_PAGE,
   getPublicBusinesses
 } from "@/lib/queries/getPublicBusinesses";
-import AreaTabs from "@/components/business/AreaTabs";
 import BusinessHomeCard from "@/components/business/BusinessHomeCard";
+import LocalityFilter from "@/components/business/LocalityFilter";
 import BusinessesPagination from "@/components/area-cliente/BusinessPagination";
 import PageContainer from "@/components/PageContainer";
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
-import { OF_COVERED_AREA } from "@/lib/neighbours";
+import { getBusinessesHref, getLocalityFilter } from "@/lib/locality-filter";
+import { getNeighbour, NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 import { PHOTOS } from "@/terra/photos";
 
 type SearchParams = Promise<{
   page?: string | string[];
+  local?: string | string[];
 }>;
 
 type Props = {
@@ -52,8 +54,9 @@ function parsePage(value: string | string[] | undefined) {
 export async function generateMetadata({
   searchParams
 }: Props): Promise<Metadata> {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, local } = await searchParams;
   const page = parsePage(pageParam);
+  const filter = getLocalityFilter(local);
 
   const title =
     page > 1
@@ -66,6 +69,19 @@ export async function generateMetadata({
       : `Lista de empresas, lojas, restaurantes e serviços ${TERRA.of}, com contactos, moradas e horários.`;
 
   const canonical = page > 1 ? `/negocios?page=${page}` : "/negocios";
+
+  // Para o Google, a página de um concelho vizinho é `/concelhos/<slug>`.
+  if (filter) {
+    return {
+      title: `Negócios ${filter.in}`,
+      alternates: {
+        canonical: getNeighbour(filter.slug)
+          ? `/concelhos/${filter.slug}`
+          : "/negocios"
+      },
+      robots: { index: false, follow: true }
+    };
+  }
 
   return {
     title,
@@ -92,18 +108,23 @@ export async function generateMetadata({
 }
 
 export default async function BusinessesPage({ searchParams }: Props) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, local } = await searchParams;
   const requestedPage = parsePage(pageParam);
+  const filter = getLocalityFilter(local);
+  const neighbour = filter && getNeighbour(filter.slug);
 
   const { businesses, total, page, totalPages } = await getPublicBusinesses({
     page: requestedPage,
-    limit: BUSINESSES_PER_PAGE
+    limit: BUSINESSES_PER_PAGE,
+    where: filter?.where
   });
 
   const siteUrl = getSiteUrl();
+  const allTitle =
+    NEIGHBOURS.length > 0 ? "Todos os negócios" : `Negócios ${TERRA.in}`;
 
   if (total > 0 && requestedPage > totalPages) {
-    redirect(totalPages <= 1 ? "/negocios" : `/negocios?page=${totalPages}`);
+    redirect(getBusinessesHref({ page: totalPages, local: filter?.slug }));
   }
 
   const firstResult = total === 0 ? 0 : (page - 1) * BUSINESSES_PER_PAGE + 1;
@@ -198,10 +219,12 @@ export default async function BusinessesPage({ searchParams }: Props) {
               </div>
 
               <div className="mt-10 flex flex-wrap gap-2.5 text-sm text-white/75">
-                <span className="rounded-full border border-white/12 bg-black/15 px-4 py-2 backdrop-blur-md">
-                  <strong className="text-white">{total}</strong>{" "}
-                  {total === 1 ? "negócio" : "negócios"}
-                </span>
+                {!filter && (
+                  <span className="rounded-full border border-white/12 bg-black/15 px-4 py-2 backdrop-blur-md">
+                    <strong className="text-white">{total}</strong>{" "}
+                    {total === 1 ? "negócio" : "negócios"}
+                  </span>
+                )}
                 <span className="rounded-full border border-white/12 bg-black/15 px-4 py-2 backdrop-blur-md">
                   Comércio, serviços e restauração
                 </span>
@@ -213,8 +236,9 @@ export default async function BusinessesPage({ searchParams }: Props) {
           </section>
         </PageContainer>
         <section
+          id="negocios"
           aria-labelledby="businesses-heading"
-          className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+          className="mx-auto scroll-mt-16 w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -225,20 +249,24 @@ export default async function BusinessesPage({ searchParams }: Props) {
                 id="businesses-heading"
                 className="mt-2 text-brand-section-title text-brand-ink"
               >
-                Negócios {TERRA.in}
+                {filter ? `Negócios ${filter.in}` : allTitle}
               </h2>
 
               <p className="mt-2 text-sm text-muted-foreground">
                 {total === 0
-                  ? "Ainda não existem negócios disponíveis."
+                  ? `Ainda não existem negócios ${filter?.in ?? "disponíveis"}.`
                   : total === 1
                     ? "Está disponível 1 negócio."
                     : `Estão disponíveis ${total} negócios.`}
               </p>
 
               <div className="mt-5">
-                <AreaTabs />
+                <LocalityFilter current={filter?.slug} />
               </div>
+
+              {neighbour && total > 0 && (
+                <ServingLink slug={neighbour.slug} place={neighbour.in} />
+              )}
             </div>
 
             {total > 0 && (
@@ -259,6 +287,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
               <BusinessesPagination
                 currentPage={page}
                 totalPages={totalPages}
+                local={filter?.slug}
               />
             </>
           ) : (
@@ -268,13 +297,25 @@ export default async function BusinessesPage({ searchParams }: Props) {
               </div>
 
               <h2 className="mt-5 text-xl font-semibold">
-                Ainda não existem negócios
+                {neighbour
+                  ? `Seja o primeiro negócio ${neighbour.of}`
+                  : "Ainda não existem negócios"}
               </h2>
 
               <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Os negócios publicados na {TERRA.siteName} vão aparecer nesta
-                página.
+                {neighbour
+                  ? "Crie gratuitamente a página do seu negócio e apareça aqui."
+                  : `Os negócios publicados na ${TERRA.siteName} vão aparecer nesta página.`}
               </p>
+
+              {neighbour && (
+                <>
+                  <Button asChild className="mt-6">
+                    <Link href="/criar-negocio">Adicionar o meu negócio</Link>
+                  </Button>
+                  <ServingLink slug={neighbour.slug} place={neighbour.in} />
+                </>
+              )}
             </div>
           )}
         </section>
@@ -375,5 +416,16 @@ export default async function BusinessesPage({ searchParams }: Props) {
         </section>
       </main>
     </>
+  );
+}
+
+function ServingLink({ slug, place }: { slug: string; place: string }) {
+  return (
+    <Link
+      href={`/concelhos/${slug}`}
+      className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-brand-primary hover:underline"
+    >
+      Ver também quem presta serviços {place}
+    </Link>
   );
 }
