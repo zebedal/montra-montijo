@@ -14,6 +14,9 @@ const buttonVariants = cva(
           " p-5 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-transparent dark:hover:bg-input/30",
         primary:
           "bg-primary-green text-white hover:opacity-90 aria-expanded:bg-primary-green aria-expanded:text-white",
+        // Dourado: só para aderir ao plano Destaque, no máximo um por ecrã.
+        highlight:
+          "bg-brand-gold text-brand-ink hover:bg-brand-gold/85 aria-expanded:bg-brand-gold aria-expanded:text-brand-ink",
         secondary:
           "p-5 bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

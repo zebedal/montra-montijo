@@ -196,8 +196,8 @@ export default function PlansPage() {
                       <Button
                         asChild
                         size="lg"
-                        variant={plan.premium ? "secondary" : "default"}
-                        className={plan.premium ? "w-full" : plan.featured ? "w-full bg-brand-gold text-brand-ink hover:bg-brand-gold/85" : "w-full bg-brand-forest text-white hover:bg-brand-forest/90"}
+                        variant={plan.premium ? "secondary" : plan.featured ? "highlight" : "default"}
+                        className={plan.premium || plan.featured ? "w-full" : "w-full bg-brand-forest text-white hover:bg-brand-forest/90"}
                       >
                         <Link href={plan.href}>{plan.cta}<ArrowRight className="ml-2 h-4 w-4" /></Link>
                       </Button>
