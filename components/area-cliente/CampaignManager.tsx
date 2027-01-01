@@ -87,6 +87,17 @@ function plusDays(days: number) {
   return addDaysToDate(getLisbonDate(), days);
 }
 
+function CampaignEmptyIcon() {
+  return (
+    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40">
+      <Megaphone
+        className="h-7 w-7 text-primary-green dark:text-green-400"
+        strokeWidth={1.75}
+      />
+    </div>
+  );
+}
+
 function CampaignBenefit() {
   return (
     <Card className="border-green-200 bg-green-50 dark:border-green-900/50 dark:bg-green-950/20">
@@ -211,7 +222,7 @@ export function CampaignManager({
         <CampaignBenefit />
         <Card id="ativar-premium" className="scroll-mt-24 border-dashed">
           <CardContent className="py-16 text-center">
-            <Megaphone className="mx-auto h-10 w-10 text-muted-foreground" />
+            <CampaignEmptyIcon />
             <h2 className="mt-4 text-xl font-semibold">
               Precisa de um negócio com Plano Premium
             </h2>
@@ -450,7 +461,7 @@ export function CampaignManager({
       ) : (
         <Card className="border-dashed">
           <CardContent className="py-16 text-center">
-            <Megaphone className="mx-auto h-10 w-10 text-muted-foreground" />
+            <CampaignEmptyIcon />
             <h2 className="mt-4 text-xl font-semibold">
               Ainda não tem campanhas
             </h2>
