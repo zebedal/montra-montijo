@@ -13,7 +13,11 @@ test("cada fotografia aberta tem ficheiro, autor, licença e origem", () => {
 
     assert.ok(photo);
     assert.ok(existsSync(`public${photo.src}`), photo.src);
-    assert.match(photo.sourceUrl, /pKey=\d+&focus=photo$/);
+    assert.match(
+      photo.sourceUrl,
+      /pKey=\d+&focus=photo$|^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+\.jpg$/
+    );
+    assert.ok(photo.sourceName && photo.takenIn);
     assert.ok(photo.author && photo.authorUrl);
     assert.ok(photo.license && photo.licenseUrl);
   }
