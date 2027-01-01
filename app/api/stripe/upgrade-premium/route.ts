@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { stripe } from "@/lib/stripe/server";
 import { resetPlanActivatedEmails } from "@/lib/resend/resetSubscriptionEmails";
 import { sendPlanActivatedEmailOnce } from "@/lib/resend/sendPlanActivatedEmailOnce";
+import { canUpgradeToPremium } from "@/lib/stripe/subscription-status";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
 
@@ -18,13 +19,20 @@ export async function POST(request: Request) {
 
   const { data: business } = await supabaseAdmin
     .from("businesses")
-    .select("id, plan, stripe_subscription_id")
+    .select("id, plan, stripe_subscription_id, cancel_at_period_end")
     .eq("id", businessId)
     .eq("user_id", user.id)
     .maybeSingle();
   if (!business) return NextResponse.json({ error: "Negócio não encontrado." }, { status: 404 });
-  if (business.plan !== "featured" || !business.stripe_subscription_id) {
-    return NextResponse.json({ error: "A mudança para o Premium está disponível para negócios com Plano Destaque ativo." }, { status: 409 });
+  // A página aberta pode ser anterior ao cancelamento e ainda mostrar o botão.
+  if (!canUpgradeToPremium(business)) {
+    return NextResponse.json(
+      {
+        error:
+          "Só pode passar para o Premium com o Plano Destaque ativo e a renovação ligada. Atualize a página para ver o estado do seu plano."
+      },
+      { status: 409 }
+    );
   }
 
   const price = getBusinessPlanPrice("premium");
