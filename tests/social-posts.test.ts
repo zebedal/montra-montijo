@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 
-import { buildCaption, getPostForDate, isSamePost } from "../lib/social/post";
+import {
+  buildCaption,
+  getInstagramTags,
+  getPostForDate,
+  isSamePost
+} from "../lib/social/post";
 import { SOCIAL_POSTS } from "../lib/social/posts";
 
 const siteUrl = "https://www.montramontijo.pt";
@@ -69,6 +74,39 @@ test("as publicações guardadas são válidas", () => {
 
 test("as publicações sobre negócios usam uma fotografia da própria ficha", () => {
   for (const { id, business, image } of SOCIAL_POSTS) {
-    if (business) assert.match(image.photo, /^businesses\/[^/]+\/images\//, id);
+    if (business) assert.match(image.photo ?? "", /^businesses\/[^/]+\/images\//, id);
+  }
+});
+
+test("as publicações sem negócio levam à página certa e identificam as contas", () => {
+  const event = {
+    ...post,
+    business: undefined,
+    link: "/eventos/fim-de-semana",
+    tags: ["orquestra", "camara"]
+  };
+  const caption = (network: "facebook" | "instagram") =>
+    buildCaption({ post: event, network, siteUrl, canBeClaimed: false });
+
+  assert.match(caption("facebook"), /\/eventos\/fim-de-semana\?utm_source=facebook/);
+  assert.doesNotMatch(caption("facebook"), /@/);
+  assert.match(caption("instagram"), /@orquestra @camara/);
+  assert.match(caption("instagram"), /montijo\.pt\/eventos\/fim-de-semana\n/);
+});
+
+test("não repete a mesma conta nas etiquetas", () => {
+  assert.deepEqual(getInstagramTags({ ...post, tags: ["cafeteste", "camara"] }), [
+    "cafeteste",
+    "camara"
+  ]);
+});
+
+test("as publicações sem negócio têm fotografia, ou eventos com a fonte", () => {
+  for (const item of SOCIAL_POSTS) {
+    assert.ok(getInstagramTags(item).length <= 20, item.id);
+    if (item.business) continue;
+
+    const { photo, events, source } = item.image;
+    assert.ok(events ? events.length > 0 && source : photo, item.id);
   }
 });

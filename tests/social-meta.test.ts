@@ -55,6 +55,32 @@ test("publica no Instagram depois de a imagem estar pronta", async (t) => {
   ]);
 });
 
+test("se uma etiqueta for recusada, publica sem etiquetas", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const bodies: string[] = [];
+  const responses = [
+    { data: [] },
+    { error: { message: "Conta inválida" } },
+    { id: "contentor" },
+    { status_code: "FINISHED" },
+    { id: "1" }
+  ];
+
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    if (init.method === "POST") bodies.push(decodeURIComponent(String(init.body)));
+    const body = responses.shift() as { error?: object };
+    return Response.json(body, { status: body.error ? 400 : 200 });
+  });
+
+  assert.equal(
+    await publishToInstagram(page, { ...publication, tags: ["cafeteste"] }),
+    true
+  );
+  assert.match(bodies[0], /user_tags=\[\{"username":"cafeteste","x":0\.5,"y":0\.85\}\]/);
+  assert.doesNotMatch(bodies[1], /user_tags/);
+  assert.match(bodies[2], /creation_id=contentor/);
+});
+
 test("não repete o que já foi publicado", async (t) => {
   const calls = mockMeta(t, [
     { data: [{ message: publication.caption }] },

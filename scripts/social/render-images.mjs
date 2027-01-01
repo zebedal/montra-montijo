@@ -30,9 +30,12 @@ const awning = Array.from(
 ).join("");
 
 async function html({ business, image }) {
-  const photo = business
-    ? await media(image.photo)
-    : data(`../../public/${image.photo}`, "image/jpeg");
+  const local = (name) => data(`imagens/${name}`, "image/jpeg");
+  const photo = !image.photo
+    ? null
+    : business
+      ? await media(image.photo)
+      : local(image.photo);
   const logo = image.logo ? await media(image.logo) : null;
 
   return `<!doctype html><meta charset=utf8><style>
@@ -40,7 +43,7 @@ async function html({ business, image }) {
 @font-face{font-family:A;font-weight:800;src:url(${data("fonts/archivo-latin-800-normal.woff2", "font/woff2")})}
 *{box-sizing:border-box;margin:0}
 body{width:1080px;height:1350px;overflow:hidden;position:relative;background:#fff;color:#151515;font:500 34px/1.25 A}
-.photo{position:absolute;inset:0 0 auto;height:880px;background:url(${photo}) ${image.position ?? "center"}/cover}
+.photo{position:absolute;inset:0 0 auto;height:880px;background:${photo ? `url(${photo})` : "#0a7a3b"} ${image.position ?? "center"}/cover}
 .awning{position:absolute;left:0;right:0;top:0;height:92px;display:flex;filter:drop-shadow(0 8px 10px #0006)}
 .awning i{flex:1;border-radius:0 0 60px 60px}
 .sign{position:absolute;left:56px;top:808px;max-width:968px;height:144px;display:flex;background:#151515;color:#fff}
@@ -53,11 +56,31 @@ footer{position:absolute;left:0;right:0;bottom:0;height:128px;background:#0a7a3b
 footer b{display:block;font:800 42px/1.15 A;letter-spacing:-.02em}
 footer div:last-child{background:#fff;height:128px;padding:20px 48px 0 40px}
 footer img{height:88px}
+.credit{position:absolute;left:0;top:848px;background:#000a;color:#fff;font-size:19px;line-height:32px;padding:0 14px 0 56px}
+.screen h1{top:900px;right:auto;width:470px;height:302px}
+.phone{position:absolute;right:56px;top:150px;width:470px;height:1020px;border:14px solid #151515;border-radius:58px;background:#fff top/100% auto no-repeat;box-shadow:0 14px 40px #0007}
+.left .phone{right:auto;left:56px}
+.left h1,.left .credit{left:572px}
+.left .credit{padding-left:14px}
+.agenda{background:#0a7a3b}
+.agenda h1{top:130px;height:270px;color:#fff;font-size:112px}
+.events{position:absolute;left:56px;right:56px;top:424px;height:700px;padding:0;display:flex;flex-direction:column;gap:28px}
+.events li{flex:1;display:flex;background:#fff;list-style:none}
+.events time{width:250px;flex:none;background:#151515;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:42px}
+.events time b{font:800 62px/1.1 A;letter-spacing:-.03em}
+.events div{padding:0 36px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.events div b{font:800 54px/1.06 A;letter-spacing:-.025em}
+.source{position:absolute;left:56px;top:1148px;color:#fff;font-size:28px}
+.agenda footer{background:#151515}
 </style>
-<div class=photo></div><div class=awning>${awning}</div>
+<body class="${image.events ? "agenda" : image.screen ? `screen ${image.screenSide ?? ""}` : ""}">
+${image.events ? "" : "<div class=photo></div>"}<div class=awning>${awning}</div>
+${image.credit ? `<div class=credit>${escape(image.credit)}</div>` : ""}
 ${business ? `<div class=sign>${logo ? `<img src="${logo}">` : ""}<div><b>${escape(business.name)}</b><span>${escape(image.place)}</span></div></div>` : ""}
+${image.screen ? `<div class=phone style="background-image:url(${local(image.screen)})"></div>` : ""}
+${image.events ? `<ul class=events>${image.events.map(({ day, time, title, place }) => `<li><time><b>${escape(day)}</b>${escape(time)}</time><div><b>${escape(title)}</b><span>${escape(place)}</span></div></li>`).join("")}</ul><div class=source>Fonte: ${escape(image.source)}</div>` : ""}
 <h1><span>${escape(image.headline)}</span></h1>
-<footer><div>${business ? "Descubra mais negócios do Montijo" : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
+<footer><div>${business ? "Descubra mais negócios do Montijo" : image.events ? "Veja a agenda completa em" : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
 }
 
 const only = process.argv[2];
@@ -80,7 +103,7 @@ for (const post of posts) {
       while (tooBig(element)) element.style.fontSize = `${--size}px`;
     };
     fit(".sign b", (name) => name.offsetWidth > 750);
-    fit("h1", (title) => title.firstChild.offsetHeight > 200);
+    fit("h1", (title) => title.firstChild.offsetHeight > title.clientHeight);
   });
   await page.screenshot({ path: output(post.id).pathname, type: "jpeg", quality: 88 });
   console.log(`public/social/posts/${post.id}.jpg`);

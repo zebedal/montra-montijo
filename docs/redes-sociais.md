@@ -2,9 +2,19 @@
 
 A rota `/api/cron/publish-social-posts` publica na página de Facebook e na conta de Instagram da Montra o que estiver aprovado para o dia. Corre às 17:00 e às 19:00 UTC; no plano Hobby, a Vercel pode atrasar até 59 minutos. A segunda passagem só publica o que falhou na primeira.
 
+## Temas
+
+Uma publicação por dia, no máximo. Alterna três temas:
+
+- **Negócios:** a base do calendário.
+- **Funcionalidades da Montra:** só as que já estão abertas ao público. Mostra uma captura real do site (`image.screen`) e leva à página certa (`link`).
+- **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Usa o nosso cartaz, não os cartazes nem as fotografias dos organizadores. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
+
 ## Fotografias
 
 Uma publicação sobre um negócio leva sempre uma fotografia real dele. Usa só as que o dono pôs na ficha: não servem as fichas que ainda são da Montra, nem imagens tiradas do site, do Google ou das redes do negócio. Os termos autorizam a mostrar essas imagens enquanto a ficha estiver ativa. Por isso, se o dono apagar a fotografia, a publicação não sai. Evita fotografias em que se reconheçam clientes.
+
+As outras publicações usam ficheiros de `scripts/social/imagens/`. Só entram fotografias com autor e licença conhecidos; se a licença o exigir, preenche `image.credit`. As capturas do site são feitas sem sessão iniciada, para não mostrarem dados de ninguém.
 
 ## Acrescentar uma publicação
 
@@ -28,5 +38,5 @@ Nos dias sem publicação, a rota só confirma a ligação: permissões e leitur
 
 ## Limites da Meta
 
-- **Facebook:** identificar outras páginas exige a funcionalidade Page Mentioning, que obriga a verificação da empresa e a uma aprovação da Meta. Por isso, o texto leva o nome e o link da ficha. A identificação pode ser feita à mão, depois de publicado.
-- **Instagram:** a conta indicada em `business.instagram` é identificada no texto e recebe uma notificação. As imagens têm de ser JPEG, entre 4:5 e 1.91:1.
+- **Facebook:** identificar outras páginas exige a funcionalidade Page Mentioning, que obriga a verificação da empresa e a uma aprovação da Meta. Por isso, o texto leva o nome e o link. A identificação pode ser feita à mão, depois de publicado.
+- **Instagram:** as contas em `business.instagram` e `tags` são identificadas no texto e na imagem, e recebem uma notificação. Usa só contas oficiais, confirmadas no site ou na ficha da entidade. Se a Meta recusar uma etiqueta, a publicação sai na mesma, só com o @ no texto. As imagens têm de ser JPEG, entre 4:5 e 1.91:1.
