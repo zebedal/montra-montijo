@@ -104,7 +104,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("slug, updated_at, created_at, event_date")
       .not("slug", "is", null)
       .gte(
-        "event_date",
+        "event_end_date",
         new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
       )
       .order("event_date", {

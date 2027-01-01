@@ -8,6 +8,7 @@ export type PublicEvent = {
   slug: string;
   description: string | null;
   eventDate: string;
+  eventEndDate: string;
   categories: string[];
   imageUrl: string | null;
   sourceUrl: string;
@@ -20,6 +21,7 @@ type EventRow = {
   slug: string;
   description_text: string | null;
   event_date: string;
+  event_end_date: string;
   categories: string[] | null;
   image_url: string | null;
   source_url: string;
@@ -27,7 +29,7 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS =
-  "id, title, slug, description_text, event_date, categories, image_url, source_url, source_name";
+  "id, title, slug, description_text, event_date, event_end_date, categories, image_url, source_url, source_name";
 
 function mapEvent(event: EventRow): PublicEvent {
   return {
@@ -36,6 +38,7 @@ function mapEvent(event: EventRow): PublicEvent {
     slug: event.slug,
     description: event.description_text,
     eventDate: event.event_date,
+    eventEndDate: event.event_end_date,
     categories: event.categories ?? [],
     imageUrl: event.image_url,
     sourceUrl: event.source_url,
@@ -82,8 +85,9 @@ export async function getUpcomingEvents({
         count: "exact"
       }
     )
-    .gte("event_date", queryStart)
-    .order("event_date", {
+    .gte("event_end_date", queryStart)
+    // Pelo fim, para as exposições longas não taparem os eventos mais próximos.
+    .order("event_end_date", {
       ascending: true
     })
     // Desempata eventos do mesmo dia, para não se repetirem entre páginas.
@@ -125,9 +129,9 @@ export async function getWeekendEvents({
   const { data, error } = await supabase
     .from("events")
     .select(EVENT_COLUMNS)
-    .gte("event_date", addDaysToDate(start, -1))
+    .gte("event_end_date", addDaysToDate(start, -1))
     .lt("event_date", addDaysToDate(end, 2))
-    .order("event_date", { ascending: true })
+    .order("event_end_date", { ascending: true })
     .order("id", { ascending: true });
 
   if (error) {
@@ -136,7 +140,8 @@ export async function getWeekendEvents({
   }
 
   return ((data ?? []) as EventRow[]).map(mapEvent).filter((event) => {
-    const date = getLisbonDate(new Date(event.eventDate));
-    return date >= start && date <= end;
+    const firstDay = getLisbonDate(new Date(event.eventDate));
+    const lastDay = getLisbonDate(new Date(event.eventEndDate));
+    return firstDay <= end && lastDay >= start;
   });
 }

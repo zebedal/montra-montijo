@@ -16,6 +16,7 @@ import PageContainer from "@/components/PageContainer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
+import { getEventPeriod } from "@/lib/events/event-period";
 import { getEventBySlug } from "@/lib/queries/getEventBySlug";
 import ShareButton from "@/components/business/ShareButton";
 import { getSiteUrl } from "@/lib/site-url";
@@ -172,6 +173,7 @@ export default async function EventDetailsPage({ params }: Props) {
    * enviamos apenas YYYY-MM-DD no JSON-LD.
    */
   const eventDate = getEventDateKey(event.eventDate);
+  const eventEndDate = getEventDateKey(event.eventEndDate);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -180,7 +182,7 @@ export default async function EventDetailsPage({ params }: Props) {
     description:
       event.description ?? `Evento no concelho ${TERRA.of}: ${event.title}.`,
     startDate: eventDate,
-    endDate: eventDate,
+    endDate: eventEndDate,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url: eventUrl,
@@ -254,7 +256,8 @@ export default async function EventDetailsPage({ params }: Props) {
                   <CalendarDays className="h-5 w-5 shrink-0 text-primary" />
 
                   <time dateTime={eventDate}>
-                    {formatEventDate(event.eventDate)}
+                    {getEventPeriod(event.eventDate, event.eventEndDate) ??
+                      formatEventDate(event.eventDate)}
                   </time>
                 </div>
 
