@@ -8,6 +8,7 @@ import { BusinessSpecialtyChips } from "@/components/business/BusinessSpecialtyC
 import { Badge } from "@/components/ui/badge";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
 
+import { getOpenLicensePhoto } from "@/lib/open-license-photos";
 import type { PublicBusiness } from "@/types/business";
 
 type Props = {
@@ -19,7 +20,11 @@ export default function BusinessHomeCard({
   business,
   showPremiumBadge = true
 }: Props) {
-  const cardImageUrl = business.logoUrl ?? business.imageUrl;
+  const ownImageUrl = business.logoUrl ?? business.imageUrl;
+  const openLicensePhoto = ownImageUrl
+    ? null
+    : getOpenLicensePhoto(business.slug);
+  const cardImageUrl = ownImageUrl ?? openLicensePhoto?.src;
 
   return (
     <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md">
@@ -46,6 +51,11 @@ export default function BusinessHomeCard({
             </div>
           )}
 
+          {openLicensePhoto && (
+            <span className="absolute bottom-0 right-0 rounded-tl-md bg-black/65 px-2 py-0.5 text-[11px] leading-4 text-white">
+              Foto: {openLicensePhoto.author}, {openLicensePhoto.license}
+            </span>
+          )}
           {showPremiumBadge && business.plan !== "free" && (
             <BusinessPlanBadge plan={business.plan} className="absolute left-3 top-3 py-2" />
           )}
