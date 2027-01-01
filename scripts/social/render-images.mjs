@@ -80,7 +80,11 @@ footer img{height:88px}
 .events time b{display:block;font:800 52px/1.1 A;letter-spacing:-.03em}
 .events section div{display:flex;flex-direction:column;gap:6px;font-size:27px;line-height:1.2;text-wrap:balance}
 .events section div b{font:800 38px/1.08 A;letter-spacing:-.025em}
-.agenda footer{height:112px;background:#fff;color:#151515;border-top:3px solid #151515;font-size:24px}
+.events li{position:relative;overflow:hidden;background:#151515;color:#fff}
+.events .blur{position:absolute;inset:-60px;background-size:cover;background-position:50% 100%;filter:blur(36px) brightness(.3)}
+.events figure{position:absolute;left:0;right:0;top:0;height:424px;mask-image:linear-gradient(#000 86%,#0000)}
+.events section{position:absolute;left:0;right:0;bottom:0;height:172px;text-shadow:0 2px 10px #000a}
+.agenda footer{height:112px;background:#fff;color:#151515;font-size:24px}
 .agenda footer b{font-size:34px}
 .agenda footer div:last-child{height:106px;padding:13px 56px 0 0}
 .agenda footer img{height:80px}
@@ -90,7 +94,7 @@ ${image.events ? "" : "<div class=photo></div>"}<div class=awning>${awning}</div
 ${image.credit ? `<div class=credit>${escape(image.credit)}</div>` : ""}
 ${business ? `<div class=sign>${logo ? `<img src="${logo}">` : ""}<div><b>${escape(business.name)}</b><span>${escape(image.place)}</span></div></div>` : ""}
 ${image.screen ? `<div class=phone style="background-image:url(${local(image.screen)})"></div>` : ""}
-${image.events ? `<ul class=events>${events.map((event) => `<li><figure style="background-image:url(${event.image});background-position:${event.position ?? "center"}"></figure><section><time><b>${escape(event.day)}</b>${escape(event.time)}</time><div><b>${escape(event.title)}</b><span>${escape(event.place)}</span></div></section></li>`).join("")}</ul>` : ""}
+${image.events ? `<ul class=events>${events.map((event) => `<li><div class=blur style="background-image:url(${event.image})"></div><figure style="background-image:url(${event.image});background-position:${event.position ?? "center"}"></figure><section><time><b>${escape(event.day)}</b>${escape(event.time)}</time><div><b>${escape(event.title)}</b><span>${escape(event.place)}</span></div></section></li>`).join("")}</ul>` : ""}
 <h1><span>${escape(image.headline)}</span></h1>
 <footer><div>${business ? "Descubra mais negócios do Montijo" : image.events ? `Informação e imagens: ${escape(image.source)}` : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
 }
