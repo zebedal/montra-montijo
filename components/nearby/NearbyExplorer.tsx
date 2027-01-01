@@ -48,18 +48,16 @@ type LocationStatus =
   | "denied"
   | "unavailable";
 
+// Com a localização certa não há nada a explicar: o pin diz "Está aqui".
 const statusMessages: Record<LocationStatus, string> = {
-  locating:
-    "A procurar a sua localização, que não fica guardada. Até lá, as distâncias contam a partir do centro do Montijo.",
-  located:
-    "Distâncias em linha reta, a partir de onde está. O pin azul não está no sítio certo? Arraste-o.",
-  moved: "Distâncias em linha reta, a partir do pin azul.",
-  outside:
-    "Está longe do Montijo, por isso as distâncias contam a partir do centro da cidade.",
+  locating: "A procurar a sua localização…",
+  located: "",
+  moved: "",
+  outside: "Está longe do Montijo. As distâncias contam a partir do centro da cidade.",
   denied:
-    "Sem a sua localização, as distâncias contam a partir do centro do Montijo. Permita o acesso nas definições do browser ou arraste o pin azul para o sítio onde está.",
+    "Sem a sua localização, as distâncias contam a partir do centro do Montijo.",
   unavailable:
-    "Não conseguimos saber onde está. Arraste o pin azul para o sítio certo."
+    "Não conseguimos saber onde está. As distâncias contam a partir do centro do Montijo."
 };
 
 function getOriginLabel(status: LocationStatus) {
@@ -333,11 +331,14 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
 
   return (
     <>
-      <p role="status" className="mt-2 text-sm text-muted-foreground">
+      <p
+        role="status"
+        className="mt-1 min-h-5 text-sm text-muted-foreground"
+      >
         {statusMessages[status]}
       </p>
 
-      <div role="search" className="relative mt-4 max-w-xl">
+      <div role="search" className="relative mt-2 max-w-xl">
         <Search
           aria-hidden
           className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
