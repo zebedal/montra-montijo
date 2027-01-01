@@ -1,3 +1,5 @@
+import type { Neighbour } from "@/lib/neighbours";
+
 /**
  * O nome, os lugares e as contas desta terra. Com os outros ficheiros desta
  * pasta, é tudo o que muda de uma montra para outra: ver
@@ -30,7 +32,7 @@ export const TERRA = {
 
   /** Praça da República: ponto de partida de quem não partilha a localização. */
   center: { latitude: 38.7063, longitude: -8.9738 },
-  /** Limites do concelho para procurar moradas: oeste, norte, este, sul. */
+  /** Limites do concelho e dos vizinhos para procurar moradas: oeste, norte, este, sul. */
   geocodingViewbox: "-9.02,38.86,-8.55,38.52",
 
   /** A primeira é a que aparece escolhida. */
@@ -41,6 +43,20 @@ export const TERRA = {
     "Canha",
     "Pegões"
   ],
+
+  /**
+   * Concelhos vizinhos pequenos, sem montra própria: os negócios de lá também
+   * podem criar página aqui. `[]` quando não há nenhum.
+   */
+  neighbours: [
+    {
+      slug: "alcochete",
+      name: "Alcochete",
+      of: "de Alcochete",
+      in: "em Alcochete",
+      localities: ["Alcochete", "Samouco", "São Francisco"]
+    }
+  ] as const satisfies readonly Neighbour[],
 
   /** Têm de ser iguais às linhas da tabela `service_areas`. */
   serviceAreas: [

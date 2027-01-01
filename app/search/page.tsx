@@ -14,6 +14,7 @@ import {
 import { removePlaceName } from "@/lib/search-query";
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
+import { getNeighbourInQuery } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
 type Props = {
@@ -128,6 +129,7 @@ export default async function SearchPage({ searchParams }: Props) {
     : [];
 
   const highlightQuery = removePlaceName(query);
+  const neighbour = getNeighbourInQuery(query);
   const matchedCategory = getMatchedCategory(results);
 
   return (
@@ -146,6 +148,16 @@ export default async function SearchPage({ searchParams }: Props) {
           suggestionsId="search-page-suggestions"
           className="w-full"
         />
+
+        {neighbour && (
+          <Link
+            href={`/concelhos/${neighbour.slug}`}
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            <MapPin className="size-4" />
+            Ver todos os negócios {neighbour.in}
+          </Link>
+        )}
       </div>
 
       {!query ? (

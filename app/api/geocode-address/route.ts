@@ -5,6 +5,7 @@ import {
   getStreetNumberForGeocoding
 } from "@/lib/geocoding";
 import { isBusinessLocality } from "@/lib/business-localities";
+import { getPlaceIn } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
 type AddressRequest = {
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error:
-            `Não encontrámos esta morada ${TERRA.in}. Confirme a rua e o código postal.`
+            `Não encontrámos esta morada ${getPlaceIn(city)}. Confirme a rua e o código postal.`
         },
         { status: 404 }
       );
