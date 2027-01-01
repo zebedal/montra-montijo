@@ -3,6 +3,7 @@ import "server-only";
 import {
   emailButton,
   emailDetails,
+  emailNote,
   emailPanel,
   emailParagraph,
   escapeHtml,
@@ -60,7 +61,10 @@ export async function sendQuoteRequestNotificationEmail({
           ["Quando", quoteRequestTimingLabels[timing]]
         ]),
         emailPanel(`<strong>Descrição</strong><br>${safeDescription}`),
-        emailButton("Ver pedido na área de cliente", inboxUrl)
+        emailButton("Ver pedido na área de cliente", inboxUrl),
+        emailNote(
+          "Depois de responder, carregue em «Já respondi» na área de cliente. Se o pedido continuar como novo ao fim de dois dias, enviamos um único lembrete."
+        )
       ].join("")
     })
   });

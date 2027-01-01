@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, ExternalLink, Inbox, Mail, MapPin, Phone } from "lucide-react";
+import { CalendarDays, Check, ExternalLink, Inbox, Mail, MapPin, Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -117,6 +118,16 @@ export default function QuoteRequestsInbox({ initialRequests }: Props) {
               <div><p className="text-xs uppercase tracking-wide text-muted-foreground">Quando</p><p className="mt-1">{quoteRequestTimingLabels[request.timing]}</p></div>
             </div>
             <div className="rounded-xl bg-muted/50 p-4 text-sm leading-7">{request.description}</div>
+            {request.status === "new" && (
+              <Button
+                className="w-full sm:w-auto"
+                disabled={updatingId === request.id}
+                onClick={() => updateStatus(request.id, "contacted")}
+              >
+                <Check />
+                Já respondi
+              </Button>
+            )}
             <p className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-3.5" />Recebido em {formatDate(request.created_at)}</p>
           </CardContent>
         </Card>

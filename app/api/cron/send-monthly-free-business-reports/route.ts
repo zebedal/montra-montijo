@@ -3,15 +3,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import {
   sendMonthlyFreeBusinessReportEmail,
-  type MonthlyReportInsights,
-  type MonthlyReportRecommendation
+  type MonthlyReportInsights
 } from "@/lib/resend/sendMonthlyFreeBusinessReportEmail";
 import { sendMonthlyFreeBusinessReportEmailOnce } from "@/lib/resend/sendMonthlyFreeBusinessReportEmailOnce";
+import {
+  getMonthlyReportSuggestion,
+  hasActivityToReport
+} from "@/lib/monthly-report";
 import { hasUnsubscribedFromMonthlyReports } from "@/lib/report-subscription";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getPrimaryCtaLabel } from "@/lib/business-primary-cta";
-import { TERRA } from "@/lib/terra";
 
 const BUSINESS_BATCH_SIZE = 100;
 const SEND_CONCURRENCY = 3;
@@ -342,10 +344,10 @@ function buildInsights(
   };
 }
 
-async function getBusinessProfileRecommendations(
+async function getBusinessSuggestion(
   business: FreeBusiness,
-  activity?: Awaited<ReturnType<typeof getBusinessActivity>>
-): Promise<MonthlyReportRecommendation[]> {
+  activity: Awaited<ReturnType<typeof getBusinessActivity>>
+) {
   const [imagesResult, hoursResult] = await Promise.all([
     supabaseAdmin
       .from("business_images")
@@ -373,90 +375,18 @@ async function getBusinessProfileRecommendations(
     throw new Error("Não foi possível verificar a completude do negócio.");
   }
 
-  const recommendations: MonthlyReportRecommendation[] = [];
-
-  if (
-    activity &&
-    activity.pageViews >= 5 &&
-    activity.interactions === 0
-  ) {
-    recommendations.push({
-      title: "Facilite o próximo passo",
-      description:
-        "A página recebeu visualizações, mas ainda não gerou ações. Confirme os contactos e apresente claramente como o cliente pode falar consigo.",
-      ctaLabel: "Rever contactos"
-    });
-  }
-
-  if (
-    activity?.topAction?.label === "Morada e indicações" &&
-    (imagesResult.count ?? 0) < 2
-  ) {
-    recommendations.push({
-      title: "Ajude os clientes a reconhecer o local",
-      description:
-        "A localização foi a ação mais procurada. Adicione uma fotografia da fachada ou da entrada do negócio.",
-      ctaLabel: "Adicionar fotografia"
-    });
-  }
-
-  if (
-    activity?.topAction?.label === "Instagram" ||
-    activity?.topAction?.label === "Facebook"
-  ) {
-    recommendations.push({
-      title: "Aproveite o interesse nas redes sociais",
-      description: `${activity.topAction.label} foi o canal mais procurado. Confirme que o endereço está atualizado e que o perfil apresenta informação recente.`,
-      ctaLabel: "Rever redes sociais"
-    });
-  }
-
-  if ((imagesResult.count ?? 0) === 0) {
-    recommendations.push({
-      title: "Adicione fotografias",
-      description:
-        "Mostre o espaço, os produtos ou os serviços para tornar a página mais apelativa a potenciais clientes.",
-      ctaLabel: "Adicionar fotografias"
-    });
-  }
-
-  if (!business.phone?.trim() && !business.email?.trim() && !business.website?.trim()) {
-    recommendations.push({
-      title: "Complete os contactos",
-      description:
-        "Facilite o próximo passo a potenciais clientes adicionando pelo menos uma forma de contacto.",
-      ctaLabel: "Adicionar contactos"
-    });
-  }
-
-  if (!business.is_24_hours && (hoursResult.count ?? 0) === 0) {
-    recommendations.push({
-      title: "Adicione o horário",
-      description:
-        "Indique quando está disponível para evitar que potenciais clientes desistam por falta de informação.",
-      ctaLabel: "Adicionar horário"
-    });
-  }
-
-  if ((business.description?.trim().length ?? 0) < 80) {
-    recommendations.push({
-      title: "Melhore a descrição",
-      description:
-        "Explique melhor os principais produtos ou serviços para ajudar quem ainda não conhece o negócio.",
-      ctaLabel: "Completar descrição"
-    });
-  }
-
-  if (!business.logo_url?.trim()) {
-    recommendations.push({
-      title: "Adicione o logótipo",
-      description:
-        `Um logótipo torna o perfil mais reconhecível nas listagens da ${TERRA.siteName}.`,
-      ctaLabel: "Adicionar logótipo"
-    });
-  }
-
-  return recommendations.slice(0, 2);
+  return getMonthlyReportSuggestion({
+    hasContact: [business.phone, business.email, business.website].some(
+      (contact) => contact?.trim()
+    ),
+    hasHours: business.is_24_hours || (hoursResult.count ?? 0) > 0,
+    hasLogo: Boolean(business.logo_url?.trim()),
+    images: imagesResult.count ?? 0,
+    descriptionLength: business.description?.trim().length ?? 0,
+    pageViews: activity.pageViews,
+    interactions: activity.interactions,
+    directionsClicks: activity.directionsClicks
+  });
 }
 
 async function processBusinessReport({
@@ -481,14 +411,11 @@ async function processBusinessReport({
     )
   ]);
 
-  if (activity.pageViews === 0 && activity.interactions === 0) {
+  if (!hasActivityToReport(activity.pageViews, activity.interactions)) {
     return "no_activity";
   }
 
-  const recommendations = await getBusinessProfileRecommendations(
-    business,
-    activity
-  );
+  const suggestion = await getBusinessSuggestion(business, activity);
 
   const {
     data: { user },
@@ -529,7 +456,7 @@ async function processBusinessReport({
     directionsClicks: activity.directionsClicks,
     plan: business.plan,
     insights: buildInsights(activity, previousActivity),
-    recommendations
+    suggestion
   });
 
   return result.alreadySent ? "already_sent" : "sent";
@@ -731,7 +658,7 @@ export async function POST(request: NextRequest) {
         primaryCtaLabel
       )
     ]);
-    const recommendations = await getBusinessProfileRecommendations(
+    const suggestion = await getBusinessSuggestion(
       business as FreeBusiness,
       activity
     );
@@ -747,7 +674,7 @@ export async function POST(request: NextRequest) {
       businessId: business.id,
       plan: business.plan,
       insights: buildInsights(activity, previousActivity),
-      recommendations,
+      suggestion,
       isTest: true
     });
 
@@ -767,7 +694,7 @@ export async function POST(request: NextRequest) {
         label: period.label
       },
       activity,
-      recommendations
+      suggestion
     });
   } catch (error) {
     console.error("Erro ao enviar relatório mensal de teste:", error);
