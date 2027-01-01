@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade",
@@ -20,6 +21,8 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   const contactEmail =
     process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
+  // Só entra na política quando os pedidos abrirem ao público.
+  const hasServiceRequests = areServiceRequestsEnabled();
 
   return (
     <InstitutionalPage
@@ -28,7 +31,8 @@ export default function PrivacyPolicyPage() {
       description="Esta política explica como tratamos os dados pessoais utilizados na Montra Montijo."
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização: 30 de dezembro de 2026
+        Última atualização:{" "}
+        {hasServiceRequests ? "1 de janeiro de 2027" : "30 de dezembro de 2026"}
       </p>
 
       <section className="space-y-4">
@@ -96,6 +100,13 @@ export default function PrivacyPolicyPage() {
 
           <li>negócios guardados como favoritos;</li>
 
+          {hasServiceRequests && (
+            <li>
+              dados dos pedidos de serviço: nome, telefone, email (quando
+              indicado), zona, descrição e fotografia;
+            </li>
+          )}
+
           <li>
             dados técnicos, como endereço IP, tipo de dispositivo, navegador,
             registos de segurança e informação sobre a utilização da plataforma;
@@ -158,6 +169,16 @@ export default function PrivacyPolicyPage() {
                   Execução da funcionalidade solicitada
                 </td>
               </tr>
+
+              {hasServiceRequests && (
+                <tr className="border-b">
+                  <td className="px-4 py-3">
+                    Enviar pedidos de serviço aos negócios e avisar quem pediu
+                  </td>
+
+                  <td className="px-4 py-3">Execução do serviço solicitado</td>
+                </tr>
+              )}
 
               <tr className="border-b">
                 <td className="px-4 py-3">
@@ -370,8 +391,51 @@ export default function PrivacyPolicyPage() {
         </p>
       </section>
 
+      {hasServiceRequests && (
+        <section id="pedidos-de-servico" className="scroll-mt-28 space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            10. Pedidos de serviço
+          </h2>
+
+          <p className="text-muted-foreground">
+            Quando faz um pedido, enviamo-lo aos negócios desse serviço que vê na
+            lista antes de enviar, e pode retirar os que quiser. Recebem o seu
+            nome, a zona, a descrição, a fotografia e, conforme escolher, o
+            telefone logo ou só quando os autorizar. O seu email serve para os
+            avisos sobre o pedido e não é mostrado aos negócios.
+          </p>
+
+          <p className="text-muted-foreground">
+            Cada negócio passa a ser responsável pelos dados que recebe e só os
+            deve usar para responder ao pedido. Os dados que já tiver guardado,
+            como o seu telefone, não desaparecem quando fecha o pedido na Montra.
+          </p>
+
+          <p className="text-muted-foreground">
+            Apagamos o pedido e a fotografia 60 dias depois do envio, ou 30 dias
+            depois de o fechar, se for antes. O registo dos emails enviados é
+            apagado ao fim de 60 dias. Para evitar abusos, guardamos com o pedido
+            um código calculado a partir do endereço IP, e não o próprio
+            endereço. Não inclua dados de saúde nem de outras pessoas.
+          </p>
+
+          <p className="text-muted-foreground">
+            Pode pedir que o apaguemos antes, através do email{" "}
+            <a
+              href={`mailto:${contactEmail}`}
+              className="font-medium text-primary hover:underline"
+            >
+              {contactEmail}
+            </a>
+            .
+          </p>
+        </section>
+      )}
+
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">10. Menores</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {hasServiceRequests ? 11 : 10}. Menores
+        </h2>
 
         <p className="text-muted-foreground">
           A plataforma não é especificamente dirigida a menores. Não pretendemos
@@ -382,7 +446,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
-          11. Alterações a esta política
+          {hasServiceRequests ? 12 : 11}. Alterações a esta política
         </h2>
 
         <p className="text-muted-foreground">

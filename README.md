@@ -54,7 +54,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
 | `META_ACCESS_TOKEN` | Publicação no Facebook e no Instagram. Sem ela, nada é publicado. Secreta |
 | `NEARBY_MAP_ENABLED` | Facultativa. `true` mostra "Perto de mim" no site público, `false` esconde-o em todo o lado. Sem ela, só aparece fora de produção. Ver [docs/perto-de-mim.md](docs/perto-de-mim.md) |
-| `SERVICE_REQUEST_EMAILS_ENABLED` | `true` para enviar os emails dos pedidos de serviço. Só tem efeito em produção, e só com autorização do Sérgio. Ver [docs/pedidos-de-servico.md](docs/pedidos-de-servico.md) |
+| `SERVICE_REQUESTS_ENABLED` | `true` abre os pedidos de serviço ao público e liga os emails deles. Só tem efeito em produção, e só com autorização do Sérgio. Ver [docs/pedidos-de-servico.md](docs/pedidos-de-servico.md) |
 | `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
 
 `DATABASE_URL` só é lida pela configuração do Prisma. O script de importação lê `.env`, não `.env.local`.

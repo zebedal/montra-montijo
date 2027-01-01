@@ -5,7 +5,10 @@ import ReceivedRequests from "@/components/service-requests/ReceivedRequests";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { getReceivedRequests } from "@/lib/queries/service-requests";
 import { getMyQuoteRequests } from "@/lib/queries/getMyQuoteRequests";
-import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
+import {
+  areServiceRequestsEnabled,
+  isServiceRequestTest
+} from "@/lib/service-request";
 
 export const metadata: Metadata = {
   title: "Pedidos de orçamento"
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
 export default async function QuoteRequestsPage() {
   const requests = await getMyQuoteRequests();
 
-  if (isServiceRequestPreviewEnabled()) {
+  if (areServiceRequestsEnabled()) {
     const user = await getCurrentUser();
     const serviceRequests = await getReceivedRequests(user.id);
 
@@ -31,11 +34,15 @@ export default async function QuoteRequestsPage() {
           <h2 id="service-requests-title" className="text-xl font-bold">
             Pedidos de serviço
           </h2>
-          <p className="mt-1 mb-4 text-sm text-muted-foreground">
-            Versão de teste: aqui só aparecem pedidos de experiência. Os
-            orçamentos em baixo são reais.
-          </p>
-          <ReceivedRequests requests={serviceRequests} />
+          {isServiceRequestTest() && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Versão de teste: aqui só aparecem pedidos de experiência. Os
+              orçamentos em baixo são reais.
+            </p>
+          )}
+          <div className="mt-4">
+            <ReceivedRequests requests={serviceRequests} />
+          </div>
         </section>
         <section aria-labelledby="quote-requests-title">
           <h2 id="quote-requests-title" className="mb-4 text-xl font-bold">

@@ -9,7 +9,7 @@ import {
   type TrackingAction
 } from "@/lib/service-request-access";
 import {
-  isServiceRequestPreviewEnabled,
+  isServiceRequestTest,
   parseRequestPhone,
   type ServiceRequestDraft
 } from "@/lib/service-request";
@@ -70,7 +70,7 @@ function fail(action: string, error: { code?: string } | null): never {
 }
 
 function isTestEnvironment() {
-  return isServiceRequestPreviewEnabled();
+  return isServiceRequestTest();
 }
 
 function toRecipient(

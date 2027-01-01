@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
 
 export const metadata: Metadata = {
   title: "Termos e Condições",
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   const contactEmail =
     process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
+  // Só entra nos termos quando os pedidos abrirem ao público.
+  const hasServiceRequests = areServiceRequestsEnabled();
 
   return (
     <InstitutionalPage
@@ -22,7 +25,8 @@ export default function TermsPage() {
       description="Estes termos regulam o acesso e a utilização da Montra Montijo."
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização: 14 de julho de 2026
+        Última atualização:{" "}
+        {hasServiceRequests ? "1 de janeiro de 2027" : "14 de julho de 2026"}
       </p>
 
       <section className="space-y-4">
@@ -168,9 +172,41 @@ export default function TermsPage() {
         </p>
       </section>
 
+      {hasServiceRequests && (
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            8. Pedidos de serviço
+          </h2>
+
+          <p className="text-muted-foreground">
+            Fazer um pedido é grátis e não obriga a contratar ninguém. A Montra
+            Montijo envia-o aos negócios desse serviço, mas não garante respostas
+            nem avalia os negócios. O preço, o trabalho e o pagamento são
+            combinados diretamente entre quem pede e o negócio.
+          </p>
+
+          <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
+            <li>
+              Quem pede deve indicar dados verdadeiros e os seus próprios
+              contactos, e não pode usar os pedidos para publicidade ou fins
+              ilícitos.
+            </li>
+            <li>
+              O negócio só pode usar os dados que recebe para responder a esse
+              pedido. Não os pode juntar a listas de contactos nem passar a
+              terceiros.
+            </li>
+            <li>
+              Podemos limitar ou apagar pedidos, e deixar de os enviar a um
+              negócio, quando existam indícios de abuso.
+            </li>
+          </ul>
+        </section>
+      )}
+
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
-          8. Eliminação da conta e dos negócios
+          {hasServiceRequests ? 9 : 8}. Eliminação da conta e dos negócios
         </h2>
 
         <p className="text-muted-foreground">
@@ -182,7 +218,7 @@ export default function TermsPage() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
-          9. Alterações aos termos
+          {hasServiceRequests ? 10 : 9}. Alterações aos termos
         </h2>
 
         <p className="text-muted-foreground">
@@ -193,7 +229,9 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">10. Contacto</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {hasServiceRequests ? 11 : 10}. Contacto
+        </h2>
 
         <p className="text-muted-foreground">
           Para questões relacionadas com estes termos, contacte{" "}

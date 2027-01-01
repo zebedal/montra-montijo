@@ -4,9 +4,11 @@ Uma pessoa escreve o pedido uma vez em `/fazer-pedido`. O pedido segue por email
 
 ## Estado
 
-Os pedidos já são gravados na base de dados. Os emails estão prontos mas desligados: só saem do site público e com `SERVICE_REQUEST_EMAILS_ENABLED=true` (`areRequestEmailsEnabled`). Em develop nunca sai nenhum, mesmo com a variável ligada. Fora do site público, os pedidos ficam com `is_test`, nunca aparecem em produção e deixam de abrir ao fim de 7 dias. `isServiceRequestPreviewEnabled` (`lib/service-request.ts`) esconde tudo em produção, incluindo o texto na página de planos e a entrada no sitemap.
+Está tudo pronto, mas escondido do público. O interruptor é `SERVICE_REQUESTS_ENABLED`: com `true`, só em Production na Vercel, e uma nova publicação, abre as páginas, os botões, os textos legais, a página de planos, o sitemap e os emails (`areServiceRequestsEnabled`, em `lib/service-request.ts`). Para fechar, apaga a variável e publica outra vez. **Só com autorização do Sérgio.**
 
-`/fazer-pedido/demonstracao` mostra os emails. É só para experimentar e deve sair no lançamento.
+Fora do site público, os pedidos são sempre de experiência (`isServiceRequestTest`): ficam com `is_test`, nunca aparecem em produção, deixam de abrir ao fim de 7 dias e não enviam nenhum email.
+
+`/fazer-pedido/demonstracao` mostra os emails. Só existe fora do site público, tal como os avisos "Versão de teste".
 
 ## Regras decididas
 
@@ -53,11 +55,12 @@ Os textos estão em `lib/emails/service-request.ts`, as horas e os limites em `l
 
 ## O que falta para lançar
 
-1. Com autorização do Sérgio, pôr `SERVICE_REQUEST_EMAILS_ENABLED=true` na Vercel, só em Production.
-2. Na homepage e nas categorias, mostrar o botão só quando houver um serviço aberto.
-3. Criar as categorias em falta (`categories: []`), para esses negócios se poderem registar. Precisa de autorização.
-4. Política de privacidade e termos: dados do pedido, partilha com os negócios e prazo de conservação.
-5. Retirar o aviso de versão de teste, a demonstração e a proteção de produção.
+1. Sim do Sérgio, e o código em `main`.
+2. Acertar a data de "Última atualização" na política de privacidade e nos termos com o dia do lançamento.
+3. Criar `SERVICE_REQUESTS_ENABLED=true` na Vercel, só em Production, e publicar.
+4. Fazer um pedido real a um negócio combinado, para confirmar os emails.
+
+Em 01/01/2027, só três serviços tinham negócios com dono: Limpezas, Engomar e lavandaria, Cabelo e maquilhagem. A homepage e as categorias só mostram o botão nos serviços abertos (`getOpenServices`). Faltam ainda as categorias dos tipos com `categories: []`, para esses negócios se poderem registar: precisa de autorização.
 
 ## Segurança
 

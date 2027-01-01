@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { isSameOrigin } from "@/lib/service-request-access";
 
 export function requestResponse(body: object, status = 200) {
@@ -23,7 +23,7 @@ export function protectRequestRoute(
   handler: (request: Request) => Promise<NextResponse>
 ) {
   return async (request: Request) => {
-    if (!isServiceRequestPreviewEnabled()) return requestNotFound();
+    if (!areServiceRequestsEnabled()) return requestNotFound();
     if (!isSameOrigin(request.headers)) {
       return requestResponse({ error: "Pedido não autorizado." }, 403);
     }

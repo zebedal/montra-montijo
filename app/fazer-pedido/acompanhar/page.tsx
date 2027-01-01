@@ -5,7 +5,7 @@ import PageContainer from "@/components/PageContainer";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import RequestTracker from "@/components/service-requests/RequestTracker";
 import { getRequestBusinesses } from "@/lib/queries/request-businesses";
-import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
 
 export const metadata: Metadata = {
   title: "Acompanhar o pedido",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 /** O código do pedido está depois do `#`, por isso só o browser o conhece. */
 export default async function Page() {
-  if (!isServiceRequestPreviewEnabled()) notFound();
+  if (!areServiceRequestsEnabled()) notFound();
 
   const businessesByService = await getRequestBusinesses();
 

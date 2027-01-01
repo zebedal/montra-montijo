@@ -5,17 +5,28 @@ import { QUOTE_REQUEST_TIMINGS } from "@/lib/quote-request";
 import { getTextErrors } from "@/lib/service-request-filter";
 import { normalizeText } from "@/lib/utils";
 
+type RequestEnv = {
+  SERVICE_REQUESTS_ENABLED?: string;
+  VERCEL_ENV?: string;
+  NODE_ENV?: string;
+};
+
 /**
- * Os pedidos de serviço ainda estão em teste: são gravados, mas nenhum
- * negócio é avisado (ver `areRequestEmailsEnabled`). Ficam escondidos no site público, mesmo que o código
- * chegue a `main`.
+ * Fora do site público, os pedidos são de experiência: ficam à parte, duram 7
+ * dias e não enviam emails, porque a base de dados é a de produção.
  */
-export function isServiceRequestPreviewEnabled(
-  env: { VERCEL_ENV?: string; NODE_ENV?: string } = process.env
-) {
+export function isServiceRequestTest(env: RequestEnv = process.env) {
   return env.VERCEL_ENV
     ? env.VERCEL_ENV !== "production"
     : env.NODE_ENV !== "production";
+}
+
+/**
+ * O interruptor do lançamento. No site público, os pedidos só existem com
+ * `SERVICE_REQUESTS_ENABLED=true`, que também liga os emails.
+ */
+export function areServiceRequestsEnabled(env: RequestEnv = process.env) {
+  return isServiceRequestTest(env) || env.SERVICE_REQUESTS_ENABLED === "true";
 }
 
 export const REQUEST_SERVICE_GROUPS = [

@@ -12,7 +12,8 @@ import { getRequestBusinesses } from "@/lib/queries/request-businesses";
 import {
   getRequestService,
   getServiceBusinessesLabel,
-  isServiceRequestPreviewEnabled
+  areServiceRequestsEnabled,
+  isServiceRequestTest
 } from "@/lib/service-request";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ type Props = {
 };
 
 export default async function ServiceRequestSentPage({ searchParams }: Props) {
-  if (!isServiceRequestPreviewEnabled()) notFound();
+  if (!areServiceRequestsEnabled()) notFound();
 
   const { servico, contacto } = await searchParams;
   const service = getRequestService(
@@ -83,12 +84,14 @@ export default async function ServiceRequestSentPage({ searchParams }: Props) {
 
             <TrackingLink />
 
-            <Link
-              href={`/fazer-pedido/demonstracao?servico=${service.slug}`}
-              className="mt-7 inline-block text-sm font-medium underline underline-offset-4"
-            >
-              Versão de teste: ver os emails
-            </Link>
+            {isServiceRequestTest() && (
+              <Link
+                href={`/fazer-pedido/demonstracao?servico=${service.slug}`}
+                className="mt-7 inline-block text-sm font-medium underline underline-offset-4"
+              >
+                Versão de teste: ver os emails
+              </Link>
+            )}
 
             {businesses.length > 0 && (
               <section className="mt-12">
