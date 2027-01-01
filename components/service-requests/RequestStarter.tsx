@@ -65,7 +65,7 @@ export default function RequestStarter() {
           <Button
             type="submit"
             variant="primary"
-            className="h-14 px-6 text-base font-semibold"
+            className="h-14 px-6 text-base font-semibold bg-brand-gold text-brand-ink hover:bg-brand-gold/85"
           >
             Fazer um pedido
             <ArrowRight />
