@@ -1,0 +1,31 @@
+# Dados desta terra para os skills
+
+Os skills do Claude que gerem a Montra (`voz-da-montra`, `responder-emails-montra`, `responder-comentarios-montra`, `gerir-anuncios-montra` e `publicar-redes-montra`) são iguais para todas as montras. Têm as regras, mas não o nome nem as contas da terra: leem-nos aqui, no repositório do projeto em que estão a trabalhar.
+
+Ao melhorar um skill, não escrevas nele dados de uma terra. Uma regra que só sirva para esta terra fica neste ficheiro.
+
+## Onde está cada dado
+
+| Dado | Onde |
+| --- | --- |
+| Nome da montra e da terra, com as contrações («no», «do») | `lib/terra.ts` |
+| Páginas de Facebook e Instagram | `facebookUrl` e `instagramUrl`, em `lib/terra.ts` |
+| Site | `DEFAULT_SITE_URL`, em `lib/site-url.ts` |
+| Email de contacto e remetente | `lib/montra-email.ts` |
+| Planos, preços e regras do negócio | `AGENTS.md` |
+| O que está aberto ao público | O próprio site; os interruptores `..._ENABLED` só dizem o que devia estar |
+
+Se uma página for `null`, a montra ainda não a tem: os skills não publicam nem respondem nessa rede.
+
+## Próprio do Montijo
+
+- **Como escrever o nome:** «do Montijo», em vez de «da nossa terra».
+- **Frases aprovadas:** «O comércio local faz o Montijo. Nós damos-lhe montra.», «O que é nosso, mostra-se.» e «Junte o seu negócio, é grátis.»
+- **Imagem de referência:** `campanha-facebook/design/2-praca-do-montijo-final.png`, nos ficheiros do projeto.
+- **Público dos anúncios:** 10 km à volta do Montijo, 25 anos ou mais.
+
+## Numa montra nova
+
+1. Preenche `lib/terra.ts`, `lib/site-url.ts` e `lib/montra-email.ts`.
+2. Reescreve a secção «Próprio do Montijo» com o que o dono aprovar para essa terra. As frases daqui não ficam aprovadas lá.
+3. Confirma que o projeto no Claude tem só o repositório dessa montra, para os skills não trocarem de terra.

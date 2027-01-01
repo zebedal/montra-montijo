@@ -24,6 +24,7 @@ Nunca passa do Montijo para outra montra:
 | Negócios, convites e publicações | `lib/approved-listing-invitations.ts`, `lib/social/posts.ts`, `lib/open-license-photos.ts`, `scripts/import-curated-montijo-businesses.ts` |
 | Agenda da Câmara | `lib/rss/`, `app/api/cron/sync-montijo-events/` |
 | Nome, localidades, mapa, concelhos servidos, Câmara e redes sociais | `lib/terra.ts` |
+| Frases aprovadas e público dos anúncios, para os skills do Claude | `docs/skills.md`, secção «Próprio do Montijo» |
 | Nomes antigos de localidades | `lib/business-localities.ts` |
 | Descrições das fotografias | Os ficheiros indicados em `tests/terra.test.ts` |
 | Domínio, email de contacto e Google Analytics | `lib/site-url.ts`, `lib/montra-email.ts` e os valores por omissão no código |
