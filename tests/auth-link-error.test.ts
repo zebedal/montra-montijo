@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   getAuthNotice,
   getCallbackErrorCode,
-  getResendErrorMessage
+  getAuthErrorMessage
 } from "../lib/auth/auth-link-error";
 
 test("um link expirado de registo permite pedir nova confirmação", () => {
@@ -49,8 +49,8 @@ test("o callback distingue links expirados de um acesso cancelado", () => {
 
 test("o limite de envios tem uma mensagem própria", () => {
   assert.match(
-    getResendErrorMessage("over_email_send_rate_limit"),
+    getAuthErrorMessage("over_email_send_rate_limit"),
     /Aguarde/
   );
-  assert.doesNotMatch(getResendErrorMessage(undefined), /Aguarde/);
+  assert.doesNotMatch(getAuthErrorMessage(undefined), /Aguarde/);
 });

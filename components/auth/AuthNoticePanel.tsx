@@ -6,11 +6,12 @@ import { CircleAlert, Loader2 } from "lucide-react";
 import { isAuthError } from "@supabase/supabase-js";
 import { toast } from "sonner";
 
+import { useCaptcha } from "@/components/auth/useCaptcha";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  getResendErrorMessage,
+  getAuthErrorMessage,
   type AuthNotice
 } from "@/lib/auth/auth-link-error";
 import { supabase } from "@/lib/supabase/client";
@@ -30,6 +31,7 @@ export default function AuthNoticePanel({
   const [email, setEmail] = useState(initialEmail);
   const [isSending, setIsSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const { containerRef, getCaptchaToken } = useCaptcha();
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,10 +45,11 @@ export default function AuthNoticePanel({
     setIsSending(true);
 
     try {
+      const captchaToken = await getCaptchaToken();
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: normalizedEmail,
-        options: { emailRedirectTo }
+        options: { emailRedirectTo, captchaToken }
       });
 
       if (error) {
@@ -58,7 +61,7 @@ export default function AuthNoticePanel({
       console.error("Erro ao reenviar o email de confirmação:", error);
 
       toast.error("Não foi possível enviar um novo link.", {
-        description: getResendErrorMessage(
+        description: getAuthErrorMessage(
           isAuthError(error) ? error.code : undefined
         )
       });
@@ -111,7 +114,7 @@ export default function AuthNoticePanel({
       {notice.action === "resend-confirmation" && (
         <form
           onSubmit={handleSubmit}
-          className="col-span-full mt-3 flex flex-col gap-2 sm:flex-row"
+          className="col-span-full mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap"
         >
           <Input
             type="email"
@@ -122,12 +125,15 @@ export default function AuthNoticePanel({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={isSending}
+            className="sm:w-auto sm:flex-1"
           />
 
           <Button type="submit" variant="outline" disabled={isSending}>
             {isSending && <Loader2 className="h-4 w-4 animate-spin" />}
             {isSending ? "A enviar..." : "Enviar novo link"}
           </Button>
+
+          <div ref={containerRef} className="w-full empty:hidden" />
         </form>
       )}
     </Alert>
