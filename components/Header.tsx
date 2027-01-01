@@ -423,7 +423,7 @@ export function Header() {
                 </nav>
 
                 <div className="border-t border-white/10 px-7 py-5">
-                  <p className="text-xs text-white/30">© 2026 {TERRA.siteName}</p>
+                  <p className="text-xs text-white/30">© {new Date().getFullYear()} {TERRA.siteName}</p>
                 </div>
               </div>
             </SheetContent>

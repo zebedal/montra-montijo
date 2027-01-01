@@ -6,7 +6,6 @@ import {
   type AuthLinkErrorCode
 } from "@/lib/auth/auth-link-error";
 import { getSafeNextPath } from "@/lib/auth/safe-next-path";
-import { sendWelcomeEmailOnce } from "@/lib/resend/sendWelcomeEmailOnce";
 import { createClient } from "@/lib/supabase/server";
 import { Routes } from "@/types";
 
@@ -92,10 +91,14 @@ export async function GET(request: Request) {
    * Só enviar o email de boas-vindas após a confirmação
    * de uma conta nova.
    *
-   * Uma falha no Resend nunca bloqueia a autenticação.
+   * Uma falha no email nunca bloqueia a autenticação. Por isso o módulo só é
+   * carregado aqui: sem SUPABASE_SERVICE_ROLE_KEY, falha logo ao carregar.
    */
   if (flow === "signup" && userId && userEmail) {
     try {
+      const { sendWelcomeEmailOnce } = await import(
+        "@/lib/resend/sendWelcomeEmailOnce"
+      );
       const result = await sendWelcomeEmailOnce({
         userId,
         email: userEmail

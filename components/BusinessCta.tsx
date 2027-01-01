@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 
-import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Building2, Check } from "lucide-react";
 
+import LottieAnimation from "@/components/LottieAnimation";
 import PageContainer from "@/components/PageContainer";
 import { Routes } from "@/types";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
@@ -148,10 +148,9 @@ export default function BusinessCta() {
                       }}
                       className="relative flex size-36 items-center justify-center"
                     >
-                      <DotLottieReact
+                      <LottieAnimation
                         src="/animations/growth-plans.json"
-                        autoplay={isLottieInView}
-                        loop
+                        isPlaying={isLottieInView}
                         className="size-full"
                       />
                     </motion.span>
