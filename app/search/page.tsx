@@ -14,6 +14,7 @@ import {
 } from "@/lib/queries/searchBusinesses";
 import { removePlaceName, splitNeighbourQuery } from "@/lib/search-query";
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
+import { BusinessImagePlaceholder } from "@/components/business/BusinessImagePlaceholder";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
 import { getBusinessesHref } from "@/lib/locality-filter";
 import { TERRA } from "@/lib/terra";
@@ -279,9 +280,7 @@ export default async function SearchPage({ searchParams }: Props) {
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <Building2 className="h-12 w-12 text-muted-foreground/60" />
-                    </div>
+                    <BusinessImagePlaceholder categorySlug={business.category?.slug} />
                   )}
 
                   {business.plan !== "free" && (
