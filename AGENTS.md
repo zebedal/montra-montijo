@@ -23,6 +23,7 @@ O projeto existe para ajudar e dar visibilidade ao comércio local, com planos p
 - `develop` pode ter funcionalidades ainda escondidas. Para publicar só uma alteração, cria um ramo a partir de `main`, traz os commits dela com `git cherry-pick` e abre outro pull request para `main`.
 - As montras de outras terras vão buscar as melhorias ao `main` deste repositório. O que é desta terra (nome, agenda, publicações, cores, fotografias) fica em `terra/`; no resto do código, usa `TERRA`. Separa as melhorias gerais dos dados do Montijo e escreve nos docs os passos manuais: ver `docs/outras-montras.md`.
 - As falhas no código comum corrigem-se uma só vez, aqui, mesmo quando é outra montra a encontrá-las: ver «Falhas no código comum» em `docs/outras-montras.md`.
+- A app para telemóvel está em `zebedal/montra-app` e usa esta base de dados e algumas rotas de `app/api/`. Antes de mudar essas rotas, vê `docs/app.md`.
 - Os skills do Claude são iguais para todas as montras e leem os dados da terra no repositório: ver `docs/skills.md`.
 - Usa yarn (existe `yarn.lock`); não cries `package-lock.json`.
 - `node_modules/next/dist/docs/` só existe depois de `yarn install`.
