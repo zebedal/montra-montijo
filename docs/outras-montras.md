@@ -65,6 +65,8 @@ Está quase tudo na pasta `terra/`. Nunca passa do Montijo para outra montra:
 | Dados inseridos por migrações | `supabase/migrations/` |
 | Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress, Meta e Cloudflare |
 
+A autorização para publicar em `main`, no `AGENTS.md`, também é só do Montijo: cada montra mantém a sua regra.
+
 Nos conflitos dentro de `terra/`, a montra fica sempre com a sua versão. Se o Montijo juntar lá um campo novo, a verificação de tipos falha e mostra o que falta preencher.
 
 **A agenda é diferente em cada terra.** `terra/events.ts` só tem de exportar `fetchTownEvents()`, que devolve uma lista de `TownEvent` (`lib/events/event-rows.ts`). Pode ler um RSS, um calendário ou outra fonte; o resto do site não precisa de saber qual é.
