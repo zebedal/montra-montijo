@@ -30,13 +30,23 @@ Nunca passa do Montijo para outra montra:
 | Domínio, email de contacto e Google Analytics | `lib/site-url.ts`, `lib/montra-email.ts` e os valores por omissão no código |
 | Logótipo, cores e fotografias | `public/images/`, `public/social/`, `scripts/social/imagens/`, `app/globals.css` |
 | Dados inseridos por migrações | `supabase/migrations/` |
-| Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress e Meta |
+| Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress, Meta e Cloudflare |
 
 As regras e os desenhos das publicações são iguais em todas as montras: os temas, a ordem, as imagens dos eventos e a identificação dos envolvidos (`docs/redes-sociais.md`, `lib/social/post.ts`, `lib/social/meta.ts` e `scripts/social/render-images.mjs`). O que muda é o conteúdo de `lib/social/posts.ts`, as fotografias e os dados de `lib/terra.ts`, incluindo a cor, a frase e a pasta das fotografias. Cada montra tem a sua app e o seu token da Meta, e cada publicação precisa de aprovação para essa terra.
 
 O limite de negócios gratuitos por conta é igual em todas as montras. Está em `lib/free-business-limit.ts`, os textos do site leem-no de lá e não precisa de migração nem de variáveis. Cada montra só tem de confirmar que `ADMIN_USER_ID` está preenchido, porque a conta da Montra fica fora do limite.
 
 Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade aberta no Montijo não fica aberta nas outras por causa disso. Atenção aos que já vêm ligados por omissão, como `NEARBY_MAP_ENABLED`.
+
+### Proteção contra bots
+
+Com a sincronização entram o código, os textos e o teste. Não dependem da terra, e sem chave nada muda no site. Para a ligar, cada montra faz à parte, **por esta ordem**:
+
+1. Um widget próprio na Cloudflare, com os domínios dessa montra.
+2. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` na Vercel, com a chave pública, e uma publicação nova.
+3. Só depois de o login funcionar no site publicado, a chave secreta no Supabase dessa montra.
+
+Se o passo 3 vier antes, ninguém consegue entrar com palavra-passe. Os pormenores estão em `docs/protecao-contra-bots.md`. Os formulários próprios de uma montra que usem o Supabase Auth também têm de enviar o código: o teste falha se faltar.
 
 ## Sincronizar uma montra
 
