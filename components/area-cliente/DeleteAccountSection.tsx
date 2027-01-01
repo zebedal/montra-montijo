@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { supabase } from "@/lib/supabase/client";
+import { TERRA } from "@/lib/terra";
 
 export default function DeleteAccountSection() {
   const router = useRouter();
@@ -64,6 +65,7 @@ export default function DeleteAccountSection() {
 
       const result = (await response.json()) as {
         success?: boolean;
+        keepsLogin?: boolean;
         error?: string;
       };
 
@@ -79,11 +81,25 @@ export default function DeleteAccountSection() {
 
       /*
        * O utilizador foi eliminado no servidor, mas a sessão local
-       * ainda pode permanecer no browser até ser removida.
+       * ainda pode permanecer no browser até ser removida. Se o login
+       * continuar a servir noutro site, a sessão de lá mantém-se.
        */
-      await supabase.auth.signOut();
+      await supabase.auth.signOut(
+        result.keepsLogin ? { scope: "local" } : undefined
+      );
 
-      toast.success("A sua conta foi eliminada.", { position: "top-center" });
+      toast.success(
+        result.keepsLogin
+          ? `Os seus dados na ${TERRA.siteName} foram eliminados.`
+          : "A sua conta foi eliminada.",
+        {
+          position: "top-center",
+          description: result.keepsLogin
+            ? "O email e a palavra-passe continuam a servir no outro site onde também tem dados. Para eliminar tudo, repita lá este passo."
+            : undefined,
+          duration: result.keepsLogin ? 15_000 : undefined
+        }
+      );
 
       router.replace("/");
       router.refresh();

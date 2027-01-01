@@ -76,6 +76,10 @@ export function getAuthErrorMessage(
     return "Não conseguimos confirmar que não é um robô. Atualize a página e tente novamente. Se usa um bloqueador de anúncios, desative-o neste site.";
   }
 
+  if (code === "user_already_exists" || code === "email_exists") {
+    return "Já existe uma conta com este email. Inicie sessão com a palavra-passe que já usa ou recupere-a.";
+  }
+
   if (
     code === "over_email_send_rate_limit" ||
     code === "over_request_rate_limit"

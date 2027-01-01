@@ -1,5 +1,6 @@
 import { optimizeImage } from "../helpers";
 import { uploadFile } from "../supabase/upload";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 
 export async function uploadBusinessLogo(
   businessId: string,
@@ -9,7 +10,7 @@ export async function uploadBusinessLogo(
 
   const uploaded = await uploadFile(
     optimizedLogo,
-    "business-media",
+    MEDIA_BUCKET,
     `businesses/${businessId}/logo`
   );
 

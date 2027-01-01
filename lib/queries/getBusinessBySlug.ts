@@ -5,6 +5,7 @@ import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { SERVICE_AREAS } from "@/lib/service-areas";
 import type { BusinessCampaign } from "@/lib/business-campaign";
 import type { BusinessPlan } from "@/lib/business-plan";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 
 type GetBusinessBySlugOptions = {
   supabase: SupabaseClient;
@@ -193,7 +194,7 @@ export async function getBusinessBySlug({
   } as unknown as BusinessRow;
 
   const logoUrl = business.logo_url
-    ? supabase.storage.from("business-media").getPublicUrl(business.logo_url)
+    ? supabase.storage.from(MEDIA_BUCKET).getPublicUrl(business.logo_url)
         .data.publicUrl
     : null;
 
@@ -286,7 +287,7 @@ export async function getBusinessBySlug({
   const images: BusinessImage[] = (imagesResult.data ?? []).map((image) => ({
     id: image.id,
     position: image.position ?? 0,
-    url: supabase.storage.from("business-media").getPublicUrl(image.url).data
+    url: supabase.storage.from(MEDIA_BUCKET).getPublicUrl(image.url).data
       .publicUrl
   }));
 
@@ -333,7 +334,7 @@ export async function getBusinessBySlug({
     ? ({
         ...campaignResult.data,
         image_path: supabase.storage
-          .from("business-media")
+          .from(MEDIA_BUCKET)
           .getPublicUrl(campaignResult.data.image_path).data.publicUrl
       } as BusinessCampaign)
     : null;

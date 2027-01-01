@@ -12,3 +12,5 @@ A confirmação de registo e a recuperação da palavra-passe são enviadas pelo
 | Reset password | Defina uma nova palavra-passe na Montra Montijo | `recuperacao-palavra-passe.html` |
 
 O botão usa `{{ .RedirectTo }}&token_hash={{ .TokenHash }}`, que abre `/auth/callback`. Assim o link funciona mesmo quando o email é aberto noutro browser ou telemóvel. Depende de o site enviar sempre `redirectTo` com `?next=...&flow=...` e de esse endereço estar autorizado em Authentication > URL Configuration.
+
+Se o projeto Supabase servir mais do que um site, o modelo tem de escolher o site: ver [base-de-dados-partilhada.md](base-de-dados-partilhada.md).

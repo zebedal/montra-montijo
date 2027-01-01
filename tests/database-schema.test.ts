@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+import { joinAuthTemplates } from "../lib/emails/shared-auth-template";
+import { getBucketName, parseSchema } from "../lib/supabase/config";
+import {
+  findPublicReferences,
+  findUnqualifiedTargets,
+  renderSqlForSchema
+} from "../lib/supabase/schema-sql";
+
+const SCHEMA = "outra_terra";
+const sqlFiles = ["supabase/migrations", "supabase/partilhada"].flatMap(
+  (folder) =>
+    readdirSync(folder)
+      .filter((file) => file.endsWith(".sql"))
+      .map((file) => ({
+        file,
+        sql: readFileSync(`${folder}/${file}`, "utf8")
+      }))
+);
+
+test("sem configuração, o schema e as pastas de imagens são os de sempre", () => {
+  for (const value of [undefined, "", "  ", "public"]) {
+    const schema = parseSchema(value);
+    assert.equal(schema, "public");
+    assert.equal(getBucketName("business-media", schema), "business-media");
+  }
+});
+
+test("outro schema tem pastas de imagens próprias e um nome seguro", () => {
+  assert.equal(
+    getBucketName("business-media", parseSchema(SCHEMA)),
+    "outra-terra-business-media"
+  );
+  for (const name of ["Outra", "a-b", "a.b", "auth", "storage", "pg_x", "1a"]) {
+    assert.throws(() => parseSchema(name), /inválido/, name);
+  }
+});
+
+/** Num processo à parte, porque o schema é lido quando o ficheiro carrega. */
+function readRequest(schema: string) {
+  const code = `
+    const { db, loadModule } = require("./tests/helpers/server.ts");
+    let seen;
+    db.handle = async (request) => {
+      seen = request.headers.get("accept-profile");
+      return Response.json([]);
+    };
+    const { supabaseAdmin } = loadModule("lib/supabase/admin.ts");
+    const { getPublicStorageUrl } = loadModule("lib/helpers.ts");
+    supabaseAdmin.from("businesses").select("id").then(() =>
+      console.log(seen, getPublicStorageUrl("a.webp"))
+    );`;
+  return execFileSync("node", ["--import", "tsx", "-e", code], {
+    encoding: "utf8",
+    env: { ...process.env, NEXT_PUBLIC_SUPABASE_SCHEMA: schema }
+  }).trim();
+}
+
+test("os pedidos e as imagens usam o schema configurado", () => {
+  assert.match(readRequest(""), /^public .*\/public\/business-media\/a\.webp$/);
+  assert.match(
+    readRequest(SCHEMA),
+    /^outra_terra .*\/public\/outra-terra-business-media\/a\.webp$/
+  );
+});
+
+test("só a configuração escreve os nomes das pastas e cria ligações sem schema", () => {
+  for (const folder of ["app", "components", "lib"]) {
+    for (const path of readdirSync(folder, {
+      recursive: true,
+      encoding: "utf8"
+    })) {
+      const file = `${folder}/${path}`;
+      if (!/\.tsx?$/.test(file) || file.startsWith("lib/supabase/")) continue;
+
+      const source = readFileSync(file, "utf8");
+      assert.doesNotMatch(source, /business-media|category-hero/, file);
+      assert.doesNotMatch(source, /from "@supabase\/ssr"/, file);
+    }
+  }
+  for (const file of [
+    "proxy.ts",
+    "lib/supabase/admin.ts",
+    "lib/supabase/client.ts",
+    "lib/supabase/server.ts"
+  ]) {
+    assert.match(readFileSync(file, "utf8"), /db: \{ schema: DB_SCHEMA \}/, file);
+  }
+});
+
+test("todo o SQL se aplica a qualquer schema, sem ficar preso a public", () => {
+  assert.ok(sqlFiles.length > 25);
+
+  for (const { file, sql } of sqlFiles) {
+    const rendered = renderSqlForSchema(sql, SCHEMA);
+
+    assert.equal(renderSqlForSchema(sql, "public"), sql, file);
+    assert.deepEqual(findPublicReferences(rendered), [], file);
+    assert.deepEqual(findUnqualifiedTargets(rendered), [], file);
+    assert.doesNotMatch(rendered, /'(?:business-media|category-hero)'/, file);
+
+    // As regras dos ficheiros são comuns: cada site precisa de nomes seus.
+    for (const [statement] of rendered.matchAll(
+      /policy [^;]*?on\s+storage\.objects/gi
+    )) {
+      assert.match(statement, /\(outra_terra\)"/, file);
+    }
+  }
+});
+
+test("o teste apanha SQL que ficaria no schema errado", () => {
+  assert.equal(findPublicReferences("select * from public.x;").length, 1);
+  assert.equal(findPublicReferences("set search_path to public;").length, 1);
+  assert.deepEqual(
+    findPublicReferences("revoke all on a.b from public, anon; -- public.x"),
+    []
+  );
+  for (const sql of [
+    "create table if not exists lojas (id int);",
+    "alter table lojas add x int;",
+    "insert into lojas values (1);",
+    "create unique index a on lojas (id);",
+    'create policy "x" on lojas for select using (true);',
+    "create or replace function f() returns int",
+    "update lojas set x = 1;",
+    "create trigger t before insert or update on lojas for each row"
+  ]) {
+    assert.equal(findUnqualifiedTargets(sql).length, 1, sql);
+  }
+});
+
+test("o modelo de email comum escolhe o site pelo endereço de retorno", () => {
+  const joined = joinAuthTemplates([
+    { siteUrl: "https://www.a.pt", content: "A" },
+    { siteUrl: "https://www.bb.pt/", content: "B" },
+    { siteUrl: "https://c.pt", content: "C" }
+  ]);
+
+  assert.equal(
+    joined,
+    '{{ if eq (printf "%.18s" .RedirectTo) "https://www.bb.pt/" }}B' +
+      '{{ else if eq (printf "%.13s" .RedirectTo) "https://c.pt/" }}C' +
+      "{{ else }}A{{ end }}"
+  );
+  assert.equal(
+    joinAuthTemplates([{ siteUrl: "https://www.a.pt", content: "A" }]),
+    "A"
+  );
+  assert.throws(() => joinAuthTemplates([]));
+});
+
+test("o registo diz em que site nasceu a conta", () => {
+  assert.match(
+    readFileSync("components/auth/AuthPage.tsx", "utf8"),
+    /data: \{ db_schema: DB_SCHEMA \}/
+  );
+});

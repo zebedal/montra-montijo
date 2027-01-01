@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { canDeleteDraftImage } from "@/lib/draft-image-cleanup";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 
-const STORAGE_BUCKET = "business-media";
 const MAX_ROWS_PER_QUERY = 100;
 const RETENTION_HOURS = 24;
 
@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
      * mas a ausência de um ficheiro não deve impedir a limpeza da BD.
      */
     const { error: storageError } = await supabaseAdmin.storage
-      .from(STORAGE_BUCKET)
+      .from(MEDIA_BUCKET)
       .remove(storagePaths);
 
     if (storageError) {

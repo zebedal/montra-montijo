@@ -17,6 +17,7 @@ import {
   getStreetNumberForGeocoding
 } from "./geocoding";
 import { TERRA } from "@/lib/terra";
+import { CATEGORY_HERO_BUCKET, MEDIA_BUCKET } from "@/lib/supabase/config";
 
 export const MAX_LOGO_SIZE_MB = 2;
 export const MAX_IMAGE_SIZE_MB = 5;
@@ -481,7 +482,7 @@ export async function moveDraftAssets({
     const to = `businesses/${businessId}/logo/${logoFile}`;
 
     const { error } = await supabaseAdmin.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .copy(from, to);
 
     if (error) {
@@ -501,7 +502,7 @@ export async function moveDraftAssets({
     const to = `businesses/${businessId}/images/${imageFile}`;
 
     const { error } = await supabaseAdmin.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .copy(from, to);
 
     if (error) {
@@ -559,7 +560,7 @@ export async function getBusinessById({
 
   if (business.logo_url) {
     const { data } = supabase.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .getPublicUrl(business.logo_url);
 
     logoUrl = data.publicUrl;
@@ -582,7 +583,7 @@ export async function getBusinessById({
   // @ts-expect-error image any
   const imageUrls = images.map((image) => ({
     ...image,
-    url: supabase.storage.from("business-media").getPublicUrl(image.url).data
+    url: supabase.storage.from(MEDIA_BUCKET).getPublicUrl(image.url).data
       .publicUrl
   }));
 
@@ -724,11 +725,11 @@ export function getBusinessStatus(hours: BusinessHour[]) {
 export function getPublicStorageUrl(path: string | null) {
   if (!path) return null;
 
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/business-media/${path}`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${path}`;
 }
 
 export function getCategoryCoverUrl(slug: string) {
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/category-hero/${slug}.webp`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CATEGORY_HERO_BUCKET}/${slug}.webp`;
 }
 
 export async function updateBusinessImages(
@@ -774,7 +775,7 @@ export async function updateBusinessImages(
      * Remover do Storage
      */
     const { error: storageError } = await supabase.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .remove(removedImages.map((image) => image.url));
 
     if (storageError) {
@@ -795,7 +796,7 @@ export async function updateBusinessImages(
 
       const uploaded = await uploadFile(
         optimized,
-        "business-media",
+        MEDIA_BUCKET,
         `businesses/${businessId}/images`
       );
 
@@ -1072,7 +1073,7 @@ export async function uploadDraftFile({
 
   const uploaded = await uploadFile(
     file,
-    "business-media",
+    MEDIA_BUCKET,
     `drafts/${draftId}/${folder}`
   );
 
@@ -1089,7 +1090,7 @@ export async function uploadDraftFile({
      * Se o registo de auditoria falhar, removemos o ficheiro
      * para não deixar um upload órfão.
      */
-    await supabase.storage.from("business-media").remove([uploaded.path]);
+    await supabase.storage.from(MEDIA_BUCKET).remove([uploaded.path]);
 
     console.error("Erro ao registar upload temporário:", registerError);
 

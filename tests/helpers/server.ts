@@ -52,7 +52,15 @@ export const emails: Email[] = [];
 export const stripeCalls: { action: string; id: string; params?: unknown }[] =
   [];
 
+/** Ficheiros apagados no Storage, por pasta. */
+export const removedFiles: { bucket: string; paths: string[] }[] = [];
+
+type Checkout = { status: string; subscription: string | null };
+
 const users = new Map<string, string>();
+const checkouts = new Map<string, Checkout>();
+/** `null` é uma base de dados só com este site, sem a função. */
+let hasDataElsewhere: boolean | "error" | null = null;
 const subscriptions = new Map<string, Subscription>();
 let sessionUserId: string | null = null;
 
@@ -66,6 +74,23 @@ function getSubscription(id: string) {
 
 const fakeStripe = {
   webhooks: realStripe.webhooks,
+  checkout: {
+    sessions: {
+      async retrieve(id: string) {
+        const session = checkouts.get(id);
+        if (!session) {
+          throw Object.assign(new Error("No such checkout.session"), {
+            code: "resource_missing"
+          });
+        }
+        return { id, ...session };
+      },
+      async expire(id: string) {
+        stripeCalls.push({ action: "expire", id });
+        checkouts.get(id)!.status = "expired";
+      }
+    }
+  },
   subscriptions: {
     async retrieve(id: string) {
       return structuredClone(getSubscription(id));
@@ -108,11 +133,32 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname.startsWith("/auth/v1/admin/users/")) {
     const id = url.pathname.split("/").pop()!;
     const email = users.get(id);
+    if (request.method === "DELETE") {
+      users.delete(id);
+      return Response.json({});
+    }
     return email
       ? Response.json({ id, email })
       : Response.json({ message: "User not found" }, { status: 404 });
   }
+  if (url.pathname === "/rest/v1/rpc/account_has_data_elsewhere") {
+    if (hasDataElsewhere === null || hasDataElsewhere === "error") {
+      const isMissing = hasDataElsewhere === null;
+      return Response.json(
+        { code: isMissing ? "PGRST202" : "57014", message: "falha simulada" },
+        { status: isMissing ? 404 : 500 }
+      );
+    }
+    return Response.json(hasDataElsewhere);
+  }
   if (url.pathname.startsWith("/storage/v1/")) {
+    if (request.method === "DELETE") {
+      removedFiles.push({
+        bucket: url.pathname.split("/").pop()!,
+        paths: ((await request.json()) as { prefixes: string[] }).prefixes
+      });
+      return Response.json([]);
+    }
     return Response.json({ Key: "ficheiro" });
   }
   return db.handle(request);
@@ -165,6 +211,9 @@ export function reset() {
   db.reset();
   emails.length = 0;
   stripeCalls.length = 0;
+  removedFiles.length = 0;
+  checkouts.clear();
+  hasDataElsewhere = null;
   users.clear();
   subscriptions.clear();
   sessionUserId = null;
@@ -173,6 +222,22 @@ export function reset() {
 
 export function addUser(id: string, email: string) {
   users.set(id, email);
+}
+
+export function hasUser(id: string) {
+  return users.has(id);
+}
+
+export function setDataElsewhere(value: boolean | "error" | null) {
+  hasDataElsewhere = value;
+}
+
+export function addCheckout(
+  id: string,
+  status: string,
+  subscription: string | null = null
+) {
+  checkouts.set(id, { status, subscription });
 }
 
 export function signIn(userId: string | null) {

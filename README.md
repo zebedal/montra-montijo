@@ -37,6 +37,7 @@ Os ficheiros `.env*` não entram no repositório.
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Endereço do projeto Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública do Supabase |
+| `NEXT_PUBLIC_SUPABASE_SCHEMA` | Facultativa. Schema das tabelas deste site; por omissão, `public`. Só se o projeto Supabase servir mais do que um site. Ver [docs/base-de-dados-partilhada.md](docs/base-de-dados-partilhada.md) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave de servidor, que ignora as regras RLS. Secreta |
 | `ADMIN_USER_ID` | Id do utilizador administrador, dono das páginas criadas pela Montra |
 | `NEXT_PUBLIC_APP_URL` | Endereço do site. Por omissão, `https://www.montramontijo.pt` |

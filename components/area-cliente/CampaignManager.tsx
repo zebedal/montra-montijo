@@ -59,6 +59,7 @@ import {
 } from "@/lib/helpers";
 import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
 import { uploadFile } from "@/lib/supabase/upload";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 import { THEME } from "@/terra/theme";
 import { Routes } from "@/types";
 import type { SubscriptionBusiness } from "@/types/business";
@@ -612,7 +613,7 @@ function CampaignForm({
         const optimized = await optimizeImage(imageFile);
         const upload = await uploadFile(
           optimized,
-          "business-media",
+          MEDIA_BUCKET,
           `businesses/${business.id}/campaigns`
         );
         nextImagePath = upload.path;

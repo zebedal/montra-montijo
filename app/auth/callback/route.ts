@@ -88,6 +88,19 @@ export async function GET(request: Request) {
   }
 
   /*
+   * Numa base de dados partilhada, o perfil pode ainda não existir neste site:
+   * por exemplo, quando a conta nasceu com o Google ou noutro site. Sem perfil,
+   * o email de boas-vindas não sai. Uma falha não impede a entrada.
+   */
+  if (userId) {
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({ id: userId }, { onConflict: "id", ignoreDuplicates: true });
+
+    if (error) console.error("Erro ao criar o perfil em falta:", error);
+  }
+
+  /*
    * Só enviar o email de boas-vindas após a confirmação
    * de uma conta nova.
    *

@@ -25,6 +25,7 @@ import { getSafeNextPath } from "@/lib/auth/safe-next-path";
 import { loginSchema } from "@/lib/schemas/loginSchema";
 import { signupSchema } from "@/lib/schemas/signupSchema";
 import { supabase } from "@/lib/supabase/client";
+import { DB_SCHEMA } from "@/lib/supabase/config";
 import { useUser } from "@/lib/supabase/useUser";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 
@@ -219,6 +220,8 @@ export default function AuthPage() {
         password: data.password,
         options: {
           emailRedirectTo,
+          // Numa base de dados partilhada, diz em que site nasceu a conta.
+          data: { db_schema: DB_SCHEMA },
           captchaToken
         }
       });

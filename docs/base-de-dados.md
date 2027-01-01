@@ -58,7 +58,7 @@ Quem reivindica só pode criar pedidos `pending` e cancelá-los. O dono de um ne
 
 O `slug` é único. Não pode haver dois negócios com o mesmo nome na mesma categoria, sem distinguir maiúsculas nem espaços nas pontas.
 
-Ao apagar uma conta, apagam-se os seus negócios. Ao apagar um negócio, apagam-se os dados ligados a ele, exceto em `stripe_checkouts`, que o código desliga antes.
+Ao apagar uma conta, apagam-se os seus negócios. Uma tabela nova com dados da conta, e não de um negócio, tem de entrar em `ACCOUNT_TABLES`, em `app/api/account/delete/route.ts`. Ao apagar um negócio, apagam-se os dados ligados a ele, exceto em `stripe_checkouts`, que o código desliga antes.
 
 ## Tabelas criadas pelas migrações
 
@@ -109,8 +109,9 @@ Para uma alteração nova:
 
 1. Cria `supabase/migrations/AAAAMMDDHHMMSS_descricao.sql`, com data e hora completas.
 2. Ativa RLS e define as regras de acesso em cada tabela nova.
-3. Atualiza este documento no mesmo pull request.
-4. Aplica a migração só com autorização e antes de publicar o código que depende dela.
+3. Escreve sempre o schema à frente das tabelas e funções (`public.businesses`). `tests/database-schema.test.ts` falha se o SQL não se puder aplicar a outro schema: ver [base-de-dados-partilhada.md](base-de-dados-partilhada.md).
+4. Atualiza este documento no mesmo pull request.
+5. Aplica a migração só com autorização e antes de publicar o código que depende dela.
 
 Cuidados com as migrações existentes:
 

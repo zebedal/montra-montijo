@@ -7,6 +7,7 @@ import {
 import { stripe } from "@/lib/stripe/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 
 type RequestBody = {
   businessId: string;
@@ -193,7 +194,7 @@ export async function DELETE(request: Request) {
 
     if (storagePaths.length > 0) {
       const { error: storageError } = await supabaseAdmin.storage
-        .from("business-media")
+        .from(MEDIA_BUCKET)
         .remove(storagePaths);
 
       if (storageError) {

@@ -73,6 +73,8 @@ As regras e os desenhos das publicações são iguais em todas as montras: os te
 
 O limite de negócios gratuitos por conta é igual em todas as montras. Está em `lib/free-business-limit.ts`, os textos do site leem-no de lá e não precisa de migração nem de variáveis. Cada montra só tem de confirmar que `ADMIN_USER_ID` está preenchido, porque a conta da Montra fica fora do limite.
 
+Cada montra tem, por norma, a sua base de dados. Se um projeto Supabase servir mais do que um site, ver [base-de-dados-partilhada.md](base-de-dados-partilhada.md).
+
 Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade aberta no Montijo não fica aberta nas outras por causa disso. Atenção aos que já vêm ligados por omissão, como `NEARBY_MAP_ENABLED`.
 
 ### Proteção contra bots

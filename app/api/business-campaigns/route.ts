@@ -9,6 +9,7 @@ import {
 import { getLisbonDate } from "@/lib/lisbon-date";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 
 const schema = z
   .object({
@@ -188,7 +189,7 @@ export async function PUT(request: Request) {
     previousCampaign.image_path !== parsed.data.imagePath
   ) {
     const { error: storageError } = await supabaseAdmin.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .remove([previousCampaign.image_path]);
     if (storageError) {
       console.error("Erro ao apagar a imagem anterior da campanha:", storageError);
@@ -251,7 +252,7 @@ export async function DELETE(request: Request) {
 
   if (campaign?.image_path) {
     const { error: storageError } = await supabaseAdmin.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .remove([campaign.image_path]);
     if (storageError) console.error("Erro ao apagar imagem da campanha:", storageError);
   }

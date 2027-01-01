@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getClientAreaLoginPath, needsLogin } from "@/lib/auth/client-area-access";
+import { DB_SCHEMA } from "@/lib/supabase/config";
 
 /**
  * Renova a sessão na área de cliente e, sem sessão, envia para o login com o
@@ -14,6 +15,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      db: { schema: DB_SCHEMA },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookiesToSet) {

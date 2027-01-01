@@ -2,14 +2,25 @@ import { NextResponse } from "next/server";
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { MEDIA_BUCKET } from "@/lib/supabase/config";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { accountHasDataElsewhere } from "@/lib/queries/accountHasDataElsewhere";
+import { closeUnfinishedCheckouts } from "@/lib/stripe/closeUnfinishedCheckouts";
+import { hasSubscriptionToCancel } from "@/lib/stripe/subscription-status";
 
-const BLOCKED_SUBSCRIPTION_STATUSES = new Set([
-  "active",
-  "trialing",
-  "past_due",
-  "unpaid"
-]);
+/**
+ * Dados ligados à conta e não a um negócio. Apagar o login leva-os atrás; quando
+ * o login fica, são apagados um a um, com o perfil no fim.
+ */
+const ACCOUNT_TABLES = [
+  ["favorites", "user_id"],
+  ["business_claims", "claimant_user_id"],
+  ["business_quote_requests", "owner_user_id"],
+  ["business_draft_images", "user_id"],
+  ["business_drafts", "user_id"],
+  ["transactional_email_deliveries", "user_id"],
+  ["profiles", "id"]
+] as const;
 
 type DeleteAccountBody = {
   confirmation?: string;
@@ -18,6 +29,7 @@ type DeleteAccountBody = {
 type BusinessRow = {
   id: string;
   logo_url: string | null;
+  plan: string;
   stripe_subscription_id: string | null;
   subscription_status: string | null;
 };
@@ -77,6 +89,7 @@ export async function DELETE(request: Request) {
       `
         id,
         logo_url,
+        plan,
         stripe_subscription_id,
         subscription_status
       `
@@ -101,19 +114,8 @@ export async function DELETE(request: Request) {
 
   const businesses = (businessesData ?? []) as BusinessRow[];
 
-  const hasBlockedSubscription = businesses.some((business) => {
-    if (!business.stripe_subscription_id) {
-      return false;
-    }
-
-    if (!business.subscription_status) {
-      return false;
-    }
-
-    return BLOCKED_SUBSCRIPTION_STATUSES.has(business.subscription_status);
-  });
-
-  if (hasBlockedSubscription) {
+  // Só uma subscrição já terminada no Stripe deixa de ser cobrada.
+  if (businesses.some(hasSubscriptionToCancel)) {
     return NextResponse.json(
       {
         error:
@@ -172,12 +174,53 @@ export async function DELETE(request: Request) {
     ...(draftImagesResult.data ?? []).map((image) => image.path)
   ]);
 
+  const draftIds = (draftsResult.data ?? []).map((draft) => draft.id);
+  let keepsLogin: boolean;
+
+  // Antes de apagar seja o que for: depois já não há como voltar atrás.
+  try {
+    keepsLogin = await accountHasDataElsewhere(user.id);
+
+    const { data: checkouts, error: checkoutsError } = await supabaseAdmin
+      .from("stripe_checkouts")
+      .select("session_id")
+      .in("draft_id", draftIds)
+      .neq("status", "completed");
+
+    if (checkoutsError) throw checkoutsError;
+
+    const isClosed = await closeUnfinishedCheckouts(
+      checkouts.map((checkout) => checkout.session_id)
+    );
+
+    if (!isClosed) {
+      return NextResponse.json(
+        {
+          error: `Há um pagamento seu cujo negócio ainda não foi publicado. Contacte-nos através de ${MONTRA_EMAIL} antes de eliminar a conta.`
+        },
+        {
+          status: 409
+        }
+      );
+    }
+  } catch (error) {
+    console.error("Erro nas verificações antes de eliminar a conta:", error);
+
+    return NextResponse.json(
+      {
+        error:
+          "Não foi possível verificar os dados associados à conta. Nada foi eliminado."
+      },
+      {
+        status: 500
+      }
+    );
+  }
+
   /*
    * Os pagamentos iniciados apontam para os rascunhos e negócios. Sem os
    * remover primeiro, a base de dados recusa apagar a conta.
    */
-  const draftIds = (draftsResult.data ?? []).map((draft) => draft.id);
-
   for (const [column, ids] of [
     ["business_id", businessIds],
     ["draft_id", draftIds]
@@ -226,13 +269,13 @@ export async function DELETE(request: Request) {
     }
   }
 
-  const { error: deleteUserError } = await supabaseAdmin.auth.admin.deleteUser(
-    user.id
-  );
+  const { error: deleteUserError } = keepsLogin
+    ? await deleteAccountData(user.id)
+    : await supabaseAdmin.auth.admin.deleteUser(user.id);
 
   if (deleteUserError) {
     console.error(
-      "Erro ao eliminar o utilizador do Supabase Auth:",
+      "Erro ao eliminar o utilizador ou os seus dados:",
       deleteUserError
     );
 
@@ -250,7 +293,7 @@ export async function DELETE(request: Request) {
   // Só no fim: um ficheiro a mais é menos grave do que uma página sem imagens.
   if (storagePaths.length > 0) {
     const { error: storageError } = await supabaseAdmin.storage
-      .from("business-media")
+      .from(MEDIA_BUCKET)
       .remove(storagePaths);
 
     if (storageError) {
@@ -262,6 +305,21 @@ export async function DELETE(request: Request) {
   }
 
   return NextResponse.json({
-    success: true
+    success: true,
+    keepsLogin
   });
+}
+
+/** O login continua a servir noutro site: sai só o que é deste. */
+async function deleteAccountData(userId: string) {
+  for (const [table, column] of ACCOUNT_TABLES) {
+    const { error } = await supabaseAdmin
+      .from(table)
+      .delete()
+      .eq(column, userId);
+
+    if (error) return { error };
+  }
+
+  return { error: null };
 }
