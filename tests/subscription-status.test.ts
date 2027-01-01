@@ -5,6 +5,7 @@ import {
   canActivateFromCheckout,
   canDowngradeToFeatured,
   canStartSubscription,
+  canUpgradeToPremium,
   endedByFailedPayment,
   getPlanForSubscriptionStatus,
   hasActiveRenewal,
@@ -152,4 +153,25 @@ test("só passa para Destaque um Premium ativo e com os pagamentos em dia", () =
     canDowngradeToFeatured({ ...premium, cancel_at_period_end: true }),
     false
   );
+});
+
+test("só quem paga o Destaque e mantém a renovação muda logo para Premium", () => {
+  const featured = {
+    plan: "featured",
+    stripe_subscription_id: "sub_1",
+    subscription_status: "active",
+    cancel_at_period_end: false
+  };
+
+  assert.equal(canUpgradeToPremium(featured), true);
+  assert.equal(
+    canUpgradeToPremium({ ...featured, cancel_at_period_end: true }),
+    false
+  );
+  assert.equal(
+    canUpgradeToPremium({ ...featured, stripe_subscription_id: null }),
+    false
+  );
+  assert.equal(canUpgradeToPremium({ ...featured, plan: "premium" }), false);
+  assert.equal(canUpgradeToPremium({ ...featured, plan: "free" }), false);
 });
