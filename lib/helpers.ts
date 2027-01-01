@@ -16,6 +16,7 @@ import {
   getStreetForGeocoding,
   getStreetNumberForGeocoding
 } from "./geocoding";
+import { TERRA } from "@/lib/terra";
 
 export const MAX_LOGO_SIZE_MB = 2;
 export const MAX_IMAGE_SIZE_MB = 5;
@@ -1018,7 +1019,7 @@ export async function createUniqueBusinessSlug({
   businessName,
   city
 }: Options): Promise<string> {
-  const location = city?.trim() || "Montijo";
+  const location = city?.trim() || TERRA.name;
 
   const baseSlug =
     normalizeSlug(`${businessName}-${location}`) ||

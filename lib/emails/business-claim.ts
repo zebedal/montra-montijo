@@ -7,6 +7,7 @@ import {
   escapeHtml,
   renderEmail
 } from "./template";
+import { TERRA } from "@/lib/terra";
 
 type ClaimEmailParams = {
   businessName: string;
@@ -29,7 +30,7 @@ export function buildClaimReceivedEmail({
       preheader: `O pedido para gerir ${safeBusinessName} está em análise.`,
       content: [
         emailParagraph(
-          `O seu pedido para gerir a ficha de <strong>${safeBusinessName}</strong> na Montra Montijo está em análise.`
+          `O seu pedido para gerir a ficha de <strong>${safeBusinessName}</strong> na ${TERRA.siteName} está em análise.`
         ),
         emailParagraph(nextStep),
         emailButton("Acompanhar o pedido", claimsUrl),
@@ -38,7 +39,7 @@ export function buildClaimReceivedEmail({
     }),
     text: `Recebemos o seu pedido
 
-O seu pedido para gerir a ficha de ${businessName} na Montra Montijo está em análise.
+O seu pedido para gerir a ficha de ${businessName} na ${TERRA.siteName} está em análise.
 
 ${nextStep}
 
@@ -66,7 +67,7 @@ export function buildClaimRejectedEmail({
       preheader: `Veja o motivo da decisão sobre ${safeBusinessName}.`,
       content: [
         emailParagraph(
-          `Analisámos o seu pedido para gerir a ficha de <strong>${safeBusinessName}</strong> na Montra Montijo e não o pudemos aprovar.`
+          `Analisámos o seu pedido para gerir a ficha de <strong>${safeBusinessName}</strong> na ${TERRA.siteName} e não o pudemos aprovar.`
         ),
         emailPanel(`<strong>Motivo</strong><br>${safeReason}`),
         emailParagraph(nextStep),
@@ -75,7 +76,7 @@ export function buildClaimRejectedEmail({
     }),
     text: `O seu pedido não foi aprovado
 
-Analisámos o seu pedido para gerir a ficha de ${businessName} na Montra Montijo e não o pudemos aprovar.
+Analisámos o seu pedido para gerir a ficha de ${businessName} na ${TERRA.siteName} e não o pudemos aprovar.
 
 Motivo:
 ${reason}

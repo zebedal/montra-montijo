@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 
 import { getUpcomingEvents } from "@/lib/queries/getUpcomingEvents";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   searchParams: Promise<{
@@ -29,10 +30,10 @@ export async function generateMetadata({
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const title = 
     page > 1
-      ? `Eventos no Montijo: página ${page}`
-      : "Eventos no Montijo: agenda cultural e festas";
+      ? `Eventos ${TERRA.in}: página ${page}`
+      : `Eventos ${TERRA.in}: agenda cultural e festas`;
   const description =
-    "Veja o que fazer no Montijo: próximos eventos, concertos, teatro, festas e atividades para crianças, com datas e ligação à fonte oficial.";
+    `Veja o que fazer ${TERRA.in}: próximos eventos, concertos, teatro, festas e atividades para crianças, com datas e ligação à fonte oficial.`;
   const canonical = page > 1 ? `/eventos?page=${page}` : "/eventos";
 
   return {
@@ -42,17 +43,17 @@ export async function generateMetadata({
       canonical
     },
     openGraph: {
-      title: `${title} | Montra Montijo`,
+      title: `${title} | ${TERRA.siteName}`,
       description,
       url: canonical,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
       images: ["/images/default-og-image.jpg"]
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Montra Montijo`,
+      title: `${title} | ${TERRA.siteName}`,
       description,
       images: ["/images/default-og-image.jpg"]
     }
@@ -87,8 +88,8 @@ export default async function EventsPage({ searchParams }: Props) {
   return (
     <main>
       <CollectionPageJsonLd
-        name="Agenda cultural do Montijo"
-        description="Próximos eventos no concelho do Montijo."
+        name={`Agenda cultural ${TERRA.of}`}
+        description={`Próximos eventos no concelho ${TERRA.of}.`}
         url={`${siteUrl}${page > 1 ? `/eventos?page=${page}` : "/eventos"}`}
         items={events.map((event) => ({
           name: event.title,
@@ -114,11 +115,11 @@ export default async function EventsPage({ searchParams }: Props) {
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              Eventos e agenda cultural do Montijo
+              Eventos e agenda cultural {TERRA.of}
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Os próximos eventos no Montijo: concertos, teatro, festas,
+              Os próximos eventos {TERRA.in}: concertos, teatro, festas,
               atividades para crianças e outras iniciativas no concelho. A
               agenda é atualizada todos os dias com a informação da Câmara
               Municipal.

@@ -25,6 +25,7 @@ import {
   type CampaignType
 } from "@/lib/business-campaign";
 import { cn } from "@/lib/utils";
+import { TERRA } from "@/lib/terra";
 
 export type CampaignCarouselItem = {
   id: string;
@@ -133,10 +134,10 @@ export function CampaignCarouselSection({
               <Megaphone className="h-4 w-4" /> Por tempo limitado
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Ofertas e novidades no Montijo
+              Ofertas e novidades {TERRA.in}
             </h2>
             <p className="mt-3 text-base leading-7 text-white/65">
-              Encontre promoções, eventos e novidades dos negócios locais do Montijo.
+              Encontre promoções, eventos e novidades dos negócios locais {TERRA.of}.
             </p>
           </div>
 

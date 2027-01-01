@@ -1,6 +1,7 @@
 import { AlertTriangle, Loader2, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 type Props = {
   title?: string;
@@ -79,7 +80,7 @@ Obrigado.
 
           <Button variant="outline" asChild>
             <a
-              href={`mailto:geral@montramontijo.pt?subject=${subject}&body=${body}`}
+              href={`mailto:${MONTRA_EMAIL}?subject=${subject}&body=${body}`}
               className="flex items-center gap-2"
             >
               <Mail className="h-4 w-4" />

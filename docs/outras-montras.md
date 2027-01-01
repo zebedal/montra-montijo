@@ -9,7 +9,7 @@ O `main` deste repositório é a referência: só tem o que já está publicado.
 Para uma alteração chegar às outras montras sem trabalho a mais:
 
 - **Separa o que é da terra do que é do site.** Um commit com uma melhoria geral não deve trazer também negócios, publicações ou imagens do Montijo.
-- **Não espalhes o nome da terra.** Em código novo, põe os textos e valores do Montijo juntos, numa constante, em vez de os repetir em vários ficheiros.
+- **Não escrevas o nome da terra à mão.** O nome, as localidades, o mapa e a Câmara vêm de `lib/terra.ts`: usa `TERRA.in` para «no Montijo», `TERRA.of` para «do Montijo» e `TERRA.siteName` para «Montra Montijo». `tests/terra.test.ts` falha se o nome aparecer noutro ficheiro.
 - **Escreve nos docs o que o Git não leva:** variáveis de ambiente (`README.md`), migrações (`docs/base-de-dados.md`), modelos de email colados no Supabase (`docs/emails.md`) e passos no Stripe, na Vercel ou na Meta. É por aí que as outras montras sabem o que falta fazer à mão.
 - **Diz no título do commit o que muda para quem usa o site.** É a lista de novidades das outras montras.
 
@@ -23,8 +23,9 @@ Nunca passa do Montijo para outra montra:
 | --- | --- |
 | Negócios, convites e publicações | `lib/approved-listing-invitations.ts`, `lib/social/posts.ts`, `lib/open-license-photos.ts`, `scripts/import-curated-montijo-businesses.ts` |
 | Agenda da Câmara | `lib/rss/`, `app/api/cron/sync-montijo-events/` |
-| Localidades, mapa e concelhos servidos | `lib/business-localities.ts`, `lib/nearby.ts`, `lib/geocoding.ts`, `lib/service-areas.ts` |
-| Nome da terra nos títulos e textos | `lib/local-title.ts`, `lib/search-titles.ts` e várias páginas: procura `Montijo` |
+| Nome, localidades, mapa, concelhos servidos, Câmara e redes sociais | `lib/terra.ts` |
+| Nomes antigos de localidades | `lib/business-localities.ts` |
+| Descrições das fotografias | Os ficheiros indicados em `tests/terra.test.ts` |
 | Domínio, email de contacto e Google Analytics | `lib/site-url.ts`, `lib/montra-email.ts` e os valores por omissão no código |
 | Logótipo, cores e fotografias | `public/images/`, `public/social/`, `app/globals.css` |
 | Dados inseridos por migrações | `supabase/migrations/` |

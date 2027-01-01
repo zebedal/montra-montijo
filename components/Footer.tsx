@@ -5,6 +5,8 @@ import { SiFacebook, SiInstagram } from "react-icons/si";
 import Image from "next/image";
 import PageContainer from "@/components/PageContainer";
 import { CookieSettingsButton } from "@/components/analytics/GoogleAnalytics";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 const exploreLinks = [
   {
@@ -76,14 +78,14 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <Image
                 src="/images/new-logo.png"
-                alt="Logótipo da Montra Montijo"
+                alt={`Logótipo da ${TERRA.siteName}`}
                 width={200}
                 height={100}
               />
             </div>
 
             <p className="mt-6 leading-7 text-muted-foreground">
-              A Montra Montijo é um diretório dedicado ao comércio local do
+              A {TERRA.siteName} é um diretório dedicado ao comércio local do
               concelho, ajudando a aproximar pessoas, empresas e serviços da
               região.
             </p>
@@ -92,35 +94,39 @@ export default function Footer() {
               <div className="flex items-center gap-3">
                 <MapPin className="h-4 w-4 text-primary" />
 
-                <span>Montijo, Portugal</span>
+                <span>{TERRA.name}, Portugal</span>
               </div>
 
               <div className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-primary" />
 
                 <a
-                  href="mailto:geral@montramontijo.pt"
+                  href={`mailto:${MONTRA_EMAIL}`}
                   className="transition-colors hover:text-primary"
                 >
-                  geral@montramontijo.pt
+                  {MONTRA_EMAIL}
                 </a>
               </div>
             </div>
 
             <div className="mt-8 flex gap-3">
-              <Link
-                href="https://www.facebook.com/profile.php?id=61591976767278"
-                className="flex h-10 w-10 items-center justify-center rounded-full border bg-background transition-colors hover:border-primary hover:text-primary"
-              >
-                <SiFacebook className="h-4 w-4" />
-              </Link>
+              {TERRA.facebookUrl && (
+                <Link
+                  href={TERRA.facebookUrl}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border bg-background transition-colors hover:border-primary hover:text-primary"
+                >
+                  <SiFacebook className="h-4 w-4" />
+                </Link>
+              )}
 
-              <Link
-                href="https://www.instagram.com/montramontijo/"
-                className="flex h-10 w-10 items-center justify-center rounded-full border bg-background transition-colors hover:border-primary hover:text-primary"
-              >
-                <SiInstagram className="h-4 w-4" />
-              </Link>
+              {TERRA.instagramUrl && (
+                <Link
+                  href={TERRA.instagramUrl}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border bg-background transition-colors hover:border-primary hover:text-primary"
+                >
+                  <SiInstagram className="h-4 w-4" />
+                </Link>
+              )}
             </div>
           </div>
 
@@ -181,12 +187,12 @@ export default function Footer() {
         <div className="mt-14 border-t pt-6">
           <div className="flex flex-col gap-3 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
             <p>
-              © {new Date().getFullYear()} Montra Montijo. Todos os direitos
+              © {new Date().getFullYear()} {TERRA.siteName}. Todos os direitos
               reservados.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p>Criado para promover o comércio local do concelho do Montijo.</p>
+              <p>Criado para promover o comércio local do concelho {TERRA.of}.</p>
               <CookieSettingsButton />
             </div>
           </div>

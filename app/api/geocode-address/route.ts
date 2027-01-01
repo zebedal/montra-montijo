@@ -5,6 +5,7 @@ import {
   getStreetNumberForGeocoding
 } from "@/lib/geocoding";
 import { isBusinessLocality } from "@/lib/business-localities";
+import { TERRA } from "@/lib/terra";
 
 type AddressRequest = {
   street?: string;
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   const street = body.street?.trim();
   const number = body.number?.trim();
   const postalCode = body.postalCode?.trim();
-  const city = body.city?.trim() ?? "Montijo";
+  const city = body.city?.trim() ?? TERRA.name;
 
   if (
     !street ||
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error:
-            "Não encontrámos esta morada no Montijo. Confirme a rua e o código postal."
+            `Não encontrámos esta morada ${TERRA.in}. Confirme a rua e o código postal.`
         },
         { status: 404 }
       );

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { TERRA } from "@/lib/terra";
 import { createSlug } from "@/lib/utils";
 
 export async function generateUniqueBusinessSlug({
@@ -11,7 +12,7 @@ export async function generateUniqueBusinessSlug({
   name: string;
   excludeBusinessId?: string;
 }) {
-  const baseSlug = createSlug(`${name}-montijo`);
+  const baseSlug = createSlug(`${name}-${TERRA.slug}`);
 
   let slug = baseSlug;
   let suffix = 2;

@@ -5,6 +5,7 @@ import { FileQuestion } from "lucide-react";
 import MyBusinessClaimsList from "@/components/claims/MyBusinessClaimsList";
 
 import { getMyBusinessClaims } from "@/lib/queries/getMyBusinessClaims";
+import { TERRA } from "@/lib/terra";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +33,8 @@ export default async function MyBusinessClaimsPage() {
           </h1>
 
           <p className="mt-2 text-muted-foreground">
-            Acompanhe os pedidos enviados para gerir negócios publicados na
-            Montra Montijo.
+            Acompanhe os pedidos enviados para gerir negócios publicados na{" "}
+            {TERRA.siteName}.
           </p>
         </div>
       </div>

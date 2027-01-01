@@ -15,6 +15,7 @@ import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import heroImage from "@/public/images/background.webp";
 import { Button } from "@/components/ui/button";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
+import { TERRA } from "@/lib/terra";
 
 const heroSearchExamples = [
   "Restaurantes",
@@ -50,7 +51,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
           <Image
             className="object-cover object-center"
             src={heroImage}
-            alt="Comércio local no Montijo"
+            alt={`Comércio local ${TERRA.in}`}
             fill
             preload
             placeholder="blur"
@@ -75,7 +76,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
         >
-          Descubra o comércio local do Montijo
+          Descubra o comércio local {TERRA.of}
         </motion.h1>
 
         <motion.p
@@ -88,7 +89,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
             ease: [0.22, 1, 0.36, 1]
           }}
         >
-          Encontre lojas, empresas e serviços no Montijo. Consulte
+          Encontre lojas, empresas e serviços {TERRA.in}. Consulte
           contactos, áreas de atuação, moradas e horários.
         </motion.p>
 

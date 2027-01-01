@@ -2,7 +2,7 @@ import { getLisbonDate } from "@/lib/lisbon-date";
 import { PublicBusinessDetails } from "@/types/business";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
-import { MARGEM_SUL_SERVICE_AREAS } from "@/lib/service-areas";
+import { SERVICE_AREAS } from "@/lib/service-areas";
 import type { BusinessCampaign } from "@/lib/business-campaign";
 import type { BusinessPlan } from "@/lib/business-plan";
 
@@ -319,7 +319,7 @@ export async function getBusinessBySlug({
   const selectedAreaSlugs = new Set(
     (serviceAreasResult.data ?? []).map((area) => area.area_slug)
   );
-  const serviceAreas: BusinessServiceArea[] = MARGEM_SUL_SERVICE_AREAS.filter(
+  const serviceAreas: BusinessServiceArea[] = SERVICE_AREAS.filter(
     (area) => selectedAreaSlugs.has(area.slug)
   ).map((area) => ({ ...area }));
   const specialties: BusinessSpecialty[] = (specialtiesResult.data ?? [])

@@ -6,6 +6,7 @@ import { getInvoiceXpressApi } from "@/lib/invoicexpress/client";
 import { buildInvoiceReceipt } from "@/lib/invoicexpress/invoice-receipt";
 import { checkInvoicing } from "@/lib/invoicexpress/issueInvoiceReceipt";
 import { getLisbonDate } from "@/lib/lisbon-date";
+import { TERRA } from "@/lib/terra";
 
 /** Pagamento fictício, sem NIF nem email, para o rascunho de teste. */
 function getSampleInvoice() {
@@ -16,7 +17,7 @@ function getSampleInvoice() {
     amount_paid: 499,
     billing_reason: "subscription_create",
     customer: "teste-montra",
-    customer_name: "Teste da Montra Montijo",
+    customer_name: `Teste da ${TERRA.siteName}`,
     customer_email: null,
     customer_address: null,
     customer_tax_ids: [],

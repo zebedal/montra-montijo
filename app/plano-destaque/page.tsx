@@ -13,31 +13,32 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isSepaDebitEnabled } from "@/lib/stripe/paymentMethods";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
-  title: "Planos para negócios no Montijo",
-  description: "Compare os planos Gratuito, Destaque e Premium da Montra Montijo. Ganhe visibilidade, acompanhe resultados e promova campanhas locais.",
+  title: `Planos para negócios ${TERRA.in}`,
+  description: `Compare os planos Gratuito, Destaque e Premium da ${TERRA.siteName}. Ganhe visibilidade, acompanhe resultados e promova campanhas locais.`,
   alternates: { canonical: "/plano-destaque" },
   openGraph: {
-    title: "Planos | Montra Montijo",
-    description: "Escolha o plano certo para dar mais visibilidade ao seu negócio no Montijo.",
+    title: `Planos | ${TERRA.siteName}`,
+    description: `Escolha o plano certo para dar mais visibilidade ao seu negócio ${TERRA.in}.`,
     url: "/plano-destaque",
     type: "website",
     locale: "pt_PT",
-    siteName: "Montra Montijo",
+    siteName: TERRA.siteName,
     images: [
       {
         url: "/images/default-og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Planos da Montra Montijo"
+        alt: `Planos da ${TERRA.siteName}`
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Planos | Montra Montijo",
-    description: "Compare os planos para negócios da Montra Montijo.",
+    title: `Planos | ${TERRA.siteName}`,
+    description: `Compare os planos para negócios da ${TERRA.siteName}.`,
     images: ["/images/default-og-image.jpg"]
   },
   robots: { index: true, follow: true }
@@ -97,7 +98,7 @@ const faqItems = [
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
   { question: "Posso mudar de plano ou de cartão?", answer: "Sim, a qualquer momento, na área de cliente. Se passar para o Premium, paga só a diferença pelos dias que faltam. Se passar para o Destaque, o que pagou a mais é descontado nas mensalidades seguintes." },
   { question: "Posso começar gratuitamente?", answer: "Sim. Pode publicar gratuitamente e ativar um plano pago mais tarde através da área de cliente." },
-  { question: "O pagamento é seguro?", answer: "Sim. Os pagamentos são processados pela Stripe. A Montra Montijo não guarda os dados completos do cartão." },
+  { question: "O pagamento é seguro?", answer: `Sim. Os pagamentos são processados pela Stripe. A ${TERRA.siteName} não guarda os dados completos do cartão.` },
   ...(isSepaDebitEnabled
     ? [{ question: "Como posso pagar?", answer: "Com cartão ou por débito direto. No débito direto, indica o IBAN uma vez e a mensalidade sai automaticamente da conta bancária." }]
     : []),
@@ -128,7 +129,7 @@ export default function PlansPage() {
         <PageContainer className="relative py-16 sm:py-20 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-[1fr_420px]">
             <div className="max-w-3xl">
-              <Badge className="border border-white/15 bg-white/10 px-4 py-2 text-white hover:bg-white/10"><Sparkles className="mr-2 h-4 w-4" /> Planos Montra Montijo</Badge>
+              <Badge className="border border-white/15 bg-white/10 px-4 py-2 text-white hover:bg-white/10"><Sparkles className="mr-2 h-4 w-4" /> Planos {TERRA.siteName}</Badge>
               <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">O plano certo para cada fase do seu negócio</h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">Comece gratuitamente, ganhe visibilidade com o Destaque ou transforme promoções em oportunidades com o Premium.</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">

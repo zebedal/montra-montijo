@@ -10,6 +10,8 @@ import {
   renderEmail
 } from "@/lib/emails/template";
 import { resend } from "@/lib/resend/server";
+import { MONTRA_SENDER } from "@/lib/montra-email";
+import { TERRA } from "@/lib/terra";
 
 type SendIncompleteBusinessProfileEmailParams = {
   email: string;
@@ -36,9 +38,9 @@ export async function sendIncompleteBusinessProfileEmail({
   const safeMissingItems = missingItems.map(escapeHtml);
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
-    subject: `Complete a página de ${businessName} na Montra Montijo`,
+    subject: `Complete a página de ${businessName} na ${TERRA.siteName}`,
     headers: {
       "List-Unsubscribe": `<${unsubscribeUrl}>`
     },

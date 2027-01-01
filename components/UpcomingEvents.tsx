@@ -7,6 +7,7 @@ import PageContainer from "@/components/PageContainer";
 import { Button } from "@/components/ui/button";
 
 import { getUpcomingEvents } from "@/lib/queries/getUpcomingEvents";
+import { TERRA } from "@/lib/terra";
 
 export default async function UpcomingEventsSection() {
   const { events } = await getUpcomingEvents({
@@ -32,7 +33,7 @@ export default async function UpcomingEventsSection() {
             </p>
 
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Próximos eventos no Montijo
+              Próximos eventos {TERRA.in}
             </h2>
 
             <p className="mt-4 text-base leading-7 text-muted-foreground">

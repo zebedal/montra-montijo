@@ -8,6 +8,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Store } from "lucide-react";
 
 import { Routes } from "@/types";
+import { TERRA } from "@/lib/terra";
 
 export default function ShopLottieCta() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -25,7 +26,7 @@ export default function ShopLottieCta() {
     >
       <Link
         href={Routes.CRIAR_NEGOCIO}
-        aria-label="Criar negócio na Montra Montijo"
+        aria-label={`Criar negócio na ${TERRA.siteName}`}
         className="group flex max-w-[310px] items-center gap-2 rounded-2xl border border-white/90 bg-white p-2 pr-4 text-left text-green-950 shadow-2xl shadow-emerald-950/20 transition-transform duration-300 hover:-translate-y-1"
       >
         <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-mint-light sm:size-22">
@@ -43,7 +44,7 @@ export default function ShopLottieCta() {
 
         <span className="min-w-0 flex-1 py-1">
           <span className="block text-xs font-semibold text-green-800/65">
-            Tem um negócio no Montijo?
+            Tem um negócio {TERRA.in}?
           </span>
           <span className="mt-1 flex items-center gap-1.5 text-sm font-bold sm:text-base">
             Criar negócio

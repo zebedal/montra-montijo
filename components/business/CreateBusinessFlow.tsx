@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 import BusinessForm from "@/components/business/BusinessForm";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   shouldRestoreDraft: boolean;
@@ -23,11 +24,11 @@ export default function CreateBusinessFlow({
         <>
           <section className="mx-auto mb-10 max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-              Comércio local no Montijo
+              Comércio local {TERRA.in}
             </p>
 
             <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Dê visibilidade ao seu negócio no Montijo
+              Dê visibilidade ao seu negócio {TERRA.in}
             </h1>
 
             <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">

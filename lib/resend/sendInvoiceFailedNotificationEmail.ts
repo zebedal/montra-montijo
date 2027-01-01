@@ -6,8 +6,9 @@ import {
   escapeHtml,
   renderEmail
 } from "@/lib/emails/template";
-import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { resend } from "@/lib/resend/server";
+import { TERRA } from "@/lib/terra";
 
 type Params = {
   invoiceNumber: string;
@@ -23,7 +24,7 @@ export async function sendInvoiceFailedNotificationEmail({
   reason
 }: Params) {
   const { error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: MONTRA_EMAIL,
     subject: `Fatura por emitir: ${customerName}`,
     html: renderEmail({
@@ -40,7 +41,7 @@ export async function sendInvoiceFailedNotificationEmail({
           ["Motivo", escapeHtml(reason)]
         ])
       ].join(""),
-      footer: "Aviso interno da Montra Montijo."
+      footer: `Aviso interno da ${TERRA.siteName}.`
     })
   });
 
