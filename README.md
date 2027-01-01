@@ -1,6 +1,6 @@
 # Montra Montijo
 
-Diretório de comércio local do Montijo: https://www.montramontijo.pt
+Diretório de comércio local do Montijo e de Alcochete: https://www.montramontijo.pt
 
 Os negócios têm uma página com contactos, fotos, horários, serviços e localização. O site inclui pesquisa, favoritos, pedidos de orçamento, agenda de eventos, reivindicação de páginas e os planos pagos Destaque e Premium.
 
@@ -72,6 +72,8 @@ Os ficheiros `.env*` não entram no repositório.
 
 ## Tarefas automáticas
 
+Os emails que estas e outras rotas enviam estão em [docs/emails.md](docs/emails.md).
+
 As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Os horários são UTC.
 
 | Rota em `/api/cron/` | O que faz | Agendada em `vercel.json` |
@@ -90,7 +92,7 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 
 O site corre em Dublin (`regions`, em `vercel.json`), ao lado da base de dados, que está na Irlanda. Longe dela, cada consulta atravessava o Atlântico.
 
-O plano gratuito da Vercel só permite 100 publicações por dia, em todos os ramos. Por isso, os ramos `claude/*` não têm pré-visualização (`vercel.json`): vê o resultado em `develop`.
+A conta da Vercel está no plano Pro, que cobra o consumo. Para o poupar, os ramos `claude/*` não têm pré-visualização (`vercel.json`): vê o resultado em `develop`.
 
 O trabalho faz-se em `develop`. Um push para `main` publica em produção na Vercel. As migrações da base de dados não estão incluídas no comando de build: ver [docs/base-de-dados.md](docs/base-de-dados.md).
 
