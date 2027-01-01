@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { getEventPeriod } from "../lib/events/event-period";
 import { getLisbonDate } from "../lib/lisbon-date";
-import { findEventEndDate } from "../lib/rss/event-end-date";
+import { findEventEndDate } from "../lib/events/event-end-date";
 
 const lastDay = (text: string, start: string) =>
   getLisbonDate(new Date(findEventEndDate(text, `${start}T00:00:00.000Z`)));

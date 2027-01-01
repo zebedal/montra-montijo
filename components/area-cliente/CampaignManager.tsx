@@ -59,6 +59,7 @@ import {
 } from "@/lib/helpers";
 import { addDaysToDate, getLisbonDate } from "@/lib/lisbon-date";
 import { uploadFile } from "@/lib/supabase/upload";
+import { THEME } from "@/terra/theme";
 import { Routes } from "@/types";
 import type { SubscriptionBusiness } from "@/types/business";
 
@@ -334,24 +335,24 @@ export function CampaignManager({
                     ? prefersReducedMotion
                       ? {
                           boxShadow: [
-                            "0 0 0 0 rgba(22,163,74,0)",
-                            "0 0 0 4px rgba(22,163,74,0.3)",
-                            "0 0 0 0 rgba(22,163,74,0)"
+                            `0 0 0 0 rgba(${THEME.pulse},0)`,
+                            `0 0 0 4px rgba(${THEME.pulse},0.3)`,
+                            `0 0 0 0 rgba(${THEME.pulse},0)`
                           ]
                         }
                       : {
                           x: [0, -9, 8, -6, 5, -2, 0],
                           scale: [1, 1.012, 1],
                           boxShadow: [
-                            "0 0 0 0 rgba(22,163,74,0)",
-                            "0 0 0 5px rgba(22,163,74,0.3)",
-                            "0 0 0 0 rgba(22,163,74,0)"
+                            `0 0 0 0 rgba(${THEME.pulse},0)`,
+                            `0 0 0 5px rgba(${THEME.pulse},0.3)`,
+                            `0 0 0 0 rgba(${THEME.pulse},0)`
                           ]
                         }
                     : {
                         x: 0,
                         scale: 1,
-                        boxShadow: "0 0 0 0 rgba(22,163,74,0)"
+                        boxShadow: `0 0 0 0 rgba(${THEME.pulse},0)`
                       }
                 }
                 transition={{

@@ -13,6 +13,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import PageContainer from "@/components/PageContainer";
 import ShopLottieCta from "@/components/home/ShopLottieCta";
 import { TERRA } from "@/lib/terra";
+import { PHOTOS } from "@/terra/photos";
 
 const benefits = [
   {
@@ -97,7 +98,7 @@ export default function WhyMontra() {
                       ease: [0.22, 1, 0.36, 1],
                       y: { type: "spring", stiffness: 280, damping: 24 }
                     }}
-                    className="group rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-[0_12px_35px_rgba(20,65,46,0.07)]"
+                    className="group rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-[0_12px_35px_rgb(var(--tint-shadow)/0.07)]"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 transition-colors group-hover:bg-amber-200">
                       <Icon className="h-5 w-5 text-green-800" />
@@ -141,8 +142,8 @@ export default function WhyMontra() {
               className="absolute right-0 top-0 h-[78%] w-[88%] overflow-hidden rounded-[1.75rem] border-[5px] border-white bg-white shadow-2xl"
             >
               <Image
-                src="/images/montijo-praca.webp"
-                alt="Praça da República no Montijo"
+                src={PHOTOS.street.image}
+                alt={PHOTOS.street.alt}
                 fill
                 sizes="(max-width: 1024px) 88vw, 500px"
                 className="object-cover"
@@ -161,8 +162,8 @@ export default function WhyMontra() {
               className="absolute bottom-0 left-0 h-[42%] w-[61%] overflow-hidden rounded-[1.5rem] border-[5px] border-white bg-white shadow-2xl"
             >
               <Image
-                src="/images/zona-ribeirinha.jpg"
-                alt="Vista aérea da zona ribeirinha do Montijo"
+                src={PHOTOS.landscape.image}
+                alt={PHOTOS.landscape.alt}
                 fill
                 sizes="(max-width: 1024px) 61vw, 340px"
                 className="object-cover"

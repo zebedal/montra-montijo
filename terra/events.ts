@@ -1,9 +1,11 @@
 import { XMLParser } from "fast-xml-parser";
 import { decode } from "he";
 
-import { findEventEndDate } from "@/lib/rss/event-end-date";
+import { findEventEndDate } from "@/lib/events/event-end-date";
+import type { TownEvent } from "@/lib/events/event-rows";
+import { TERRA } from "@/lib/terra";
 
-const MONTIJO_EVENTS_RSS_URL = "https://www.mun-montijo.pt/rss-eventos.rss";
+const EVENTS_RSS_URL = `${TERRA.council.url}/rss-eventos.rss`;
 
 type RssEventItem = {
   title?: string;
@@ -20,20 +22,6 @@ type RssFeed = {
       item?: RssEventItem | RssEventItem[];
     };
   };
-};
-
-export type MontijoRssEvent = {
-  title: string;
-  descriptionHtml: string;
-  descriptionText: string;
-  eventDate: string;
-  /** Último dia do evento; igual a `eventDate` nos eventos de um só dia. */
-  eventEndDate: string;
-  categories: string[];
-  imageUrl: string | null;
-  sourceUrl: string;
-  sourceGuid: string;
-  sourceName: string;
 };
 
 function normalizeItems(
@@ -96,8 +84,12 @@ function htmlToPlainText(html: string): string {
   return decode(textWithoutHtml).trim();
 }
 
-export async function fetchMontijoEvents(): Promise<MontijoRssEvent[]> {
-  const response = await fetch(MONTIJO_EVENTS_RSS_URL, {
+/**
+ * Lê a agenda da Câmara. Cada terra tem aqui o leitor da sua: só tem de devolver
+ * uma lista de `TownEvent`.
+ */
+export async function fetchTownEvents(): Promise<TownEvent[]> {
+  const response = await fetch(EVENTS_RSS_URL, {
     cache: "no-store"
   });
 
@@ -107,10 +99,10 @@ export async function fetchMontijoEvents(): Promise<MontijoRssEvent[]> {
     );
   }
 
-  return parseMontijoEvents(await response.text());
+  return parseTownEvents(await response.text());
 }
 
-export function parseMontijoEvents(xml: string): MontijoRssEvent[] {
+export function parseTownEvents(xml: string): TownEvent[] {
   const parser = new XMLParser({
     ignoreAttributes: false,
     trimValues: true,
@@ -167,7 +159,7 @@ export function parseMontijoEvents(xml: string): MontijoRssEvent[] {
         imageUrl: extractImageUrl(descriptionHtml),
         sourceUrl,
         sourceGuid,
-        sourceName: "Câmara Municipal do Montijo"
+        sourceName: TERRA.council.name
       }
     ];
   });

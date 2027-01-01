@@ -121,10 +121,10 @@ export default function PlansPage() {
 
       <section className="relative overflow-hidden text-white">
         <Image src="/images/plano-destaque.jpg" alt="" fill priority sizes="100vw" className="scale-105 object-cover object-center" />
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(23,61,44,0.97)_0%,rgba(34,91,63,0.94)_55%,rgba(46,118,83,0.88)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgb(var(--tint-cover-from)/0.97)_0%,rgb(var(--tint-cover-via)/0.94)_55%,rgb(var(--tint-cover-to)/0.88)_100%)]" />
         <div aria-hidden="true" className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-black/15 blur-3xl" />
-        <div aria-hidden="true" className="absolute left-[7%] top-20 h-3 w-3 rounded-full bg-amber-300 shadow-[0_0_28px_8px_rgba(252,211,77,0.28)]" />
+        <div aria-hidden="true" className="absolute left-[7%] top-20 h-3 w-3 rounded-full bg-amber-300 shadow-[0_0_28px_8px_rgb(var(--tint-glow-gold)/0.28)]" />
         <div aria-hidden="true" className="absolute bottom-16 right-[8%] h-20 w-20 rounded-full border border-amber-300/35" />
         <div aria-hidden="true" className="absolute right-[18%] top-16 h-1 w-20 rotate-[-12deg] rounded-full bg-amber-300/70" />
         <PageContainer className="relative py-16 sm:py-20 lg:py-24">

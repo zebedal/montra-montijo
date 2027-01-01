@@ -21,7 +21,7 @@ O projeto existe para ajudar e dar visibilidade ao comércio local, com planos p
 - Responde e escreve os textos do site, dos emails e das mensagens de erro em português de Portugal.
 - Trabalha a partir de `develop` e abre os pull requests para `develop`. Um push para `main` publica em produção: só com autorização expressa do Sérgio.
 - `develop` pode ter funcionalidades ainda escondidas. Para publicar só uma alteração, cria um ramo a partir de `main`, traz os commits dela com `git cherry-pick` e abre outro pull request para `main`.
-- As montras de outras terras vão buscar as melhorias ao `main` deste repositório. Não escrevas o nome da terra à mão: usa `lib/terra.ts`. Separa as melhorias gerais dos dados do Montijo e escreve nos docs os passos manuais: ver `docs/outras-montras.md`.
+- As montras de outras terras vão buscar as melhorias ao `main` deste repositório. O que é desta terra (nome, agenda, publicações, cores, fotografias) fica em `terra/`; no resto do código, usa `TERRA`. Separa as melhorias gerais dos dados do Montijo e escreve nos docs os passos manuais: ver `docs/outras-montras.md`.
 - As falhas no código comum corrigem-se uma só vez, aqui, mesmo quando é outra montra a encontrá-las: ver «Falhas no código comum» em `docs/outras-montras.md`.
 - Os skills do Claude são iguais para todas as montras e leem os dados da terra no repositório: ver `docs/skills.md`.
 - Usa yarn (existe `yarn.lock`); não cries `package-lock.json`.
@@ -44,6 +44,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 
 - `app/`: páginas e rotas de API. `app/api/cron/` tem as tarefas automáticas.
 - `components/`: interface. Os componentes shadcn ficam em `components/ui/`.
+- `terra/`: tudo o que é próprio do Montijo. Nas outras montras, só muda esta pasta e as imagens.
 - `lib/queries/`: leituras e escritas no Supabase. `lib/schemas/`: validação com Zod.
 - `lib/stripe/`, `lib/resend/`: pagamentos e emails.
 - `lib/supabase/client.ts` (browser) e `server.ts` (servidor) usam a sessão do utilizador. `admin.ts` usa a service role, que ignora as regras RLS: só no servidor e depois de validar quem faz o pedido.
@@ -61,7 +62,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 - Os preços estão escritos em várias páginas e componentes. Se mudarem, procura `4,99` e `9,99` em todo o código e confirma os preços no Stripe.
 - Cada conta pode criar até 2 negócios gratuitos (`MAX_FREE_BUSINESSES`, em `lib/free-business-limit.ts`). O mês de Destaque oferecido conta como gratuito; os planos pagos e a conta da Montra não contam. Reivindicar uma ficha e cancelar um plano nunca são bloqueados pelo limite, e ninguém perde negócios por causa dele.
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
-- As fotografias de rua com licença aberta (`lib/open-license-photos.ts`) aparecem só enquanto o negócio não tem imagens suas, e sempre com o autor e a licença. Não as ponhas em `business_images` nem as uses nas redes sociais.
+- As fotografias de rua com licença aberta (`terra/open-license-photos.ts`) aparecem só enquanto o negócio não tem imagens suas, e sempre com o autor e a licença. Não as ponhas em `business_images` nem as uses nas redes sociais.
 - Editar um negócio não muda o seu `slug`, para não partir links já partilhados.
 - A aprovação de uma reivindicação transfere o negócio para o requerente e dá-lhe 30 dias de Destaque grátis, uma só vez por negócio (`lib/free-month.ts`). Não há subscrição no Stripe, por isso não conta como cliente pagante nem gera fatura. A tarefa `manage-free-months` avisa perto do fim e devolve a ficha ao Gratuito.
 - "Perto de mim" (`/perto-de-mim`) ordena só por distância e nunca guarda nem envia a localização. `NEARBY_MAP_ENABLED` a `false` esconde-o: ver `docs/perto-de-mim.md`.
@@ -75,7 +76,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 
 ## Redes sociais
 
-- As publicações estão em `lib/social/posts.ts` e saem sozinhas no dia marcado. Só passam a `approved: true` depois de o Sérgio ver o texto e a imagem: ver `docs/redes-sociais.md`.
+- As publicações estão em `terra/posts.ts` e saem sozinhas no dia marcado. Só passam a `approved: true` depois de o Sérgio ver o texto e a imagem: ver `docs/redes-sociais.md`.
 - Uma publicação sobre um negócio leva sempre uma fotografia real dele, posta na ficha pelo dono. Sem fotografia, não há publicação.
 - Também há publicações sobre funcionalidades já abertas ao público e sobre eventos confirmados na página do organizador. Uma publicação de eventos leva sempre a imagem oficial de cada um. Identifica as entidades envolvidas só com contas oficiais confirmadas.
 

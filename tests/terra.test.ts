@@ -4,26 +4,10 @@ import test from "node:test";
 
 import { TERRA } from "../lib/terra";
 
-/** Dados e imagens do Montijo, que as outras montras não levam. */
-const TOWN_FILES = [
-  "app/api/cron/sync-montijo-events/route.ts",
-  "app/eventos/[slug]/page.tsx",
-  "app/layout.tsx",
-  "app/negocios/page.tsx",
-  "app/page.tsx",
-  "components/WhyMontra.tsx",
-  "lib/approved-listing-invitations.ts",
-  "lib/montra-email.ts",
-  "lib/open-license-photos.ts",
-  "lib/resend/monthlyReportPreferences.ts",
-  "lib/rss/event-rows.ts",
-  "lib/rss/events.ts",
-  "lib/site-url.ts",
-  "lib/social/posts.ts",
-  "lib/terra.ts"
-];
+/** Imagens do Montijo numa funcionalidade ainda escondida. */
+const TOWN_FILES = ["components/service-requests/RequestHero.tsx"];
 
-test("o nome da terra vem de lib/terra.ts", () => {
+test("o nome e as imagens da terra só estão em terra/", () => {
   const files = ["app", "components", "lib"]
     .flatMap((folder) =>
       readdirSync(folder, { recursive: true, encoding: "utf8" }).map(
@@ -31,7 +15,7 @@ test("o nome da terra vem de lib/terra.ts", () => {
       )
     )
     .filter((file) => /\.tsx?$/.test(file) && !TOWN_FILES.includes(file))
-    .concat("scripts/social/render-images.mjs");
+    .concat("next.config.ts", "scripts/social/render-images.mjs");
 
   assert.ok(files.length > 200);
   assert.deepEqual(
@@ -41,7 +25,7 @@ test("o nome da terra vem de lib/terra.ts", () => {
         .match(/montijo/i)
     ),
     [],
-    "Usa TERRA em vez de escrever o nome da terra: ver docs/outras-montras.md."
+    "O que é da terra fica em terra/: ver docs/outras-montras.md."
   );
 });
 

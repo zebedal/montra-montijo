@@ -1,9 +1,23 @@
-import type { MontijoRssEvent } from "@/lib/rss/events";
 import { createSlug } from "@/lib/utils";
+
+/** Um evento lido da agenda da Câmara, em `terra/events.ts`. */
+export type TownEvent = {
+  title: string;
+  descriptionHtml: string;
+  descriptionText: string;
+  eventDate: string;
+  /** Último dia do evento; igual a `eventDate` nos eventos de um só dia. */
+  eventEndDate: string;
+  categories: string[];
+  imageUrl: string | null;
+  sourceUrl: string;
+  sourceGuid: string;
+  sourceName: string;
+};
 
 const MAX_DESCRIPTION_LENGTH = 1000;
 
-function getBaseSlug({ title, sourceGuid }: MontijoRssEvent) {
+function getBaseSlug({ title, sourceGuid }: TownEvent) {
   // O último segmento do URL da Câmara já costuma ser único e legível.
   try {
     const segment = new URL(sourceGuid).pathname
@@ -28,7 +42,7 @@ export function buildEventRows({
   storedEvents,
   now = new Date().toISOString()
 }: {
-  events: MontijoRssEvent[];
+  events: TownEvent[];
   storedEvents: { source_guid: string; slug: string }[];
   now?: string;
 }) {
@@ -40,7 +54,7 @@ export function buildEventRows({
     events.map((event) => [event.sourceGuid, event])
   );
 
-  function getSlug(event: MontijoRssEvent) {
+  function getSlug(event: TownEvent) {
     const storedSlug = storedSlugs.get(event.sourceGuid);
     if (storedSlug) return storedSlug;
 

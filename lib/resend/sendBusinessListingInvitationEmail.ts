@@ -13,6 +13,9 @@ import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { resend } from "@/lib/resend/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { TERRA } from "@/lib/terra";
+import { THEME } from "@/terra/theme";
+
+const COLORS = THEME.email;
 
 type Params = {
   email: string;
@@ -76,7 +79,7 @@ Este é o único convite que lhe enviamos. Usámos o contacto público do negóc
           `A ${TERRA.siteName} é um diretório criado para dar visibilidade ao comércio local. Fizemos uma ficha para o seu negócio com informação pública:`
         ),
         emailPanel(
-          `<strong style="font-size:18px;color:#15452e;">${safeBusinessName}</strong><br>${
+          `<strong style="font-size:18px;color:${COLORS.strong};">${safeBusinessName}</strong><br>${
             businessDetails ? `${escapeHtml(businessDetails)}<br>` : ""
           }${emailLink("Ver a ficha", businessUrl)}`
         ),

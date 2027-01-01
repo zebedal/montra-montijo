@@ -120,7 +120,7 @@ export function CampaignCarouselSection({
   );
 
   return (
-    <section className="overflow-hidden border-y border-white/5 bg-[radial-gradient(circle_at_12%_0%,rgba(16,185,129,0.16),transparent_34%),linear-gradient(145deg,var(--color-brand-night-deep)_0%,var(--color-brand-night-mid)_48%,var(--color-brand-night-black)_100%)] text-white">
+    <section className="overflow-hidden border-y border-white/5 bg-[radial-gradient(circle_at_12%_0%,rgb(var(--tint-glow-deep)/0.16),transparent_34%),linear-gradient(145deg,var(--color-brand-night-deep)_0%,var(--color-brand-night-mid)_48%,var(--color-brand-night-black)_100%)] text-white">
       <PageContainer className="py-16 sm:py-20">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 40 }}
