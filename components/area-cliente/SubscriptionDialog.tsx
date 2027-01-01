@@ -456,7 +456,7 @@ export default function SubscriptionDialog({
                     <ul className="mt-4 space-y-2 text-sm text-white/90">
                       <li>• Todas as vantagens do Destaque</li>
                       <li>• Criação de campanhas</li>
-                      <li>• Exposição no carrossel da homepage</li>
+                      <li>• Exposição no carrossel da página inicial</li>
                     </ul>
                     <Button
                       type="button"

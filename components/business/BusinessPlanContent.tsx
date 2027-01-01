@@ -299,8 +299,7 @@ export default function BusinessPlanContent({
             A preparar o Plano {planLabel}
           </h1>
           <p className="mt-3 text-muted-foreground">
-            A escolha já está feita. Estamos a encaminhar-te para o pagamento
-            seguro.
+            A escolha já está feita. A seguir, abre a página de pagamento seguro.
           </p>
         </div>
       </main>
@@ -311,12 +310,12 @@ export default function BusinessPlanContent({
     <main className="mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-10">
       <div className="mb-10 max-w-2xl text-center">
         <h1 className="text-3xl font-bold">
-          Como queres publicar o teu negócio?
+          Como quer publicar o seu negócio?
         </h1>
 
         <p className="mt-3 text-muted-foreground">
           A página gratuita é completa e não tem prazo. Os planos pagos dão mais
-          visibilidade e podes ativá-los agora ou mais tarde.
+          visibilidade e pode ativá-los agora ou mais tarde.
         </p>
       </div>
 
@@ -410,7 +409,7 @@ export default function BusinessPlanContent({
               </div>
 
               <p className="mt-2 text-sm text-muted-foreground">
-                Sem fidelização. Cancelas quando quiseres.
+                Sem fidelização. Cancele quando quiser.
               </p>
             </div>
           </CardHeader>
@@ -488,17 +487,17 @@ export default function BusinessPlanContent({
             </CardTitle>
             <div>
               <div className="flex items-end gap-2"><span className="text-4xl font-bold">9,99&nbsp;€</span><span className="pb-1 text-white/60">/ mês</span></div>
-              <p className="mt-2 text-sm text-white/65">Promove ofertas e eventos com campanhas. Sem fidelização.</p>
+              <p className="mt-2 text-sm text-white/65">Promova ofertas e eventos com campanhas. Sem fidelização.</p>
             </div>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col gap-6">
             <ul className="space-y-3">
               <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Tudo incluído no Plano Destaque</li>
               <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Criação de campanhas visuais</li>
-              <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Exposição no carrossel da homepage</li>
+              <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Exposição no carrossel da página inicial</li>
               <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Campanha na página do negócio</li>
               <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Métricas de visualizações e cliques</li>
-              <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Badge Premium no perfil do negócio</li>
+              <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" />Selo Premium no perfil do negócio</li>
             </ul>
             <Button type="button" onClick={() => choosePaidPlan("premium")} className="mt-auto w-full bg-white text-emerald-950 hover:bg-emerald-50" size="lg" disabled={!draftId || isSubmitting}>
               {isStartingPremium && selectedPaidPlan === "premium" ? <span className="flex items-center gap-2"><Spinner />A preparar pagamento...</span> : "Ativar Plano Premium"}
@@ -515,8 +514,8 @@ export default function BusinessPlanContent({
                 Ferramenta de administrador
               </p>
               <p className="mt-1 text-sm text-amber-800">
-                Cria este negócio como Gratuito ou Premium sem pagamento e
-                mantém-no fora das páginas públicas, pesquisas e sitemap.
+                Crie este negócio como Gratuito ou Premium sem pagamento e
+                mantenha-o fora das páginas públicas, pesquisas e sitemap.
               </p>
             </div>
 

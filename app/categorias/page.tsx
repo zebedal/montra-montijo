@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 
 export const metadata: Metadata = {
-  title: "Setores e categorias de negócios no Montijo",
+  title: "Categorias de negócios e serviços no Montijo",
 
   description:
     "Explore o comércio local do Montijo por setor e categoria. Encontre restaurantes, lojas, saúde, beleza, serviços e outros negócios locais.",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Setores e categorias de negócios no Montijo",
+    title: "Categorias de negócios e serviços no Montijo",
     description:
       "Explore o comércio local do Montijo por setor e categoria e encontre empresas, lojas, restaurantes e serviços locais.",
     url: "/categorias",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Setores e categorias de negócios no Montijo",
+    title: "Categorias de negócios e serviços no Montijo",
     description:
       "Encontre empresas, lojas, restaurantes e serviços locais organizados por setor e categoria na Montra Montijo.",
     images: ["/images/default-og-image.jpg"]

@@ -238,7 +238,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Os dados foram removidos, mas não foi possível concluir a eliminação da conta. Contacte o suporte."
+          "Os dados foram removidos, mas não foi possível concluir a eliminação da conta. Contacte-nos através de geral@montramontijo.pt."
       },
       {
         status: 500

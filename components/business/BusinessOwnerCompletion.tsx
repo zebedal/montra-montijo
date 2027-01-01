@@ -34,7 +34,7 @@ export function BusinessOwnerCompletion({ businessId, completion }: Props) {
           <p className="text-sm text-green-900/70">
             {isComplete
               ? "A página tem todas as informações recomendadas."
-              : "Completa a página para ajudar potenciais clientes a conhecer melhor o negócio."}
+              : "Complete a página para ajudar potenciais clientes a conhecer melhor o negócio."}
           </p>
         </div>
 

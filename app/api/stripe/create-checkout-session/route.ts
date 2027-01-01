@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     };
 
     if (!draftId) {
-      return NextResponse.json({ error: "Draft em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Rascunho em falta." }, { status: 400 });
     }
 
     if (plan !== "featured" && plan !== "premium") {
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       .single();
 
     if (draftError || !draft) {
-      return NextResponse.json({ error: "Draft inválido." }, { status: 404 });
+      return NextResponse.json({ error: "Rascunho inválido." }, { status: 404 });
     }
 
     if (isHoneypotTriggered(draft.data?.form?.contactFax)) {
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json(
         {
-          error: "Erro ao criar checkout."
+          error: "Não foi possível iniciar o pagamento."
         },
         {
           status: 500
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
     console.error(error);
 
     return NextResponse.json(
-      { error: "Erro ao criar Checkout Session." },
+      { error: "Não foi possível iniciar o pagamento." },
       { status: 500 }
     );
   }

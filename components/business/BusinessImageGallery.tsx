@@ -87,7 +87,7 @@ export function BusinessGallery({
 
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   {isBusinessOwner
-                    ? "Adiciona imagens para mostrares o teu espaço, trabalho ou serviços aos clientes."
+                    ? "Adicione imagens para mostrar o seu espaço, trabalho ou serviços aos clientes."
                     : isClaimable
                       ? "É o proprietário? Reivindique esta página e mostre o seu espaço ou trabalho aos clientes."
                       : "Ainda não existem fotografias disponíveis para este negócio."}

@@ -75,7 +75,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
         >
-          Descobre o comércio local no Montijo
+          Descubra o comércio local do Montijo
         </motion.h1>
 
         <motion.p
@@ -88,7 +88,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
             ease: [0.22, 1, 0.36, 1]
           }}
         >
-          Encontra negócios, serviços e profissionais no Montijo. Consulta
+          Encontre lojas, empresas e serviços no Montijo. Consulte
           contactos, áreas de atuação, moradas e horários.
         </motion.p>
 
@@ -123,7 +123,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: reduceMotion ? 0 : 0.38, duration: 0.6 }}
         >
-          <span className="text-sm text-white/75">Tens um negócio?</span>
+          <span className="text-sm text-white/75">Tem um negócio?</span>
           <Button
             asChild
             variant="secondary"

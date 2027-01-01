@@ -85,5 +85,5 @@ export function getCategoryComparison(
     return null;
   }
 
-  return `Já há ${visibleBusinesses} negócios em ${categoryName}. Com o Destaque, o teu aparece antes dos gratuitos.`;
+  return `Já há ${visibleBusinesses} negócios em ${categoryName}. Com o Destaque, o seu aparece antes dos gratuitos.`;
 }

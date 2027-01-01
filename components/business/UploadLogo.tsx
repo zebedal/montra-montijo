@@ -42,7 +42,7 @@ export function LogoUpload({ onChange, preview, setPreview }: Props) {
         <div className="cursor-pointer group relative h-28 w-28 overflow-hidden rounded-md border">
           <Image
             src={preview}
-            alt="Logo preview"
+            alt="Pré-visualização do logótipo"
             width={112}
             height={112}
             className="h-full w-full object-cover"

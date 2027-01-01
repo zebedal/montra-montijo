@@ -54,13 +54,13 @@ export async function generateMetadata({
 
   const title =
     page > 1
-      ? `Diretório de negócios no Montijo — Página ${page}`
-      : "Diretório de negócios locais no Montijo";
+      ? `Empresas e lojas no Montijo: página ${page}`
+      : "Empresas e lojas no Montijo";
 
   const description =
     page > 1
       ? `Descubra negócios, serviços e profissionais no Montijo. Consulte a página ${page} do diretório Montra Montijo.`
-      : "Explore o diretório de negócios do Montijo. Encontre negócios, serviços e profissionais com contactos, áreas de atuação, moradas e horários.";
+      : "Lista de empresas, lojas, restaurantes e serviços do Montijo, com contactos, moradas e horários.";
 
   const canonical = page > 1 ? `/negocios?page=${page}` : "/negocios";
 
@@ -110,7 +110,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
   return (
     <>
       <CollectionPageJsonLd
-        name="Diretório de negócios locais no Montijo"
+        name="Empresas e lojas no Montijo"
         description="Diretório de empresas, serviços e comércio local do concelho do Montijo."
         url={`${siteUrl}/negocios`}
         items={businesses.map((business) => ({
@@ -143,7 +143,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
                 </div>
 
                 <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                  O comércio local,
+                  O comércio local do Montijo,{" "}
                   <span className="block text-brand-gold">
                     todo num só lugar.
                   </span>
@@ -266,7 +266,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
               </h2>
 
               <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Os negócios publicados na Montra Montijo irão aparecer nesta
+                Os negócios publicados na Montra Montijo vão aparecer nesta
                 página.
               </p>
             </div>
@@ -302,7 +302,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
 
               <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
                 <p className="text-brand-label uppercase text-brand-primary">
-                  Descobre o que existe perto de ti
+                  Descubra o que existe perto de si
                 </p>
 
                 <h2 className="mt-3 max-w-xl text-brand-section-title text-brand-ink">

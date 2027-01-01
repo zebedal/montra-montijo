@@ -59,7 +59,7 @@ const plans = [
     name: "Destaque",
     price: "4,99\u00a0€",
     description: "Para ganhar prioridade e transformar visitas em ações de potenciais clientes.",
-    features: ["Tudo do plano Gratuito", "Rotação na homepage e prioridade", "Badge Destaque", "Botão de ação personalizado", "Estatísticas detalhadas"],
+    features: ["Tudo do plano Gratuito", "Rotação na página inicial e prioridade", "Selo Destaque", "Botão de ação personalizado", "Estatísticas detalhadas"],
     cta: "Escolher Destaque",
     href: "/criar-negocio?plan=featured",
     icon: Crown,
@@ -70,7 +70,7 @@ const plans = [
     name: "Premium",
     price: "9,99\u00a0€",
     description: "Para transformar ofertas, eventos e novidades em campanhas com grande visibilidade local.",
-    features: ["Tudo do Plano Destaque", "Criação de campanhas", "Exposição no carrossel da homepage", "Campanha na página do negócio", "Métricas de visualizações e cliques"],
+    features: ["Tudo do Plano Destaque", "Criação de campanhas", "Exposição no carrossel da página inicial", "Campanha na página do negócio", "Métricas de visualizações e cliques"],
     cta: "Escolher Premium",
     href: "/criar-negocio?plan=premium",
     icon: Megaphone,
@@ -82,18 +82,18 @@ const plans = [
 const comparisonRows = [
   { label: "Página pública completa", free: true, featured: true, premium: true },
   { label: "Presença em categorias e pesquisas", free: true, featured: true, premium: true },
-  { label: "Destaque rotativo na homepage", free: false, featured: true, premium: true },
+  { label: "Destaque rotativo na página inicial", free: false, featured: true, premium: true },
   { label: "Prioridade nos resultados", free: false, featured: true, premium: true },
-  { label: "Badge do plano", free: false, featured: true, premium: true },
+  { label: "Selo do plano", free: false, featured: true, premium: true },
   { label: "Botão de ação personalizado", free: false, featured: true, premium: true },
   { label: "Estatísticas detalhadas", free: false, featured: true, premium: true },
   { label: "Criação de campanhas", free: false, featured: false, premium: true },
-  { label: "Campanhas no carrossel da homepage", free: false, featured: false, premium: true }
+  { label: "Campanhas no carrossel da página inicial", free: false, featured: false, premium: true }
 ];
 
 const faqItems = [
   { question: "Quanto custam os planos?", answer: "O Plano Destaque custa 4,99\u00a0€ por mês e o Plano Premium custa 9,99\u00a0€ por mês. O plano Gratuito não tem qualquer custo." },
-  { question: "O que distingue o Premium do Destaque?", answer: "O Premium inclui todas as vantagens do Destaque e acrescenta a criação de campanhas, com exposição na página do negócio e no carrossel de campanhas da homepage." },
+  { question: "O que distingue o Premium do Destaque?", answer: "O Premium inclui todas as vantagens do Destaque e acrescenta a criação de campanhas, com exposição na página do negócio e no carrossel de campanhas da página inicial." },
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
   { question: "Posso mudar de plano ou de cartão?", answer: "Sim, a qualquer momento, na área de cliente. Se passar para o Premium, paga só a diferença pelos dias que faltam. Se passar para o Destaque, o que pagou a mais é descontado nas mensalidades seguintes." },
   { question: "Posso começar gratuitamente?", answer: "Sim. Pode publicar gratuitamente e ativar um plano pago mais tarde através da área de cliente." },
@@ -141,7 +141,7 @@ export default function PlansPage() {
               <CardHeader><CardTitle className="text-2xl">Escolha até onde quer chegar</CardTitle><p className="mt-2 text-sm leading-6 text-muted-foreground">Do reforço da visibilidade à promoção ativa através de campanhas.</p></CardHeader>
               <CardContent className="space-y-4">
                 <Link href="#planos" className="flex items-center justify-between gap-4 rounded-2xl border border-green-200 bg-green-50 p-4 transition hover:border-green-400">
-                  <div><p className="flex items-center gap-2 font-semibold"><Crown className="h-4 w-4 fill-amber-400 text-amber-500" /> Destaque</p><p className="mt-1 text-sm text-muted-foreground">Prioridade, CTA e estatísticas</p></div>
+                  <div><p className="flex items-center gap-2 font-semibold"><Crown className="h-4 w-4 fill-amber-400 text-amber-500" /> Destaque</p><p className="mt-1 text-sm text-muted-foreground">Prioridade, botão próprio e estatísticas</p></div>
                   <div className="text-right"><span className="text-2xl font-bold">4,99&nbsp;€</span><p className="text-xs text-muted-foreground">por mês</p></div>
                 </Link>
                 <Link href="#planos" className="flex items-center justify-between gap-4 rounded-2xl bg-emerald-950 p-4 text-white shadow-lg transition hover:bg-emerald-900">

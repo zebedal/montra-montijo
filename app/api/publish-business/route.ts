@@ -64,7 +64,7 @@ export async function POST(req: Request) {
       .single();
 
     if (draftError || !draft) {
-      return NextResponse.json({ error: "Draft inválido." }, { status: 404 });
+      return NextResponse.json({ error: "Rascunho inválido." }, { status: 404 });
     }
 
     if (isHoneypotTriggered(draft.data?.form?.contactFax)) {

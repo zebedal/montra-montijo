@@ -76,7 +76,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <Image
                 src="/images/new-logo.png"
-                alt="logo montra montijo"
+                alt="Logótipo da Montra Montijo"
                 width={200}
                 height={100}
               />

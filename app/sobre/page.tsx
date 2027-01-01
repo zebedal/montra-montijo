@@ -7,7 +7,7 @@ import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Sobre a Montra Montijo",
+  title: { absolute: "Sobre a Montra Montijo" },
   description:
     "Conheça a missão da Montra Montijo e descubra como ajudamos a divulgar empresas, estabelecimentos e serviços do concelho.",
   alternates: {

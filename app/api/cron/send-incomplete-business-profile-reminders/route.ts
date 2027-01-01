@@ -124,7 +124,7 @@ async function getProfileCompletion(business: Business) {
   }
 
   if (!business.logo_url) {
-    missingItems.push("Logo do negócio");
+    missingItems.push("Logótipo do negócio");
   }
 
   if ((imagesResult.count ?? 0) === 0) {

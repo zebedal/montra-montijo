@@ -104,7 +104,7 @@ export default function MyBusinessCard({
         );
       }
 
-      toast.success("Relatório de teste enviado para o teu email.", {
+      toast.success("Relatório de teste enviado para o seu email.", {
         position: "top-center"
       });
       setDropdownOpen(false);

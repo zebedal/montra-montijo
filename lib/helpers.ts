@@ -127,7 +127,7 @@ export async function publishBusiness({
       if (serviceAreasTableError) {
         if (serviceAreasTableError.code === "PGRST205") {
           throw new Error(
-            "A funcionalidade de áreas de atuação ainda não está configurada. Executa a migração 20260727_add_business_service_areas.sql no Supabase."
+            "A funcionalidade de áreas de atuação ainda não está configurada. Execute a migração 20260727_add_business_service_areas.sql no Supabase."
           );
         }
 
@@ -452,7 +452,7 @@ export async function getBusinessDraft(
     .single();
 
   if (error || !data) {
-    throw new Error("Draft não encontrado.");
+    throw new Error("Rascunho não encontrado.");
   }
 
   return {
@@ -1092,7 +1092,7 @@ export async function uploadDraftFile({
 
     console.error("Erro ao registar upload temporário:", registerError);
 
-    throw new Error("Não foi possível concluir o upload da imagem.");
+    throw new Error("Não foi possível carregar a imagem.");
   }
 
   return uploaded;
@@ -1130,14 +1130,14 @@ export async function validateDailyDraftUploadLimit(
     .gte("created_at", startOfToday.toISOString());
 
   if (error) {
-    console.error("Erro ao verificar limite diário de uploads:", error);
+    console.error("Erro ao verificar limite diário de imagens:", error);
 
-    throw new Error("Não foi possível validar o limite diário de uploads.");
+    throw new Error("Não foi possível validar o limite diário de imagens.");
   }
 
   if ((count ?? 0) + uploadsToAdd > MAX_DAILY_DRAFT_UPLOADS) {
     throw new Error(
-      `Atingiu o limite diário de ${MAX_DAILY_DRAFT_UPLOADS} uploads de imagens.`
+      `Atingiu o limite diário de ${MAX_DAILY_DRAFT_UPLOADS} imagens carregadas.`
     );
   }
 }
