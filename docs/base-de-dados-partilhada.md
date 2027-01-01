@@ -32,7 +32,10 @@ yarn -s tsx scripts/render-sql.ts outra_terra ficheiro.sql > /tmp/ficheiro.sql
 
 Dá erro se alguma parte ficasse presa a `public`. As regras de `storage.objects` ficam com o schema no nome, porque essa tabela é de todos os sites: com nomes iguais, um apagava as do outro.
 
-As migrações partem de tabelas que já existiam e incluem dados desta terra: ver [base-de-dados.md](base-de-dados.md). O SQL das tabelas de partida converte-se com o mesmo comando, mas revê o resultado. Os gatilhos em `auth.users` precisam de um nome diferente em cada schema, e o conversor não lhes muda o nome.
+As migrações partem de tabelas que já existiam e incluem dados desta terra: ver [base-de-dados.md](base-de-dados.md). O SQL das tabelas de partida converte-se com o mesmo comando, mas revê o resultado. O conversor trata do que é comum a todos os sites:
+
+- As pastas de imagens que já existam são atualizadas, em vez de darem erro.
+- Os gatilhos em `auth.users` ficam com o schema no nome. O que chama `handle_new_user()` é retirado, porque quem o cria é `2-contas-comuns.sql`, já sem risco de travar os registos dos outros sites.
 
 ## Juntar um site
 
@@ -40,7 +43,7 @@ Faz primeiro uma cópia de segurança e um ensaio fora da produção. A ordem im
 
 1. Publica este código em todos os sites que já usam o projeto. Sem ele, apagar a conta num site apaga também os dados dos outros.
 2. Corre `supabase/partilhada/1-novo-schema.sql`, convertido para o schema novo.
-3. Cria as tabelas de partida e corre as migrações, também convertidas, sem os dados da outra terra. Não cries o gatilho de `auth.users`.
+3. Cria as tabelas de partida e corre as migrações, também convertidas, sem os dados da outra terra.
 4. Corre `supabase/partilhada/2-contas-comuns.sql` em **todos** os schemas, incluindo `public`. Antes, compara `handle_new_user()` com a que está na base de dados: este ficheiro substitui-a.
 5. Só depois, acrescenta o schema em Settings > API > Exposed schemas. Um schema exposto que não existe pode parar a API de todos os sites.
 6. Acrescenta os endereços de retorno do site novo e troca os modelos de email pelos conjuntos.
@@ -50,13 +53,13 @@ Para retirar um site, tira primeiro o schema de Exposed schemas e só depois o a
 
 ## Registo e número de contas
 
-O registo por email diz em que site foi feito, em `db_schema`, e só nesse se cria o perfil. Com o Google, ou para quem já tinha conta noutro site, o perfil nasce ao voltar do Google ou ao abrir o perfil na área de cliente. Assim, o resumo semanal conta só as contas de cada site. Quem entra com a palavra-passe de outro site e nunca abre o perfil não é contado.
+O perfil nasce só com o `id`: o email está na conta. O registo por email diz em que site foi feito, em `db_schema`, e só nesse se cria o perfil. Com o Google, ou para quem já tinha conta noutro site, o perfil nasce ao voltar do Google ou ao abrir o perfil na área de cliente. Assim, o resumo semanal conta só as contas de cada site. Quem entra com a palavra-passe de outro site e nunca abre o perfil não é contado.
 
 Um erro a criar o perfil fica nos registos do Supabase e não trava o registo.
 
 ## Apagar a conta
 
-Apaga só os dados deste site. O login sai também, a não ser que outro schema tenha dados da pessoa: a função `account_has_data_elsewhere` procura-os em todas as tabelas ligadas a `auth.users`. Se essa verificação falhar, nada é apagado.
+Apaga só os dados deste site. O login sai também, a não ser que outro schema tenha dados da pessoa: a função `account_has_data_elsewhere` procura-os em todas as tabelas ligadas a `auth.users`, exceto nas ligações `on delete set null`, que só guardam uma referência. Se essa verificação falhar, nada é apagado.
 
 A conta não se apaga enquanto houver neste site uma subscrição por terminar. As dos outros sites continuam lá, com o login, e cancelam-se lá.
 

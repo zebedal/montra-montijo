@@ -312,6 +312,14 @@ export async function DELETE(request: Request) {
 
 /** O login continua a servir noutro site: sai só o que é deste. */
 async function deleteAccountData(userId: string) {
+  // Num negócio transferido, o pedido é do novo dono: só se tira a referência.
+  const { error: ownerError } = await supabaseAdmin
+    .from("business_claims")
+    .update({ current_owner_user_id: null })
+    .eq("current_owner_user_id", userId);
+
+  if (ownerError) return { error: ownerError };
+
   for (const [table, column] of ACCOUNT_TABLES) {
     const { error } = await supabaseAdmin
       .from(table)

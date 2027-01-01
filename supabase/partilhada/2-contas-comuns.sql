@@ -15,8 +15,8 @@ set search_path = ''
 as $$
 begin
   if new.raw_user_meta_data ->> 'db_schema' = 'public' then
-    insert into public.profiles (id, email)
-    values (new.id, new.email)
+    insert into public.profiles (id)
+    values (new.id)
     on conflict (id) do nothing;
   end if;
 
@@ -47,7 +47,9 @@ end $$;
 
 -- 2. Apagar a conta num site só apaga o login se nenhum outro schema tiver
 --    dados dessa pessoa. Procura em todas as tabelas ligadas a `auth.users`,
---    para não depender de uma lista de sites.
+--    para não depender de uma lista de sites. Ficam de fora as ligações que a
+--    base de dados só esvazia ao apagar a conta (`on delete set null`), como o
+--    antigo dono numa reivindicação: não são dados da pessoa nem se perdem.
 create or replace function public.account_has_data_elsewhere(p_user_id uuid)
 returns boolean
 language plpgsql
@@ -68,6 +70,7 @@ begin
       on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
     where k.contype = 'f'
       and k.confrelid = 'auth.users'::regclass
+      and k.confdeltype not in ('n', 'd')
       and n.nspname not in ('auth', 'storage', 'public')
   loop
     execute format(

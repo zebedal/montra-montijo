@@ -87,6 +87,11 @@ test("num site com base de dados própria, apaga os negócios e o login", async 
 
 test("com dados noutro site, apaga tudo deste e mantém o login", async () => {
   setDataElsewhere(true);
+  db.add("business_claims", {
+    id: "transferido",
+    claimant_user_id: OTHER,
+    current_owner_user_id: OWNER
+  });
 
   const response = await deleteAccount();
 
@@ -99,10 +104,15 @@ test("com dados noutro site, apaga tudo deste e mantém o login", async () => {
   ] as const) {
     assert.deepEqual(
       db.rows(table).map((row) => row[column]),
-      [OTHER],
+      db.rows(table).map(() => OTHER),
       table
     );
+    assert.ok(db.rows(table).length > 0, table);
   }
+  const claim = db
+    .rows("business_claims")
+    .find(({ id }) => id === "transferido");
+  assert.equal(claim?.current_owner_user_id, null);
 });
 
 test("numa base partilhada, sem dados no outro site, o login também sai", async () => {

@@ -23,6 +23,35 @@ export function renderSqlForSchema(sql: string, targetSchema: string) {
     .replace(
       /(\bpolicy\s+(?:if exists\s+)?")([^"]+)("\s+on\s+storage\.objects\b)/gi,
       `$1$2 (${schema})$3`
+    )
+    // O mesmo para os gatilhos de `auth.users`: um `drop` tirava o de outro site.
+    .replace(
+      /(\btrigger\s+(?:if exists\s+)?)(?:"([^"]+)"|(\w+))(?=\s[^;]*?\bon\s+auth\.users\b|\s+on\s+auth\.users\b)/gi,
+      (match, start: string, quoted?: string, plain?: string) =>
+        /^(?:language|as)$/i.test(plain ?? "")
+          ? match
+          : `${start}"${quoted ?? plain}_${schema}"`
+    )
+    /*
+     * O gatilho dos registos só nasce em `2-contas-comuns.sql`, com a função que
+     * não trava os outros sites.
+     */
+    .replace(
+      /\bcreate\s+(?:or\s+replace\s+)?trigger\s+"[^"]+"[^;]*?\bon\s+auth\.users\b[^;]*?\bhandle_new_user\s*\(\s*\)\s*;/gi,
+      "-- Gatilho de auth.users: ver supabase/partilhada/2-contas-comuns.sql."
+    )
+    // As pastas podem já existir, criadas em `1-novo-schema.sql`.
+    .replace(
+      /\binsert\s+into\s+storage\.buckets\s*\(([^)]*)\)[^;]*;/gi,
+      (statement, list: string) => {
+        if (/\bon\s+conflict\b/i.test(statement)) return statement;
+        const updates = list
+          .split(",")
+          .map((column) => column.trim())
+          .filter((column) => column !== "id")
+          .map((column) => `${column} = excluded.${column}`);
+        return `${statement.slice(0, -1).trimEnd()}\non conflict (id) do update set ${updates.join(", ")};`;
+      }
     );
 
   for (const bucket of BUCKETS) {
@@ -39,6 +68,9 @@ function stripComments(sql: string) {
 /** O que ainda prende a `public` um SQL já convertido para outro schema. */
 export function findPublicReferences(sql: string) {
   return stripComments(sql)
+    // Em `storage.buckets`, `public` é a coluna que diz se a pasta é pública.
+    .replace(/\binsert\s+into\s+storage\.buckets\s*\([^)]*\)/gi, "")
+    .replace(/(?<!\.)"?\bpublic\b"?\s*=\s*(?:true|false|excluded\."?public\b"?)/gi, "")
     .split("\n")
     .filter((line) =>
       /\bpublic\b/i.test(
@@ -47,8 +79,6 @@ export function findPublicReferences(sql: string) {
           .replace(/(?<!search_path\s)\b(?:from|to)\s+public(?=\s*(?:[,;]|$))/gi, "")
           // O nome de uma regra é só texto.
           .replace(/\bpolicy\s+(?:if exists\s+)?"[^"]+"/gi, "")
-          // A coluna de `storage.buckets` que diz se a pasta é pública.
-          .replace(/\bset "public" = true$/, "")
       )
     )
     .map((line) => line.trim());
@@ -59,7 +89,22 @@ const TARGET =
 
 /** Tabelas e funções sem schema à frente: iam parar ao `public`. */
 export function findUnqualifiedTargets(sql: string) {
-  return [...stripComments(sql).matchAll(TARGET)]
-    .filter(([, name]) => !name.includes(".") && !name.startsWith("%"))
+  const code = stripComments(sql);
+  // As tabelas temporárias não pertencem a nenhum schema.
+  const temporary = new Set(
+    [
+      ...code.matchAll(
+        /\bcreate\s+temp(?:orary)?\s+table\s+(?:if\s+not\s+exists\s+)?(\w+)/gi
+      )
+    ].map(([, name]) => name.toLowerCase())
+  );
+
+  return [...code.matchAll(TARGET)]
+    .filter(
+      ([, name]) =>
+        !name.includes(".") &&
+        !name.startsWith("%") &&
+        !temporary.has(name.toLowerCase())
+    )
     .map(([statement]) => statement.replace(/\s+/g, " "));
 }

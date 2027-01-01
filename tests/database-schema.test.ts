@@ -93,7 +93,9 @@ test("só a configuração escreve os nomes das pastas e cria ligações sem sch
 });
 
 test("todo o SQL se aplica a qualquer schema, sem ficar preso a public", () => {
-  assert.ok(sqlFiles.length > 25);
+  // Sem contar migrações: cada montra tem as suas.
+  assert.ok(sqlFiles.some(({ file }) => file === "2-contas-comuns.sql"));
+  assert.ok(sqlFiles.length > 2);
 
   for (const { file, sql } of sqlFiles) {
     const rendered = renderSqlForSchema(sql, SCHEMA);
@@ -131,6 +133,41 @@ test("o teste apanha SQL que ficaria no schema errado", () => {
   ]) {
     assert.equal(findUnqualifiedTargets(sql).length, 1, sql);
   }
+});
+
+test("o SQL de partida converte-se sem mexer no que é dos outros sites", () => {
+  const rendered = renderSqlForSchema(
+    `insert into storage.buckets (id, name, public, file_size_limit)
+     values ('business-media', 'business-media', true, 5);
+     create temp table seed (id int);
+     insert into seed values (1);
+     drop table seed;
+     create function public.handle_new_user() returns trigger
+     language plpgsql as $$ begin return new; end $$;
+     drop trigger if exists on_auth_user_created on auth.users;
+     create trigger on_auth_user_created after insert on auth.users
+       for each row execute function public.handle_new_user();
+     create trigger outro after update on auth.users
+       for each row execute function public.outra();
+     create trigger local before update on public.events
+       for each row execute function public.outra();`,
+    SCHEMA
+  );
+
+  assert.deepEqual(findPublicReferences(rendered), []);
+  assert.deepEqual(findUnqualifiedTargets(rendered), []);
+  assert.match(
+    rendered,
+    /true, 5\)\non conflict \(id\) do update set name = excluded\.name, public = excluded\.public, file_size_limit = excluded\.file_size_limit;/
+  );
+  assert.match(rendered, /returns trigger\s+language plpgsql/);
+  assert.match(
+    rendered,
+    /drop trigger if exists "on_auth_user_created_outra_terra" on auth\.users/
+  );
+  assert.doesNotMatch(rendered, /create trigger "?on_auth_user_created/);
+  assert.match(rendered, /create trigger "outro_outra_terra" after update/);
+  assert.match(rendered, /create trigger local before update on outra_terra\.events/);
 });
 
 test("o modelo de email comum escolhe o site pelo endereço de retorno", () => {
