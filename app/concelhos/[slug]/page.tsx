@@ -99,8 +99,7 @@ export default async function NeighbourPage({ params }: Props) {
             O comércio local {neighbour.of}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">
-            Encontre lojas, restaurantes e serviços {neighbour.in} e quem se
-            desloca até lá.
+            Encontre lojas, restaurantes e serviços {neighbour.in}.
           </p>
           <Button asChild size="lg" variant="secondary" className="mt-8">
             <Link href="/criar-negocio">
