@@ -111,3 +111,11 @@ test("as publicações sem negócio têm fotografia, ou eventos com imagem e fon
     for (const event of events ?? []) assert.match(event.image, /^https:/, item.id);
   }
 });
+
+test("nunca há dois negócios seguidos", () => {
+  const byDate = [...SOCIAL_POSTS].sort((a, b) => a.date.localeCompare(b.date));
+
+  byDate.slice(1).forEach((item, index) => {
+    assert.ok(!(item.business && byDate[index].business), item.id);
+  });
+});

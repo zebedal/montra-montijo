@@ -4,9 +4,9 @@ A rota `/api/cron/publish-social-posts` publica na página de Facebook e na cont
 
 ## Temas
 
-Uma publicação por dia, no máximo. Alterna três temas:
+Uma publicação por dia, no máximo. O objetivo é dar a conhecer a plataforma e o que ela faz, por isso não ponhas dois negócios seguidos: entre eles entra sempre uma funcionalidade, um convite ou um evento. Um evento próximo tem prioridade sobre o resto. Há três temas:
 
-- **Negócios:** a base do calendário.
+- **Negócios:** mostram o que se encontra na Montra.
 - **Funcionalidades da Montra:** só as que já estão abertas ao público. Mostra uma captura real do site (`image.screen`) e leva à página certa (`link`).
 - **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Mostra sempre a imagem oficial de cada evento (`events[].image`), tirada da página do organizador ou da Câmara: sem imagem, o evento não entra. O texto de cada evento fica por cima da sua imagem, sem toldo nem fundo verde. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
 
@@ -40,5 +40,5 @@ Nos dias sem publicação, a rota só confirma a ligação: permissões e leitur
 
 ## Limites da Meta
 
-- **Facebook:** identificar outras páginas exige a funcionalidade Page Mentioning, que obriga a verificação da empresa e a uma aprovação da Meta. Por isso, o texto leva o nome e o link. A identificação pode ser feita à mão, depois de publicado.
+- **Facebook:** identificar outras páginas exige a funcionalidade Page Mentioning, que obriga a verificação da empresa e a uma aprovação da Meta. Por isso, o texto leva o nome e o link. A identificação tem de ser feita na própria página, depois de publicado.
 - **Instagram:** as contas em `business.instagram` e `tags` são identificadas no texto e na imagem, e recebem uma notificação. Usa só contas oficiais, confirmadas no site ou na ficha da entidade. Se a Meta recusar uma etiqueta, a publicação sai na mesma, só com o @ no texto. As imagens têm de ser JPEG, entre 4:5 e 1.91:1.
