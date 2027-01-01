@@ -12,6 +12,8 @@ Ao melhorar um skill, não escrevas nele dados de uma terra. Uma regra que só s
 | Páginas de Facebook e Instagram | `facebookUrl` e `instagramUrl`, em `lib/terra.ts` |
 | Site | `DEFAULT_SITE_URL`, em `lib/site-url.ts` |
 | Email de contacto e remetente | `lib/montra-email.ts` |
+| Câmara, origem da agenda de eventos | `council`, em `lib/terra.ts` |
+| Calendário das publicações | `lib/social/posts.ts`; regras em `docs/redes-sociais.md` |
 | Planos, preços e regras do negócio | `AGENTS.md` |
 | O que está aberto ao público | O próprio site; os interruptores `..._ENABLED` só dizem o que devia estar |
 
