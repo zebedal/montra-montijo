@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
+import { TURNSTILE_SITE_KEY } from "@/lib/auth/captcha";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
@@ -252,6 +253,12 @@ export default function PrivacyPolicyPage() {
 
           <li>serviços de mapas, como o OpenStreetMap;</li>
 
+          {TURNSTILE_SITE_KEY && (
+            <li>
+              serviços de proteção contra bots, como o Cloudflare Turnstile;
+            </li>
+          )}
+
           <li>
             serviços de segurança ou monitorização de erros, quando utilizados.
           </li>
@@ -273,6 +280,24 @@ export default function PrivacyPolicyPage() {
           imagens dos mapas vêm do OpenStreetMap, que recebe o seu endereço IP e
           a zona do mapa que está a ver.
         </p>
+
+        {TURNSTILE_SITE_KEY && (
+          <p className="text-muted-foreground">
+            Nas páginas de entrada, registo e recuperação da palavra-passe, o
+            Cloudflare Turnstile confirma que o pedido não vem de um programa
+            automático. Para isso, a Cloudflare trata dados técnicos como o
+            endereço IP e as características do navegador, de acordo com a sua{" "}
+            <a
+              href="https://www.cloudflare.com/turnstile-privacy-policy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              política de privacidade do Turnstile
+            </a>
+            .
+          </p>
+        )}
 
         <p className="text-muted-foreground">
           Estes prestadores apenas deverão tratar os dados necessários à

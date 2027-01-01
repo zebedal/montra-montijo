@@ -53,6 +53,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `RESEND_API_KEY` | Envio de emails. Secreta |
 | `CRON_SECRET` | Autorização das tarefas automáticas. Secreta |
 | `META_ACCESS_TOKEN` | Publicação no Facebook e no Instagram. Sem ela, nada é publicado. Secreta |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Chave pública do Cloudflare Turnstile, que trava bots no registo e no login. Sem ela, não há verificação. Ver [docs/protecao-contra-bots.md](docs/protecao-contra-bots.md) |
 | `NEARBY_MAP_ENABLED` | Facultativa. `false` esconde "Perto de mim". Ver [docs/perto-de-mim.md](docs/perto-de-mim.md) |
 | `SERVICE_REQUESTS_ENABLED` | `true` abre os pedidos de serviço ao público e liga os emails deles. Só tem efeito em produção, e só com autorização do Sérgio. Ver [docs/pedidos-de-servico.md](docs/pedidos-de-servico.md) |
 | `REPORT_UNSUBSCRIBE_SECRET` | Assinatura dos links para cancelar relatórios. Se faltar, usa `CRON_SECRET` |
