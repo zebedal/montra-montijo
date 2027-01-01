@@ -69,9 +69,11 @@ const MAX_DESCRIPTION_LENGTH = 155;
 export function getBusinessDescription({
   businessName,
   categoryName,
-  description
+  description,
+  locality
 }: {
   businessName: string;
+  locality?: string | null;
   categoryName?: string | null;
   description?: string | null;
 }): string {
@@ -89,7 +91,7 @@ export function getBusinessDescription({
     return complete.length <= MAX_DESCRIPTION_LENGTH ? complete : text;
   }
 
-  const title = getLocalTitle(businessName);
+  const title = getLocalTitle(businessName, locality);
 
   return categoryName
     ? `${title}. Categoria: ${categoryName}. ${contacts}`

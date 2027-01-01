@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { Building2, MapPin, Search, Tags } from "lucide-react";
 
@@ -11,9 +12,10 @@ import {
   searchBusinesses,
   type SearchBusinessResult
 } from "@/lib/queries/searchBusinesses";
-import { removePlaceName } from "@/lib/search-query";
+import { removePlaceName, splitNeighbourQuery } from "@/lib/search-query";
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
+import { getBusinessesHref } from "@/lib/locality-filter";
 import { TERRA } from "@/lib/terra";
 
 type Props = {
@@ -121,13 +123,21 @@ export default async function SearchPage({ searchParams }: Props) {
 
   const query = getSearchQuery(q);
 
+  const { neighbour, rest } = splitNeighbourQuery(query);
+
+  // Só o nome do concelho: é a lista dos negócios de lá.
+  if (neighbour && !rest) {
+    redirect(getBusinessesHref({ local: neighbour.slug }));
+  }
+
   const results = query
-    ? await searchBusinesses(query, {
-        limit: 30
+    ? await searchBusinesses(rest, {
+        limit: 30,
+        neighbour
       })
     : [];
 
-  const highlightQuery = removePlaceName(query);
+  const highlightQuery = removePlaceName(rest);
   const matchedCategory = getMatchedCategory(results);
 
   return (
@@ -183,9 +193,19 @@ export default async function SearchPage({ searchParams }: Props) {
 
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Não existem negócios correspondentes a{" "}
-            <span className="font-medium text-foreground">“{query}”</span>.
-            Experimente pesquisar por outra palavra.
+            <span className="font-medium text-foreground">“{query}”</span>.{" "}
+            {neighbour
+              ? "Veja os que existem no resto da zona."
+              : "Experimente pesquisar por outra palavra."}
           </p>
+
+          {neighbour && (
+            <Button asChild className="mt-6">
+              <Link href={`/search?q=${encodeURIComponent(rest)}`}>
+                Pesquisar só por “{rest}”
+              </Link>
+            </Button>
+          )}
 
           <div className="mt-7">
             <p className="text-sm font-medium">Pesquisas populares</p>
@@ -211,6 +231,11 @@ export default async function SearchPage({ searchParams }: Props) {
                 {results.length === 1
                   ? "Foi encontrado 1 negócio."
                   : `Foram encontrados ${results.length} negócios.`}
+                {neighbour &&
+                  results.some(
+                    ({ city }) => !city || !neighbour.localities.includes(city)
+                  ) &&
+                  ` Inclui quem presta serviços ${neighbour.in}.`}
               </p>
             </div>
 

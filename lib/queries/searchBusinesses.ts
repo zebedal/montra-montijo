@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getPublicStorageUrl } from "@/lib/helpers";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { compareSearchResults } from "@/lib/business-listing";
-import { searchQueryVariants } from "@/lib/search-query";
+import type { Neighbour } from "@/lib/neighbours";
+import { keepInNeighbour, searchQueryVariants } from "@/lib/search-query";
 import type { BusinessPlan } from "@/lib/business-plan";
 
 const SEARCH_MAX_RESULTS = 100;
@@ -52,6 +53,8 @@ export type SearchBusinessResult = {
 type SearchBusinessesOptions = {
   limit?: number;
   offset?: number;
+  /** Só quem fica ou presta serviços neste concelho vizinho. */
+  neighbour?: Neighbour;
 };
 
 export async function searchBusinesses(
@@ -92,6 +95,23 @@ export async function searchBusinesses(
   }
 
   rows.sort(compareSearchResults);
+
+  if (options.neighbour && rows.length > 0) {
+    const { data: areas, error } = await supabase
+      .from("business_service_areas")
+      .select("business_id")
+      .eq("area_slug", options.neighbour.slug);
+
+    if (error) {
+      console.error("Erro ao obter quem presta serviços no concelho:", error);
+    }
+
+    rows = keepInNeighbour(
+      rows,
+      options.neighbour,
+      new Set((areas ?? []).map((area) => area.business_id as string))
+    );
+  }
 
   if (rows.length === 0) {
     return [];

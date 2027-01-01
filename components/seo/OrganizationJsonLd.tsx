@@ -1,4 +1,5 @@
 import { serializeJsonLd } from "@/lib/json-ld";
+import { OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 type Props = {
   url: string;
@@ -23,7 +24,7 @@ export default function OrganizationJsonLd({ url }: Props) {
     },
 
     description:
-      `Plataforma dedicada à divulgação de empresas, serviços e comércio local do concelho ${TERRA.of}.`,
+      `Plataforma dedicada à divulgação de empresas, serviços e comércio local ${OF_COVERED_AREA}.`,
 
     areaServed: {
       "@type": "AdministrativeArea",

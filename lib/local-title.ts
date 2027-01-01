@@ -1,15 +1,19 @@
+import { getNeighbourByLocality } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
-const HAS_TOWN_NAME = new RegExp(
-  `(?<!\\p{L})${TERRA.shortName}(?!\\p{L})`,
-  "iu"
-);
+function hasPlaceName(name: string, place: string) {
+  return new RegExp(`(?<!\\p{L})${place}(?!\\p{L})`, "iu").test(name);
+}
 
-/** Junta «no Montijo» a um nome, exceto quando o nome já diz a terra. */
-export function getLocalTitle(name: string): string {
+/**
+ * Junta «no Montijo» a um nome, exceto quando o nome já diz a terra. Com a
+ * localidade do negócio, diz o concelho vizinho quando é de lá.
+ */
+export function getLocalTitle(name: string, locality?: string | null): string {
+  const neighbour = getNeighbourByLocality(locality);
   const cleanName = name.replace(/\s+/g, " ").trim();
 
-  return HAS_TOWN_NAME.test(cleanName)
+  return hasPlaceName(cleanName, neighbour?.name ?? TERRA.shortName)
     ? cleanName
-    : `${cleanName} ${TERRA.in}`;
+    : `${cleanName} ${neighbour?.in ?? TERRA.in}`;
 }

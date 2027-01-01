@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import BusinessForm from "@/components/business/BusinessForm";
 import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
 import { formatFreeBusinesses } from "@/lib/free-business-limit";
+import { NEIGHBOURS } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
 type Props = {
@@ -41,6 +42,12 @@ export default function CreateBusinessFlow({
               pode adicionar fotografias, horários, serviços e outras
               informações quando lhe for mais conveniente.
             </p>
+
+            {NEIGHBOURS.map((neighbour) => (
+              <p key={neighbour.slug} className="mt-3 text-sm text-muted-foreground">
+                Também para negócios do concelho {neighbour.of}.
+              </p>
+            ))}
 
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-foreground">
               {[

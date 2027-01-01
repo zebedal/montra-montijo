@@ -5,6 +5,7 @@ import { SiFacebook, SiInstagram } from "react-icons/si";
 import Image from "next/image";
 import PageContainer from "@/components/PageContainer";
 import { CookieSettingsButton } from "@/components/analytics/GoogleAnalytics";
+import { NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
@@ -17,6 +18,10 @@ const exploreLinks = [
     label: "Categorias",
     href: "/categorias"
   },
+  ...NEIGHBOURS.map((neighbour) => ({
+    label: `Comércio ${neighbour.in}`,
+    href: `/concelhos/${neighbour.slug}`
+  })),
   {
     label: "Pesquisar",
     href: "/search"
@@ -85,8 +90,8 @@ export default function Footer() {
             </div>
 
             <p className="mt-6 leading-7 text-muted-foreground">
-              A {TERRA.siteName} é um diretório dedicado ao comércio local do
-              concelho, ajudando a aproximar pessoas, empresas e serviços da
+              A {TERRA.siteName} é um diretório dedicado ao comércio local,
+              ajudando a aproximar pessoas, empresas e serviços da
               região.
             </p>
 
@@ -192,7 +197,7 @@ export default function Footer() {
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p>Criado para promover o comércio local do concelho {TERRA.of}.</p>
+              <p>Criado para promover o comércio local {OF_COVERED_AREA}.</p>
               <CookieSettingsButton />
             </div>
           </div>
