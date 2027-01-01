@@ -12,7 +12,8 @@ import { getBusinessPlanLabel, isPaidBusinessPlan } from "@/lib/business-plan";
 import {
   describeActivity,
   getChoosePlanPath,
-  shouldSuggestFeaturedPlan
+  shouldSuggestFeaturedPlan,
+  type MonthlyReportSuggestion
 } from "@/lib/monthly-report";
 import { resend } from "@/lib/resend/server";
 import { getMonthlyReportSiteUrl } from "@/lib/resend/monthlyReportPreferences";
@@ -21,12 +22,6 @@ import { MONTRA_SENDER } from "@/lib/montra-email";
 import { THEME } from "@/terra/theme";
 
 const COLORS = THEME.email;
-
-export type MonthlyReportRecommendation = {
-  title: string;
-  description: string;
-  ctaLabel: string;
-};
 
 export type MonthlyReportInsights = {
   previousPageViews: number;
@@ -52,7 +47,7 @@ type SendMonthlyFreeBusinessReportEmailParams = {
   businessId: string;
   plan?: "free" | "featured" | "premium";
   insights?: MonthlyReportInsights;
-  recommendations?: MonthlyReportRecommendation[];
+  suggestion?: MonthlyReportSuggestion | null;
   isTest?: boolean;
   unsubscribeUrl?: string;
 };
@@ -68,7 +63,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
   businessId,
   plan = "free",
   insights,
-  recommendations = [],
+  suggestion = null,
   isTest = false,
   unsubscribeUrl
 }: SendMonthlyFreeBusinessReportEmailParams) {
@@ -87,10 +82,6 @@ export async function sendMonthlyFreeBusinessReportEmail({
 
   const safeBusinessName = escapeHtml(businessName);
   const safePeriodLabel = escapeHtml(periodLabel);
-  const safeRecommendations = recommendations.slice(0, 2).map((item) => ({
-    title: escapeHtml(item.title),
-    description: escapeHtml(item.description)
-  }));
   const testText = isTest
     ? "EMAIL DE TESTE — não foi registado como envio mensal\n\n"
     : "";
@@ -115,8 +106,8 @@ export async function sendMonthlyFreeBusinessReportEmail({
   const suggestionText = `A sua página teve ${activitySummary} neste período. Com o Plano Destaque, aparece antes das páginas gratuitas nas listagens, roda na página inicial e vê como os clientes o contactam. Custa 4,99\u00a0€ por mês, sem fidelização.`;
   // A primeira melhoria do perfil é gratuita e vem antes de qualquer plano.
   const mainAction =
-    recommendations.length > 0
-      ? { label: recommendations[0].ctaLabel, url: editBusinessUrl }
+    suggestion
+      ? { label: suggestion.ctaLabel, url: editBusinessUrl }
       : isPaid
         ? { label: "Consultar estatísticas detalhadas", url: statisticsUrl }
         : suggestFeatured
@@ -256,22 +247,15 @@ export async function sendMonthlyFreeBusinessReportEmail({
                       }
 
                       ${
-                        safeRecommendations.length > 0
+                        suggestion
                           ? `
                             <h2 style="margin:0 0 16px;font-size:20px;line-height:1.4;color:#111827;">
-                              ${hasActivity ? "Aproveite melhor esta atividade" : "Prepare o perfil para receber visitantes"}
+                              Uma sugestão para a sua página
                             </h2>
-
-                            ${safeRecommendations
-                              .map(
-                                (item) => `
-                                  <div style="margin:0 0 12px;padding:18px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;">
-                                    <div style="font-size:15px;line-height:1.5;font-weight:700;color:#111827;">${item.title}</div>
-                                    <div style="margin-top:6px;font-size:14px;line-height:1.65;color:#4b5563;">${item.description}</div>
-                                  </div>
-                                `
-                              )
-                              .join("")}
+                            <div style="margin:0 0 12px;padding:18px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;">
+                              <div style="font-size:15px;line-height:1.5;font-weight:700;color:#111827;">${escapeHtml(suggestion.title)}</div>
+                              <div style="margin-top:6px;font-size:14px;line-height:1.65;color:#4b5563;">${escapeHtml(suggestion.description)}</div>
+                            </div>
                           `
                           : `
                             <p style="margin:0;font-size:16px;line-height:1.75;color:#374151;">
@@ -280,9 +264,9 @@ export async function sendMonthlyFreeBusinessReportEmail({
                           `
                       }
 
-                      ${suggestFeatured && recommendations.length === 0 ? emailPanel(`<strong style="display:block;color:${COLORS.strong};">${suggestionTitle}</strong>${suggestionText}`) : ""}
+                      ${suggestFeatured && !suggestion ? emailPanel(`<strong style="display:block;color:${COLORS.strong};">${suggestionTitle}</strong>${suggestionText}`) : ""}
                       ${emailButton(escapeHtml(mainAction.label), mainAction.url)}
-                      ${suggestFeatured && recommendations.length > 0 ? emailPanel(`<strong style="display:block;color:${COLORS.strong};">${suggestionTitle}</strong>${suggestionText}<br><br>${emailLink("Conhecer o Plano Destaque", choosePlanUrl)}`) : ""}
+                      ${suggestFeatured && suggestion ? emailPanel(`<strong style="display:block;color:${COLORS.strong};">${suggestionTitle}</strong>${suggestionText}<br><br>${emailLink("Conhecer o Plano Destaque", choosePlanUrl)}`) : ""}
                       ${mainAction.url === businessUrl ? "" : emailNote(emailLink("Ver a página do negócio", businessUrl))}
       `,
       footer: `Está a receber este resumo porque publicou este negócio na ${TERRA.siteName}. Se não pretender receber relatórios mensais, ${emailLink("pode cancelar automaticamente", reportPreferencesUrl)}.`
@@ -310,18 +294,15 @@ ${insights.busiestDay ? `Dia com mais atividade: ${insights.busiestDay.label} ($
 }
 
 ${
-  recommendations.length > 0
-    ? `Melhorias recomendadas:\n${recommendations
-        .slice(0, 2)
-        .map((item) => `- ${item.title}: ${item.description}`)
-        .join("\n")}`
+  suggestion
+    ? `Uma sugestão para a sua página:\n${suggestion.title}. ${suggestion.description}`
     : completeProfileText
 }
 
-${suggestFeatured && recommendations.length === 0 ? `${suggestionTitle}\n${suggestionText}\n\n` : ""}${mainAction.label}:
+${suggestFeatured && !suggestion ? `${suggestionTitle}\n${suggestionText}\n\n` : ""}${mainAction.label}:
 ${mainAction.url}
 
-${suggestFeatured && recommendations.length > 0 ? `${suggestionTitle}\n${suggestionText}\n${choosePlanUrl}\n\n` : ""}${mainAction.url === businessUrl ? "" : `Ver a página do negócio:\n${businessUrl}\n`}
+${suggestFeatured && suggestion ? `${suggestionTitle}\n${suggestionText}\n${choosePlanUrl}\n\n` : ""}${mainAction.url === businessUrl ? "" : `Ver a página do negócio:\n${businessUrl}\n`}
 
 Cancelar os relatórios mensais:
 ${reportPreferencesUrl}
