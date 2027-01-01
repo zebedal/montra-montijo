@@ -19,7 +19,7 @@ Não escrevas neste repositório, que é público, nada sobre os planos ou os da
 
 Uma falha corrige-se uma só vez, aqui, e chega às outras montras pela sincronização. O que é só de uma terra (textos, negócios, contas) resolve-se nessa terra e não passa por aqui.
 
-**Quem encontra a falha** noutra montra não a corrige lá. Abre um issue **no repositório dessa montra**, com a etiqueta `codigo-comum`, e escreve o que acontece, como repetir e em que ficheiro. Nunca o abras aqui: este repositório é público e um issue pode revelar uma falha de segurança antes de estar corrigida.
+**Quem encontra a falha** noutra montra não a corrige lá. Abre um issue **no repositório dessa montra**, com a etiqueta `codigo-comum`, e escreve o que acontece, como repetir e em que ficheiro. Nunca o abras aqui: este repositório é público e um issue pode revelar uma falha de segurança antes de estar corrigida. Pela mesma razão, se o repositório da montra também for público, as falhas de segurança vêm por mensagem entre os projetos e não por issue.
 
 **Se for urgente**, a montra corrige logo no seu lado e escreve no issue o que mudou, com o endereço do pull request. Assim a correção daqui pode seguir o mesmo caminho e a sincronização não traz um conflito inesperado.
 
