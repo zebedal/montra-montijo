@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { BUSINESSES_PER_PAGE } from "@/lib/queries/getPublicBusinesses";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
@@ -88,16 +89,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("categories.businesses.is_visible", true)
       .not("slug", "is", null),
 
-    supabaseAdmin
-      .from("businesses")
-      .select("slug, updated_at, created_at", {
-        count: "exact"
-      })
-      .eq("is_visible", true)
-      .not("slug", "is", null)
-      .order("updated_at", {
-        ascending: false
-      }),
+    fetchAllRows((from, to) =>
+      supabaseAdmin
+        .from("businesses")
+        .select("slug, updated_at, created_at")
+        .eq("is_visible", true)
+        .not("slug", "is", null)
+        .order("id")
+        .range(from, to)
+    ),
 
     supabaseAdmin
       .from("events")
@@ -121,7 +121,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     eventsResult.error;
 
   if (error) {
-    throw new Error(`Erro ao gerar o sitemap: ${error.message}`);
+    throw new Error("Erro ao gerar o sitemap.", { cause: error });
   }
 
   const categoryPages: MetadataRoute.Sitemap =
@@ -139,14 +139,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })) ?? [];
 
   const businessPages: MetadataRoute.Sitemap =
-    businessesResult.data?.map((business) => ({
+    businessesResult.data.map((business) => ({
       url: `${siteUrl}/negocio/${business.slug}`,
       lastModified: business.updated_at ?? business.created_at ?? undefined,
       changeFrequency: "weekly",
       priority: 0.7
-    })) ?? [];
+    }));
 
-  const totalBusinesses = businessesResult.count ?? 0;
+  const totalBusinesses = businessesResult.data.length;
 
   const totalBusinessPages = Math.ceil(totalBusinesses / BUSINESSES_PER_PAGE);
 

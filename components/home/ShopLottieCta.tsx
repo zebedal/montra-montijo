@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRef } from "react";
 
-import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Store } from "lucide-react";
 
+import LottieAnimation from "@/components/LottieAnimation";
 import { Routes } from "@/types";
 import { TERRA } from "@/lib/terra";
 
@@ -33,10 +33,9 @@ export default function ShopLottieCta() {
           {reduceMotion ? (
             <Store className="size-9 text-green-800" />
           ) : (
-            <DotLottieReact
+            <LottieAnimation
               src="/animations/shop-cta.json"
-              autoplay={isInView}
-              loop
+              isPlaying={isInView}
               className="size-full"
             />
           )}
