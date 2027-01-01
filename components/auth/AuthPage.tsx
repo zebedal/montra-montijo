@@ -8,14 +8,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { useForm } from "react-hook-form";
+import { isAuthError } from "@supabase/supabase-js";
 import { toast } from "sonner";
 
 import AuthNoticePanel from "@/components/auth/AuthNoticePanel";
+import { useCaptcha } from "@/components/auth/useCaptcha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import {
   EMAIL_NOT_CONFIRMED_NOTICE,
+  getAuthErrorMessage,
   getAuthNotice
 } from "@/lib/auth/auth-link-error";
 import { getSafeNextPath } from "@/lib/auth/safe-next-path";
@@ -47,6 +50,8 @@ export default function AuthPage() {
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const { containerRef, getCaptchaToken } = useCaptcha();
 
   const { user, loading } = useUser();
 
@@ -143,11 +148,14 @@ export default function AuthPage() {
     setIsResending(true);
 
     try {
+      const captchaToken = await getCaptchaToken();
+
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: confirmationEmail,
         options: {
-          emailRedirectTo
+          emailRedirectTo,
+          captchaToken
         }
       });
 
@@ -161,10 +169,9 @@ export default function AuthPage() {
       });
     } catch (error) {
       toast.error("Não foi possível reenviar o email.", {
-        description:
-          error instanceof Error
-            ? error.message
-            : "Tente novamente dentro de alguns instantes."
+        description: getAuthErrorMessage(
+          isAuthError(error) ? error.code : undefined
+        )
       });
     } finally {
       setIsResending(false);
@@ -204,18 +211,21 @@ export default function AuthPage() {
   }
 
   async function onSubmit(data: FormData) {
+    const captchaToken = await getCaptchaToken();
+
     if (mode === "signup") {
       const { data: signupData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
         options: {
-          emailRedirectTo
+          emailRedirectTo,
+          captchaToken
         }
       });
 
       if (error) {
         toast.error("Não foi possível criar a conta.", {
-          description: error.message
+          description: getAuthErrorMessage(error.code, error.message)
         });
 
         return;
@@ -256,7 +266,8 @@ export default function AuthPage() {
 
     const { error } = await supabase.auth.signInWithPassword({
       email: data.email,
-      password: data.password
+      password: data.password,
+      options: { captchaToken }
     });
 
     if (error?.code === "email_not_confirmed") {
@@ -271,7 +282,7 @@ export default function AuthPage() {
         description:
           error.message === "Invalid login credentials"
             ? "Email ou palavra-passe incorretos."
-            : error.message
+            : getAuthErrorMessage(error.code, error.message)
       });
 
       return;
@@ -310,6 +321,8 @@ export default function AuthPage() {
           </div>
 
           <div className="w-full space-y-3">
+            <div ref={containerRef} className="empty:hidden" />
+
             <Button
               type="button"
               className="w-full bg-green-600 text-white hover:bg-green-700"
@@ -481,6 +494,8 @@ export default function AuthPage() {
             )}
           </div>
         )}
+
+        <div ref={containerRef} className="empty:hidden" />
 
         <Button
           type="submit"

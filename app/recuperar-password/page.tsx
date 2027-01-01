@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Mail } from "lucide-react";
+import { isAuthError } from "@supabase/supabase-js";
 import { toast } from "sonner";
 
+import { useCaptcha } from "@/components/auth/useCaptcha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getAuthErrorMessage } from "@/lib/auth/auth-link-error";
 import { supabase } from "@/lib/supabase/client";
 import { useUser } from "@/lib/supabase/useUser";
 import { Routes } from "@/types";
@@ -16,6 +19,7 @@ export default function RecoverPasswordPage() {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const { containerRef, getCaptchaToken } = useCaptcha();
   const router = useRouter();
   const { user, loading } = useUser();
 
@@ -48,10 +52,13 @@ export default function RecoverPasswordPage() {
 
       const redirectTo = callbackUrl.toString();
 
+      const captchaToken = await getCaptchaToken();
+
       const { error } = await supabase.auth.resetPasswordForEmail(
         normalizedEmail,
         {
-          redirectTo
+          redirectTo,
+          captchaToken
         }
       );
 
@@ -71,9 +78,7 @@ export default function RecoverPasswordPage() {
 
       toast.error("Não foi possível enviar o email de recuperação.", {
         description:
-          error instanceof Error
-            ? error.message
-            : "Tente novamente dentro de alguns instantes.",
+          getAuthErrorMessage(isAuthError(error) ? error.code : undefined),
         position: "top-center"
       });
     } finally {
@@ -165,6 +170,8 @@ export default function RecoverPasswordPage() {
             disabled={isSubmitting}
           />
         </div>
+
+        <div ref={containerRef} className="empty:hidden" />
 
         <Button
           type="submit"
