@@ -6,7 +6,9 @@ import {
   isDraftTooLarge,
   MAX_BUSINESSES_PER_DAY
 } from "@/lib/abuse-limits";
+import { FREE_LIMIT_ERROR } from "@/lib/free-business-limit";
 import { moveDraftAssets, publishBusiness } from "@/lib/helpers";
+import { isFreeLimitReached } from "@/lib/queries/isFreeLimitReached";
 import { sendBusinessPublishedEmailOnce } from "@/lib/resend/sendBusinessPublishedEmailOnce";
 import { sendNewBusinessNotificationEmailOnce } from "@/lib/resend/sendNewBusinessNotificationEmailOnce";
 import { finalizeBusinessDraftUploads } from "@/lib/server/finalizeBusinessDraftUploads";
@@ -96,6 +98,10 @@ export async function POST(req: Request) {
           { status: 429 }
         );
       }
+    }
+
+    if (await isFreeLimitReached(supabaseAdmin, user.id)) {
+      return NextResponse.json({ error: FREE_LIMIT_ERROR }, { status: 403 });
     }
 
     /**

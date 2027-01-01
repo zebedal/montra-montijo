@@ -17,6 +17,7 @@ import {
   REQUEST_SERVICES
 } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
+import { formatFreeBusinesses, formatFreeLimitFeature } from "@/lib/free-business-limit";
 import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
@@ -56,7 +57,7 @@ const plans = [
     name: "Gratuito",
     price: "0\u00a0€",
     description: "Para criar uma presença local completa e começar a ser encontrado.",
-    features: ["Página pública do negócio", "Contactos, fotografias e horários", "Presença nas categorias e pesquisas", ...(hasServiceRequests ? ["Pedidos de clientes"] : [])],
+    features: ["Página pública do negócio", "Contactos, fotografias e horários", "Presença nas categorias e pesquisas", formatFreeLimitFeature(), ...(hasServiceRequests ? ["Pedidos de clientes"] : [])],
     cta: "Começar gratuitamente",
     href: "/criar-negocio",
     icon: BadgeCheck,
@@ -107,7 +108,7 @@ const faqItems = [
   { question: "O que distingue o Premium do Destaque?", answer: "O Premium inclui todas as vantagens do Destaque e acrescenta a criação de campanhas, com exposição na página do negócio e no carrossel de campanhas da página inicial." },
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
   { question: "Posso mudar de plano ou de cartão?", answer: "Sim, a qualquer momento, na área de cliente. Se passar para o Premium, paga só a diferença pelos dias que faltam. Se passar para o Destaque, o que pagou a mais é descontado nas mensalidades seguintes." },
-  { question: "Posso começar gratuitamente?", answer: "Sim. Pode publicar gratuitamente e ativar um plano pago mais tarde através da área de cliente." },
+  { question: "Posso começar gratuitamente?", answer: `Sim. Cada conta pode ter até ${formatFreeBusinesses()} e ativar um plano pago mais tarde, na área de cliente.` },
   { question: "O pagamento é seguro?", answer: `Sim. Os pagamentos são processados pela Stripe. A ${TERRA.siteName} não guarda os dados completos do cartão.` },
   ...(isSepaDebitEnabled
     ? [{ question: "Como posso pagar?", answer: "Com cartão ou por débito direto. No débito direto, indica o IBAN uma vez e a mensalidade sai automaticamente da conta bancária." }]
@@ -118,7 +119,7 @@ const faqItems = [
         { question: "Que negócios recebem esses pedidos?", answer: `Os negócios com dono registado que fazem estes serviços: ${REQUEST_SERVICES.filter((service) => service.categories.length > 0).map((service) => service.label).join(", ")}. Cada serviço abre assim que tiver um negócio com dono. A Montra só põe em contacto: o preço, o pagamento e o trabalho são combinados entre o negócio e o cliente.` }
       ]
     : []),
-  { question: "Cada plano aplica-se a quantos negócios?", answer: "Cada subscrição está associada a um negócio. Se gerir vários negócios, pode escolher o plano adequado individualmente para cada um." }
+  { question: "Cada plano aplica-se a quantos negócios?", answer: "Cada subscrição está associada a um negócio. Se gerir vários, escolhe o plano de cada um. Os negócios com plano pago não contam para o limite de gratuitos." }
 ];
 
 function Availability({ enabled }: { enabled: boolean }) {

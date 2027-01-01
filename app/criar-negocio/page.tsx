@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import CreateBusinessFlow from "@/components/business/CreateBusinessFlow";
 import { parsePaidBusinessPlan } from "@/lib/business-plan";
+import { shouldWarnAboutFreeLimit } from "@/lib/queries/isFreeLimitReached";
+import { createClient } from "@/lib/supabase/server";
 import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
@@ -46,11 +48,14 @@ type Props = {
 export default async function CriarNegocioPage({ searchParams }: Props) {
   const { restoreDraft, plan } = await searchParams;
   const preferredPlan = parsePaidBusinessPlan(plan);
+  const freeLimitReached = await shouldWarnAboutFreeLimit(await createClient());
+
   return (
     <main className="min-h-screen bg-background px-4 py-10">
       <CreateBusinessFlow
         shouldRestoreDraft={restoreDraft === "true"}
         preferredPlan={preferredPlan}
+        freeLimitReached={freeLimitReached}
       />
     </main>
   );

@@ -2,6 +2,7 @@ import BusinessPlanContent from "@/components/business/BusinessPlanContent";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { parsePaidBusinessPlan } from "@/lib/business-plan";
 import { getDraftCategoryComparison } from "@/lib/queries/getDraftCategoryComparison";
+import { shouldWarnAboutFreeLimit } from "@/lib/queries/isFreeLimitReached";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,13 +16,14 @@ type Props = {
 export default async function BusinessPlanPage({ searchParams }: Props) {
   const { draft, plan } = await searchParams;
   const initialSelectedPlan = parsePaidBusinessPlan(plan);
-  const [admin, categoryComparison] = await Promise.all([
+  const [admin, categoryComparison, freeLimitReached] = await Promise.all([
     requireAdmin(),
     draft
       ? createClient().then((supabase) =>
           getDraftCategoryComparison(supabase, draft)
         )
-      : null
+      : null,
+    createClient().then(shouldWarnAboutFreeLimit)
   ]);
 
   return (
@@ -29,6 +31,7 @@ export default async function BusinessPlanPage({ searchParams }: Props) {
       initialDraftId={draft ?? null}
       initialSelectedPlan={initialSelectedPlan}
       canPublishTestBusiness={admin.authorized}
+      freeLimitReached={freeLimitReached}
       categoryComparison={categoryComparison}
       hasServiceRequests={areServiceRequestsEnabled()}
     />

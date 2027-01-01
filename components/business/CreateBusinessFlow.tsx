@@ -4,16 +4,20 @@ import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 import BusinessForm from "@/components/business/BusinessForm";
+import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
+import { formatFreeBusinesses } from "@/lib/free-business-limit";
 import { TERRA } from "@/lib/terra";
 
 type Props = {
   shouldRestoreDraft: boolean;
   preferredPlan: "featured" | "premium" | null;
+  freeLimitReached: boolean;
 };
 
 export default function CreateBusinessFlow({
   shouldRestoreDraft,
-  preferredPlan
+  preferredPlan,
+  freeLimitReached
 }: Props) {
   const [currentStep, setCurrentStep] = useState(0);
   const showIntroduction = currentStep === 0;
@@ -32,14 +36,17 @@ export default function CreateBusinessFlow({
             </h1>
 
             <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
-              Crie gratuitamente a sua página com os dados essenciais. Depois
+              {freeLimitReached ? "Crie a página" : "Crie gratuitamente a sua página"}{" "}
+              com os dados essenciais. Depois
               pode adicionar fotografias, horários, serviços e outras
               informações quando lhe for mais conveniente.
             </p>
 
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-foreground">
               {[
-                "Gratuito",
+                ...(freeLimitReached
+                  ? []
+                  : [`Até ${formatFreeBusinesses()} por conta`]),
                 "Aparece nas pesquisas da Montra",
                 "Atualize quando quiser"
               ].map((benefit) => (
@@ -53,6 +60,8 @@ export default function CreateBusinessFlow({
 
         </>
       )}
+
+      {freeLimitReached && !preferredPlan && <FreeLimitNotice />}
 
       <BusinessForm
         shouldRestoreDraft={shouldRestoreDraft}
