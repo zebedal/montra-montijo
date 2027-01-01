@@ -1,0 +1,63 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { X } from "lucide-react";
+
+import { supabase } from "@/lib/supabase/client";
+import { TERRA } from "@/lib/terra";
+import { WELCOME_CLOSED_KEY } from "@/lib/welcome";
+
+export default function WelcomeMessage() {
+  const router = useRouter();
+  const [isClosed, setIsClosed] = useState(false);
+
+  async function close() {
+    setIsClosed(true);
+
+    // Fica na conta, para não voltar a aparecer noutro dispositivo.
+    const { error } = await supabase.auth.updateUser({
+      data: { [WELCOME_CLOSED_KEY]: new Date().toISOString() }
+    });
+
+    if (error) {
+      console.error("Não foi possível guardar o fecho das boas-vindas:", error);
+      return;
+    }
+
+    router.refresh();
+  }
+
+  if (isClosed) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="welcome-title"
+      className="relative rounded-2xl bg-brand-forest p-6 text-white sm:p-8"
+    >
+      <button
+        type="button"
+        onClick={close}
+        aria-label="Fechar a mensagem de boas-vindas"
+        className="absolute right-2 top-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <X className="size-5" />
+      </button>
+
+      <h2
+        id="welcome-title"
+        className="pr-10 text-2xl font-bold tracking-tight sm:text-3xl"
+      >
+        Bem-vindo à {TERRA.siteName}
+      </h2>
+
+      <p className="mt-3 max-w-2xl text-pretty leading-7 text-white/85">
+        A sua conta está pronta. Já pode adicionar gratuitamente o seu negócio e
+        guardar os seus favoritos.
+      </p>
+    </section>
+  );
+}
