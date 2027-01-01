@@ -123,7 +123,7 @@ git merge --no-ff --no-commit montijo/main
 1. Lê a lista e as diferenças nos docs, para saber o que há de novo e o que é preciso fazer à mão.
 2. Nos conflitos, fica com a melhoria do Montijo e com os textos e dados da terra. Em `terra/`, fica com a versão da terra. O que foi apagado por ser do Montijo continua apagado.
 3. Procura `montijo` em tudo o que entrou, mesmo sem conflitos: o Git junta ficheiros novos sem avisar.
-4. Revê `vercel.json`. Uma tarefa automática nova não pode começar a enviar emails ou a publicar sem autorização.
+4. Revê `vercel.json`. Uma tarefa automática nova não pode começar a enviar emails ou a publicar sem autorização. Mantém o `git.deploymentEnabled` da tua montra: cada uma decide que ramos publica na Vercel.
 5. Passa as migrações novas para a base de dados da montra, sem os dados do Montijo. Não as apliques sem autorização.
 6. Corre os testes, o lint e a verificação de tipos.
 7. Integra com um **merge commit**. Com squash ou rebase, o Git esquece o que já entrou e repete os conflitos na vez seguinte.
