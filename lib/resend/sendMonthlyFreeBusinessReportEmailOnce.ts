@@ -2,9 +2,9 @@ import "server-only";
 
 import {
   sendMonthlyFreeBusinessReportEmail,
-  type MonthlyReportInsights,
-  type MonthlyReportRecommendation
+  type MonthlyReportInsights
 } from "@/lib/resend/sendMonthlyFreeBusinessReportEmail";
+import type { MonthlyReportSuggestion } from "@/lib/monthly-report";
 import {
   createMonthlyReportUnsubscribeToken,
   getMonthlyReportSiteUrl
@@ -24,14 +24,17 @@ type SendMonthlyFreeBusinessReportEmailOnceParams = {
   directionsClicks: number;
   plan: "free" | "featured" | "premium";
   insights: MonthlyReportInsights;
-  recommendations: MonthlyReportRecommendation[];
+  suggestion: MonthlyReportSuggestion | null;
 };
+
+const UNIQUE_VIOLATION = "23505";
 
 type SendMonthlyFreeBusinessReportEmailOnceResult = {
   sent: boolean;
   alreadySent: boolean;
 };
 
+/** Reserva o envio antes de o email sair, para nunca sair duas vezes. */
 export async function sendMonthlyFreeBusinessReportEmailOnce({
   userId,
   businessId,
@@ -45,82 +48,63 @@ export async function sendMonthlyFreeBusinessReportEmailOnce({
   directionsClicks,
   plan,
   insights,
-  recommendations
+  suggestion
 }: SendMonthlyFreeBusinessReportEmailOnceParams): Promise<SendMonthlyFreeBusinessReportEmailOnceResult> {
   const emailType = `monthly_free_business_report:${periodKey}`;
 
-  const { data: existingDelivery, error: deliveryError } = await supabaseAdmin
+  const { data: delivery, error: reserveError } = await supabaseAdmin
     .from("transactional_email_deliveries")
-    .select("id, sent_at")
-    .eq("business_id", businessId)
-    .eq("email_type", emailType)
-    .maybeSingle();
+    .insert({
+      user_id: userId,
+      business_id: businessId,
+      email_type: emailType,
+      recipient_email: email
+    })
+    .select("id")
+    .single();
 
-  if (deliveryError) {
-    console.error("Erro ao verificar o relatório mensal:", deliveryError);
-    throw new Error("Não foi possível verificar o relatório mensal.");
+  if (reserveError?.code === UNIQUE_VIOLATION) {
+    return { sent: false, alreadySent: true };
+  }
+  if (reserveError) {
+    console.error("Erro ao reservar o relatório mensal:", reserveError);
+    throw new Error("Não foi possível reservar o relatório mensal.");
   }
 
-  if (existingDelivery?.sent_at) {
-    return {
-      sent: false,
-      alreadySent: true
-    };
-  }
-
-  await sendMonthlyFreeBusinessReportEmail({
-    email,
-    businessName,
-    businessSlug,
-    periodLabel,
-    pageViews,
-    interactions,
-    directionsClicks,
-    businessId,
-    plan,
-    insights,
-    recommendations,
-    unsubscribeUrl: `${getMonthlyReportSiteUrl()}/cancelar-relatorios?token=${encodeURIComponent(
-      createMonthlyReportUnsubscribeToken(userId)
-    )}`
-  });
-
-  const sentAt = new Date().toISOString();
-
-  if (existingDelivery) {
-    const { error: updateError } = await supabaseAdmin
+  try {
+    await sendMonthlyFreeBusinessReportEmail({
+      email,
+      businessName,
+      businessSlug,
+      periodLabel,
+      pageViews,
+      interactions,
+      directionsClicks,
+      businessId,
+      plan,
+      insights,
+      suggestion,
+      unsubscribeUrl: `${getMonthlyReportSiteUrl()}/cancelar-relatorios?token=${encodeURIComponent(
+        createMonthlyReportUnsubscribeToken(userId)
+      )}`
+    });
+  } catch (error) {
+    await supabaseAdmin
       .from("transactional_email_deliveries")
-      .update({
-        recipient_email: email,
-        sent_at: sentAt
-      })
-      .eq("id", existingDelivery.id);
-
-    if (updateError) {
-      throw new Error(
-        "O relatório foi enviado, mas não foi possível guardar o estado."
-      );
-    }
-  } else {
-    const { error: insertError } = await supabaseAdmin
-      .from("transactional_email_deliveries")
-      .insert({
-        user_id: userId,
-        business_id: businessId,
-        email_type: emailType,
-        recipient_email: email,
-        sent_at: sentAt
-      });
-
-    if (insertError) {
-      throw new Error(
-        "O relatório foi enviado, mas não foi possível guardar o estado."
-      );
-    }
+      .delete()
+      .eq("id", delivery.id);
+    throw error;
   }
 
-  return {
-    sent: true,
-    alreadySent: false
-  };
+  const { error: updateError } = await supabaseAdmin
+    .from("transactional_email_deliveries")
+    .update({ sent_at: new Date().toISOString() })
+    .eq("id", delivery.id);
+  if (updateError) {
+    throw new Error(
+      "O relatório foi enviado, mas não foi possível guardar o estado."
+    );
+  }
+
+  return { sent: true, alreadySent: false };
 }
