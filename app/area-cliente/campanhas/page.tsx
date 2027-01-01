@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { CampaignManager } from "@/components/area-cliente/CampaignManager";
 import type { BusinessCampaign } from "@/lib/business-campaign";
+import { hasCampaignAccess } from "@/lib/business-plan";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 
@@ -19,14 +20,25 @@ export default async function CampaignsPage({ searchParams }: Props) {
     data: { user }
   } = await supabase.auth.getUser();
 
-  const { data: businesses } = await supabase
+  const { data: ownedBusinesses } = await supabase
     .from("businesses")
-    .select("id, name, slug, whatsapp_phone, is_visible, plan")
+    .select(
+      "id, name, slug, whatsapp_phone, is_visible, plan, stripe_subscription_id, subscription_status, cancel_at_period_end, current_period_end"
+    )
     .eq("user_id", user!.id)
-    .eq("plan", "premium")
     .order("name");
 
-  const ids = (businesses ?? []).map((business) => business.id);
+  const businesses = (ownedBusinesses ?? []).filter((business) =>
+    hasCampaignAccess(business.plan)
+  );
+  // Um negócio oculto só pode mudar de plano pela conta de administrador.
+  const upgradableBusinesses = (ownedBusinesses ?? []).filter(
+    (business) =>
+      !hasCampaignAccess(business.plan) &&
+      (business.is_visible || admin.authorized)
+  );
+
+  const ids = businesses.map((business) => business.id);
   const { data: campaigns } = ids.length
     ? await supabase
         .from("business_campaigns")
@@ -37,7 +49,8 @@ export default async function CampaignsPage({ searchParams }: Props) {
 
   return (
     <CampaignManager
-      businesses={businesses ?? []}
+      businesses={businesses}
+      upgradableBusinesses={upgradableBusinesses}
       campaigns={(campaigns ?? []) as BusinessCampaign[]}
       initialBusinessId={requestedBusinessId}
       canPreviewHidden={admin.authorized}
