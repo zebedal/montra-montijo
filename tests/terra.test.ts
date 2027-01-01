@@ -31,7 +31,8 @@ test("o nome da terra vem de lib/terra.ts", () => {
         (file) => `${folder}/${file}`
       )
     )
-    .filter((file) => /\.tsx?$/.test(file) && !TOWN_FILES.includes(file));
+    .filter((file) => /\.tsx?$/.test(file) && !TOWN_FILES.includes(file))
+    .concat("scripts/social/render-images.mjs");
 
   assert.ok(files.length > 200);
   assert.deepEqual(
