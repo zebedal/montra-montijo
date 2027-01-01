@@ -19,7 +19,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
@@ -87,7 +89,8 @@ import { UploadImage } from "@/types/upload-image";
 import { uploadBusinessLogo } from "@/lib/queries/updateBusinessLogo";
 import { supabase } from "@/lib/supabase/client";
 import { useUser } from "@/lib/supabase/useUser";
-import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
+import { LOCALITY_GROUPS } from "@/lib/business-localities";
+import { getNeighbourByLocality } from "@/lib/neighbours";
 import { SERVICE_AREAS } from "@/lib/service-areas";
 import {
   getSpecialtiesForCategory,
@@ -1976,10 +1979,17 @@ export default function BusinessForm({
                         <SelectValue placeholder="Selecione a freguesia" />
                       </SelectTrigger>
                       <SelectContent>
-                        {BUSINESS_LOCALITIES.map((locality) => (
-                          <SelectItem key={locality} value={locality}>
-                            {locality}
-                          </SelectItem>
+                        {LOCALITY_GROUPS.map((group) => (
+                          <SelectGroup key={group.name}>
+                            {LOCALITY_GROUPS.length > 1 && (
+                              <SelectLabel>Concelho: {group.name}</SelectLabel>
+                            )}
+                            {group.localities.map((locality) => (
+                              <SelectItem key={locality} value={locality}>
+                                {locality}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
                         ))}
                       </SelectContent>
                     </Select>
@@ -2053,7 +2063,10 @@ export default function BusinessForm({
                         field.onChange(enabled);
 
                         if (enabled && getValues("serviceAreas").length === 0) {
-                          setValue("serviceAreas", [TERRA.slug], {
+                          const area =
+                            getNeighbourByLocality(getValues("city"))?.slug ??
+                            TERRA.slug;
+                          setValue("serviceAreas", [area], {
                             shouldDirty: true,
                             shouldValidate: true
                           });

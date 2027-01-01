@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { formatFreeBusinesses } from "@/lib/free-business-limit";
+import { OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
@@ -38,7 +39,7 @@ export default function TermsPage() {
         <p className="text-muted-foreground">
           A {TERRA.siteName} é uma plataforma digital destinada à divulgação e
           descoberta de negócios, estabelecimentos, profissionais e serviços
-          ligados ao concelho {TERRA.of}.
+          {OF_COVERED_AREA}.
         </p>
 
         <p className="text-muted-foreground">

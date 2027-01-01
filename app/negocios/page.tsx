@@ -25,6 +25,7 @@ import BusinessesPagination from "@/components/area-cliente/BusinessPagination";
 import PageContainer from "@/components/PageContainer";
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { getSiteUrl } from "@/lib/site-url";
+import { NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 import { PHOTOS } from "@/terra/photos";
 
@@ -112,7 +113,7 @@ export default async function BusinessesPage({ searchParams }: Props) {
     <>
       <CollectionPageJsonLd
         name={`Empresas e lojas ${TERRA.in}`}
-        description={`Diretório de empresas, serviços e comércio local do concelho ${TERRA.of}.`}
+        description={`Diretório de empresas, serviços e comércio local ${OF_COVERED_AREA}.`}
         url={`${siteUrl}/negocios`}
         items={businesses.map((business) => ({
           name: business.name,
@@ -233,6 +234,17 @@ export default async function BusinessesPage({ searchParams }: Props) {
                     ? "Está disponível 1 negócio."
                     : `Estão disponíveis ${total} negócios.`}
               </p>
+
+              {NEIGHBOURS.map((neighbour) => (
+                <Link
+                  key={neighbour.slug}
+                  href={`/concelhos/${neighbour.slug}`}
+                  className="mt-3 mr-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline"
+                >
+                  <MapPin className="size-4" />
+                  Ver negócios {neighbour.in}
+                </Link>
+              ))}
             </div>
 
             {total > 0 && (
