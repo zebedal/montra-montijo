@@ -1,0 +1,76 @@
+# Montras de outras terras
+
+O código da Montra Montijo serve de base a sites iguais noutras terras. Cada terra tem o seu repositório, a sua base de dados, as suas contas e os seus textos. As melhorias nascem aqui e cada montra vai buscá-las com o Git.
+
+O `main` deste repositório é a referência: só tem o que já está publicado. O que está em `develop` pode mudar ou estar escondido, por isso não se copia.
+
+## Ao trabalhar no Montijo
+
+Para uma alteração chegar às outras montras sem trabalho a mais:
+
+- **Separa o que é da terra do que é do site.** Um commit com uma melhoria geral não deve trazer também negócios, publicações ou imagens do Montijo.
+- **Não espalhes o nome da terra.** Em código novo, põe os textos e valores do Montijo juntos, numa constante, em vez de os repetir em vários ficheiros.
+- **Escreve nos docs o que o Git não leva:** variáveis de ambiente (`README.md`), migrações (`docs/base-de-dados.md`), modelos de email colados no Supabase (`docs/emails.md`) e passos no Stripe, na Vercel ou na Meta. É por aí que as outras montras sabem o que falta fazer à mão.
+- **Diz no título do commit o que muda para quem usa o site.** É a lista de novidades das outras montras.
+
+Não escrevas neste repositório, que é público, nada sobre os planos ou os dados das outras montras.
+
+## O que é próprio de cada terra
+
+Nunca passa do Montijo para outra montra:
+
+| O quê | Onde está aqui |
+| --- | --- |
+| Negócios, convites e publicações | `lib/approved-listing-invitations.ts`, `lib/social/posts.ts`, `lib/open-license-photos.ts`, `scripts/import-curated-montijo-businesses.ts` |
+| Agenda da Câmara | `lib/rss/`, `app/api/cron/sync-montijo-events/` |
+| Localidades, mapa e concelhos servidos | `lib/business-localities.ts`, `lib/nearby.ts`, `lib/geocoding.ts`, `lib/service-areas.ts` |
+| Nome da terra nos títulos e textos | `lib/local-title.ts`, `lib/search-titles.ts` e várias páginas: procura `Montijo` |
+| Domínio, email de contacto e Google Analytics | `lib/site-url.ts`, `lib/montra-email.ts` e os valores por omissão no código |
+| Logótipo, cores e fotografias | `public/images/`, `public/social/`, `app/globals.css` |
+| Dados inseridos por migrações | `supabase/migrations/` |
+| Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress e Meta |
+
+Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade aberta no Montijo não fica aberta nas outras por causa disso. Atenção aos que já vêm ligados por omissão, como `NEARBY_MAP_ENABLED`.
+
+## Sincronizar uma montra
+
+Faz-se no repositório da outra montra. Este é só para leitura.
+
+### Uma vez, para ligar os dois históricos
+
+```bash
+git remote add montijo https://github.com/zebedal/montra-montijo.git
+git fetch montijo main
+git merge-base HEAD montijo/main
+```
+
+Se o último comando mostrar um commit, já estão ligados. Se não mostrar nada, o site nasceu de uma cópia dos ficheiros. Regista de que commit veio, sem alterar nenhum ficheiro:
+
+```bash
+git merge -s ours --allow-unrelated-histories <commit de origem>
+```
+
+O commit tem de ser mesmo o da cópia. Com um mais recente, as alterações entre os dois ficam de fora sem aviso.
+
+Uma montra nova deve começar por um clone com o histórico completo, e não por uma cópia. Assim este passo não é preciso.
+
+### De cada vez
+
+Num ramo novo, criado a partir do `develop` da montra:
+
+```bash
+git fetch montijo main
+git log --oneline --no-merges HEAD..montijo/main
+git diff HEAD...montijo/main -- README.md docs vercel.json supabase
+git merge --no-ff --no-commit montijo/main
+```
+
+1. Lê a lista e as diferenças nos docs, para saber o que há de novo e o que é preciso fazer à mão.
+2. Nos conflitos, fica com a melhoria do Montijo e com os textos e dados da terra. O que foi apagado por ser do Montijo continua apagado.
+3. Procura `montijo` em tudo o que entrou, mesmo sem conflitos: o Git junta ficheiros novos sem avisar.
+4. Revê `vercel.json`. Uma tarefa automática nova não pode começar a enviar emails ou a publicar sem autorização.
+5. Passa as migrações novas para a base de dados da montra, sem os dados do Montijo. Não as apliques sem autorização.
+6. Corre os testes, o lint e a verificação de tipos.
+7. Integra com um **merge commit**. Com squash ou rebase, o Git esquece o que já entrou e repete os conflitos na vez seguinte.
+
+Se uma novidade não servir à terra, desfá-la dentro do próprio merge e escreve o motivo na mensagem. O Git não a volta a trazer.
