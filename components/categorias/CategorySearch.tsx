@@ -14,6 +14,7 @@ type CategorySearchProps = {
 export default function CategorySearch({
   value,
   onChange,
+  placeholder = "Pesquisar categoria...",
   prominent = false
 }: CategorySearchProps) {
   return (
