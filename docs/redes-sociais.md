@@ -1,6 +1,6 @@
 # Publicações nas redes sociais
 
-A rota `/api/cron/publish-social-posts` publica na página de Facebook e na conta de Instagram da Montra o que estiver aprovado para o dia. Corre às 17:00 e às 19:00 UTC; no plano Hobby, a Vercel pode atrasar até 59 minutos. A segunda passagem só publica o que falhou na primeira.
+A rota `/api/cron/publish-social-posts` publica na página de Facebook e na conta de Instagram da Montra o que estiver aprovado para o dia. Corre às 17:00 e às 19:00 UTC. A segunda passagem só publica o que falhou na primeira.
 
 ## Temas
 
@@ -29,6 +29,10 @@ Para cancelar, volta a `approved: false` ou apaga a entrada, e publica o site an
 O texto guardado é só a parte escrita. O link, a identificação no Instagram, o convite a reivindicar e os hashtags são acrescentados por `buildCaption`, em `lib/social/post.ts`. O convite só aparece enquanto a ficha for da Montra. Se a ficha deixar de estar visível, a publicação não sai.
 
 O motivo para visitar o site é descobrir outros negócios da terra, escrita pelo nome. Evita «da nossa terra», que soa demasiado pessoal. Não prometas contactos nem moradas: para isso, as pessoas usam o Google.
+
+## Grupos do Facebook
+
+O site não publica em grupos: a Meta não o permite. Essas publicações fazem-se no Chrome do Sérgio, com o computador ligado, como página da Montra e nunca com o perfil pessoal. O texto, a imagem e a lista de grupos precisam do sim dele. As regras estão no skill `publicar-redes-montra`.
 
 ## Ligação à Meta
 

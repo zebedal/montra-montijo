@@ -19,7 +19,7 @@ O projeto existe para ajudar e dar visibilidade ao comércio local, com planos p
 ## Regras de trabalho
 
 - Responde e escreve os textos do site, dos emails e das mensagens de erro em português de Portugal.
-- Trabalha a partir de `develop` e abre os pull requests para `develop`. Um push para `main` publica em produção: só com autorização expressa do Sérgio.
+- Trabalha a partir de `develop` e abre os pull requests para `develop`. Um push para `main` publica em produção. No Montijo, o Sérgio autorizou em 30/12/2026 publicar em `main` cada tarefa terminada, com os testes a passar. Ficam de fora o que está escondido ou que ele queira só em `develop`. Esta autorização não vale para as outras montras nem para migrações, envios de emails ou gastos.
 - `develop` pode ter funcionalidades ainda escondidas. Para publicar só uma alteração, cria um ramo a partir de `main`, traz os commits dela com `git cherry-pick` e abre outro pull request para `main`.
 - As montras de outras terras vão buscar as melhorias ao `main` deste repositório. O que é desta terra (nome, agenda, publicações, cores, fotografias) fica em `terra/`; no resto do código, usa `TERRA`. Separa as melhorias gerais dos dados do Montijo e escreve nos docs os passos manuais: ver `docs/outras-montras.md`.
 - As falhas no código comum corrigem-se uma só vez, aqui, mesmo quando é outra montra a encontrá-las: ver «Falhas no código comum» em `docs/outras-montras.md`.
@@ -64,6 +64,7 @@ Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a l�
 - Cada conta pode criar até 2 negócios gratuitos (`MAX_FREE_BUSINESSES`, em `lib/free-business-limit.ts`). O mês de Destaque oferecido conta como gratuito; os planos pagos e a conta da Montra não contam. Reivindicar uma ficha e cancelar um plano nunca são bloqueados pelo limite, e ninguém perde negócios por causa dele.
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
 - Os negócios dos concelhos em `TERRA.neighbours` (hoje, só Alcochete) também podem criar página. Cada um tem a sua página em `/concelhos/<slug>`, que só entra no Google com o primeiro negócio de lá, e um filtro por localidade em `/negocios` (`lib/locality-filter.ts`). Os concelhos grandes ficam de fora, porque podem vir a ter montra própria.
+- As fichas criadas pela Montra saem de uma lista aprovada pelo Sérgio, com a fonte de cada dado. Ficam com o `user_id` da Montra e sem convite. O que não se confirmar fica vazio, e a fotografia segue a regra seguinte. Antes de criar, procura duplicados pelo nome, telefone e morada.
 - As fotografias de rua com licença aberta (`terra/open-license-photos.ts`) aparecem só enquanto o negócio não tem imagens suas, e sempre com o autor e a licença. Não as ponhas em `business_images` nem as uses nas redes sociais.
 - Editar um negócio não muda o seu `slug`, para não partir links já partilhados.
 - A aprovação de uma reivindicação transfere o negócio para o requerente e dá-lhe 30 dias de Destaque grátis, uma só vez por negócio (`lib/free-month.ts`). Não há subscrição no Stripe, por isso não conta como cliente pagante nem gera fatura. A tarefa `manage-free-months` avisa perto do fim e devolve a ficha ao Gratuito.
@@ -72,6 +73,7 @@ Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a l�
 ## Emails
 
 - O convite aos negócios criados pela Montra promete ser "um aviso único". Não o reenvies nem cries outro envio para os mesmos contactos. Publicar uma ficha não envia o convite: só sai para destinatários aprovados pelo Sérgio, com `sendBusinessListingInvitationEmailOnce`, depois de consultada a lista de recusas da DGC.
+- A lista do que sai, quando e para quem está em `docs/emails.md`. Atualiza-a quando juntares ou mudares um email.
 - Todos usam o modelo de `lib/emails/template.ts`. Os de registo e palavra-passe são colados no painel do Supabase: ver `docs/emails.md`.
 - Os emails `...Once` registam o envio em `transactional_email_deliveries`. Mantém essa proteção nos emails novos.
 - Não envies emails reais em testes.

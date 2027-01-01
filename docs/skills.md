@@ -12,9 +12,11 @@ Ao melhorar um skill, não escrevas nele dados de uma terra. Uma regra que só s
 | Páginas de Facebook e Instagram | `facebookUrl` e `instagramUrl`, em `terra/config.ts` |
 | Site | `siteUrl`, em `terra/config.ts` |
 | Email de contacto e remetente | `contactEmail`, em `terra/config.ts`; remetente em `lib/montra-email.ts` |
+| Concelhos vizinhos que também entram na montra | `neighbours`, em `terra/config.ts` |
 | Câmara, origem da agenda de eventos | `council`, em `terra/config.ts` |
 | Calendário das publicações | `terra/posts.ts`; regras em `docs/redes-sociais.md` |
-| Planos, preços e regras do negócio | `AGENTS.md` |
+| Planos, preços e regras do negócio, como o mês grátis e o limite de negócios gratuitos | `AGENTS.md` |
+| Emails que o site envia | `docs/emails.md` |
 | O que está aberto ao público | O próprio site; os interruptores `..._ENABLED` só dizem o que devia estar |
 
 Se uma página for `null`, a montra ainda não a tem: os skills não publicam nem respondem nessa rede.
@@ -22,6 +24,7 @@ Se uma página for `null`, a montra ainda não a tem: os skills não publicam ne
 ## Próprio do Montijo
 
 - **Como escrever o nome:** «do Montijo», em vez de «da nossa terra».
+- **Zona:** os concelhos do Montijo e de Alcochete, com Samouco e São Francisco. Os negócios de Alcochete criam página da mesma forma e aparecem também em `/concelhos/alcochete`. Num texto sobre um deles, escreve «em Alcochete» e não «no Montijo».
 - **Frases aprovadas:** «O comércio local faz o Montijo. Nós damos-lhe montra.», «O que é nosso, mostra-se.» e «Junte o seu negócio, é grátis.»
 - **Imagem de referência:** `campanha-facebook/design/2-praca-do-montijo-final.png`, nos ficheiros do projeto.
 - **Eventos:** a agenda do site vem de `https://www.mun-montijo.pt/rss-eventos.rss`. Confirma cada evento na página dele no site da Câmara, cujo link está na página do evento na Montra.
