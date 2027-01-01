@@ -8,6 +8,7 @@ export type EventDetails = {
   slug: string;
   description: string | null;
   eventDate: string;
+  eventEndDate: string;
   categories: string[];
   imageUrl: string | null;
   sourceUrl: string;
@@ -22,6 +23,7 @@ type EventRow = {
   slug: string;
   description_text: string | null;
   event_date: string;
+  event_end_date: string;
   categories: string[] | null;
   image_url: string | null;
   source_url: string;
@@ -43,6 +45,7 @@ export const getEventBySlug = cache(
           slug,
           description_text,
           event_date,
+          event_end_date,
           categories,
           image_url,
           source_url,
@@ -71,6 +74,7 @@ export const getEventBySlug = cache(
       slug: event.slug,
       description: event.description_text,
       eventDate: event.event_date,
+      eventEndDate: event.event_end_date,
       categories: event.categories ?? [],
       imageUrl: event.image_url,
       sourceUrl: event.source_url,

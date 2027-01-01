@@ -16,7 +16,7 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `categories` | Categorias; `slug` único | `id`, `name`\*, `slug`\*, `icon`, `search_terms`\* (lista), `schema_org_type`, `sector_id`, `created_at` |
 | `profiles` | Dados do utilizador; `id` é o id da conta | `id`, `email`, `full_name`, `phone`, `alternative_email`, `welcome_email_sent_at`, `created_at` |
 | `favorites` | Favoritos; um por utilizador e negócio | `id`, `user_id`\*, `business_id`\*, `created_at` |
-| `events` | Agenda; `slug` e `source_guid` únicos | `id`, `title`\*, `slug`\*, `description_html`, `description_text`, `event_date`\*, `categories`\* (lista), `image_url`, `source_url`\*, `source_guid`\*, `source_name`\*, `created_at`, `updated_at` |
+| `events` | Agenda; `slug` e `source_guid` únicos | `id`, `title`\*, `slug`\*, `description_html`, `description_text`, `event_date`\*, `event_end_date`\* (último dia; igual a `event_date` se for só um), `categories`\* (lista), `image_url`, `source_url`\*, `source_guid`\*, `source_name`\*, `created_at`, `updated_at` |
 | `business_events` | Visitas e cliques, para as estatísticas (não é a agenda) | `id`, `business_id`\*, `event_type`\*, `metadata`\* (jsonb), `created_at` |
 | `business_hours` | Horários; únicos por negócio, dia e período | `id`, `business_id`\*, `day`\*, `open_time`, `close_time`, `is_closed`, `period_order`\* |
 | `business_images` | Galeria; `url` guarda o caminho do ficheiro | `id`, `business_id`\*, `url`\*, `position`, `created_at` |
@@ -82,6 +82,7 @@ As colunas e as regras completas estão nos ficheiros SQL.
 
 - **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`. O site chama-a com o texto sem o nome da terra e também no singular: ver `lib/search-query.ts`.
 - **`handle_new_user()`**: cria a linha em `profiles` quando nasce uma conta.
+- **`set_event_end_date()`**: põe `event_end_date` igual a `event_date` quando falta ou é anterior.
 - **`set_updated_at()`**: atualiza `updated_at` em `business_claims`.
 - **`business-media`** (Storage, leitura pública): logótipos, galerias, campanhas e imagens temporárias.
 - **`category-hero`** (Storage, leitura pública): imagens das categorias, com o nome `<slug>.webp`.
@@ -97,10 +98,12 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261231074600_remove_generic_stores_category`
 - `20261231132353_add_customer_invoices`
 - `20261231194639_harden_access_rules`
+- `20270101170137_slug_so_no_servidor`
+- `20270101170138_data_de_fim_dos_eventos`
 
-**Por aplicar:** `20270101143000_slug_so_no_servidor.sql`, que tira ao dono a permissão de mudar o `slug`. O site já não o altera, por isso pode ser aplicada antes ou depois de publicar o código.
+Em 01/01/2027, todas as migrações do repositório estavam em produção.
 
-Em 01/01/2027, todas as outras migrações do repositório estavam em produção.
+`data_de_fim_dos_eventos` aplica-se **antes** de publicar o código, que sem ela não mostra eventos. O código anterior continua a funcionar com ela. Depois de publicar, corre `sync-montijo-events` para preencher as datas.
 
 Para uma alteração nova:
 
