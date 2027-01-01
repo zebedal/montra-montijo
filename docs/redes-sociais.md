@@ -8,7 +8,7 @@ Uma publicação por dia, no máximo. Alterna três temas:
 
 - **Negócios:** a base do calendário.
 - **Funcionalidades da Montra:** só as que já estão abertas ao público. Mostra uma captura real do site (`image.screen`) e leva à página certa (`link`).
-- **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Mostra sempre a imagem oficial de cada evento (`events[].image`), tirada da página do organizador ou da Câmara: sem imagem, o evento não entra. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
+- **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Mostra sempre a imagem oficial de cada evento (`events[].image`), tirada da página do organizador ou da Câmara: sem imagem, o evento não entra. O cartaz tem fundo branco, sem toldo nem verde, para não competir com as imagens. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
 
 ## Fotografias
 

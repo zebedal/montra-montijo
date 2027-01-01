@@ -70,27 +70,29 @@ footer img{height:88px}
 .left .phone{right:auto;left:56px}
 .left h1,.left .credit{left:572px}
 .left .credit{padding-left:14px}
-.agenda{background:#0a7a3b}
-.agenda h1{top:112px;height:92px;color:#fff;font-size:80px;white-space:nowrap}
-.events{position:absolute;left:56px;right:56px;top:216px;height:930px;padding:0;display:flex;flex-direction:column;gap:24px}
-.events li{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;list-style:none}
+.agenda .awning{display:none}
+.agenda h1{top:0;height:132px;font-size:80px;white-space:nowrap}
+.events{position:absolute;left:0;right:0;top:132px;height:1106px;padding:0;display:flex;flex-direction:column}
+.events li{flex:1;min-height:0;display:flex;flex-direction:column;list-style:none}
 .events figure{flex:1;min-height:0;margin:0;background-size:cover}
-.events section{height:170px;flex:none;display:flex}
-.events time{width:206px;flex:none;background:#151515;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:36px;line-height:1.15}
-.events time b{font:800 48px/1.1 A;letter-spacing:-.03em}
-.events section div{padding:0 28px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:26px;line-height:1.2;text-wrap:balance}
-.events section div b{font:800 40px/1.08 A;letter-spacing:-.025em}
-.source{position:absolute;left:56px;top:1161px;color:#fff;font-size:26px}
-.agenda footer{background:#151515}
+.events section{height:164px;flex:none;display:flex;align-items:center;padding:0 56px}
+.events time{width:228px;flex:none;font-size:36px;line-height:1.15}
+.events time b{display:block;font:800 52px/1.1 A;letter-spacing:-.03em}
+.events section div{display:flex;flex-direction:column;gap:6px;font-size:27px;line-height:1.2;text-wrap:balance}
+.events section div b{font:800 38px/1.08 A;letter-spacing:-.025em}
+.agenda footer{height:112px;background:#fff;color:#151515;border-top:3px solid #151515;font-size:24px}
+.agenda footer b{font-size:34px}
+.agenda footer div:last-child{height:106px;padding:13px 56px 0 0}
+.agenda footer img{height:80px}
 </style>
 <body class="${image.events ? "agenda" : image.screen ? `screen ${image.screenSide ?? ""}` : ""}">
 ${image.events ? "" : "<div class=photo></div>"}<div class=awning>${awning}</div>
 ${image.credit ? `<div class=credit>${escape(image.credit)}</div>` : ""}
 ${business ? `<div class=sign>${logo ? `<img src="${logo}">` : ""}<div><b>${escape(business.name)}</b><span>${escape(image.place)}</span></div></div>` : ""}
 ${image.screen ? `<div class=phone style="background-image:url(${local(image.screen)})"></div>` : ""}
-${image.events ? `<ul class=events>${events.map((event) => `<li><figure style="background-image:url(${event.image});background-position:${event.position ?? "center"}"></figure><section><time><b>${escape(event.day)}</b>${escape(event.time)}</time><div><b>${escape(event.title)}</b><span>${escape(event.place)}</span></div></section></li>`).join("")}</ul><div class=source>Informação e imagens: ${escape(image.source)}</div>` : ""}
+${image.events ? `<ul class=events>${events.map((event) => `<li><figure style="background-image:url(${event.image});background-position:${event.position ?? "center"}"></figure><section><time><b>${escape(event.day)}</b>${escape(event.time)}</time><div><b>${escape(event.title)}</b><span>${escape(event.place)}</span></div></section></li>`).join("")}</ul>` : ""}
 <h1><span>${escape(image.headline)}</span></h1>
-<footer><div>${business ? "Descubra mais negócios do Montijo" : image.events ? "Veja a agenda completa em" : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
+<footer><div>${business ? "Descubra mais negócios do Montijo" : image.events ? `Informação e imagens: ${escape(image.source)}` : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
 }
 
 const only = process.argv[2];
