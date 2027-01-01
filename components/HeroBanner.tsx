@@ -9,13 +9,12 @@ import {
   useScroll,
   useTransform
 } from "framer-motion";
-import { ArrowRight, Building2, LocateFixed, MapPin } from "lucide-react";
+import { ArrowRight, Building2, LocateFixed } from "lucide-react";
 
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import heroImage from "@/public/images/background.webp";
 import { Button } from "@/components/ui/button";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
-import { NEIGHBOURS } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
 const heroSearchExamples = [
@@ -40,7 +39,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-125 w-full items-center justify-center text-center"
+      className="relative flex h-125 w-full items-center justify-center text-center"
     >
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -64,7 +63,7 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
       </div>
 
       <motion.div
-        className="relative z-10 w-full max-w-3xl px-4 py-10 text-white"
+        className="relative z-10 w-full max-w-3xl px-4 text-white"
         style={
           reduceMotion
             ? undefined
@@ -108,27 +107,15 @@ export function Hero({ showNearbyLink = false }: { showNearbyLink?: boolean }) {
             suggestionsId="hero-search-suggestions"
             animatedPlaceholders={heroSearchExamples}
           />
-          <div className="mt-3 flex flex-wrap justify-center gap-x-3">
-            {showNearbyLink && (
-              <Link
-                href="/perto-de-mim"
-                className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-white underline-offset-4 hover:underline"
-              >
-                <LocateFixed className="size-4 text-brand-gold" />
-                Ver negócios perto de mim
-              </Link>
-            )}
-            {NEIGHBOURS.map((neighbour) => (
-              <Link
-                key={neighbour.slug}
-                href={`/concelhos/${neighbour.slug}`}
-                className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-white underline-offset-4 hover:underline"
-              >
-                <MapPin className="size-4 text-brand-gold" />
-                Ver negócios {neighbour.in}
-              </Link>
-            ))}
-          </div>
+          {showNearbyLink && (
+            <Link
+              href="/perto-de-mim"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-white underline-offset-4 hover:underline"
+            >
+              <LocateFixed className="size-4 text-brand-gold" />
+              Ver negócios perto de mim
+            </Link>
+          )}
         </motion.div>
 
         <motion.div
