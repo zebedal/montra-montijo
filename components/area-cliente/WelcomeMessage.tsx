@@ -55,7 +55,7 @@ export default function WelcomeMessage() {
       </h2>
 
       <p className="mt-3 max-w-2xl text-pretty leading-7 text-white/85">
-        A sua conta está pronta. Já pode adicionar o seu negócio, de graça, e
+        A sua conta está pronta. Já pode adicionar gratuitamente o seu negócio e
         guardar os seus favoritos.
       </p>
     </section>
