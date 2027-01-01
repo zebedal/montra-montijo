@@ -8,7 +8,7 @@ const { crons } = JSON.parse(readFileSync("vercel.json", "utf8")) as {
 
 test("os eventos da Câmara são importados uma vez por dia", () => {
   const schedules = crons
-    .filter(({ path }) => path === "/api/cron/sync-montijo-events")
+    .filter(({ path }) => path === "/api/cron/sync-town-events")
     .map(({ schedule }) => schedule);
 
   assert.equal(schedules.length, 1);

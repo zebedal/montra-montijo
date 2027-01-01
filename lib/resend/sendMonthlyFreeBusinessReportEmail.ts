@@ -18,6 +18,9 @@ import { resend } from "@/lib/resend/server";
 import { getMonthlyReportSiteUrl } from "@/lib/resend/monthlyReportPreferences";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_SENDER } from "@/lib/montra-email";
+import { THEME } from "@/terra/theme";
+
+const COLORS = THEME.email;
 
 export type MonthlyReportRecommendation = {
   title: string;
@@ -155,8 +158,8 @@ export async function sendMonthlyFreeBusinessReportEmail({
 
                       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;margin:30px 0;border-collapse:separate;border-spacing:0;">
                         <tr>
-                          <td width="49%" align="center" style="padding:22px 12px;background:#f3f8f5;border:1px solid #c3dfcf;border-radius:14px;">
-                            <div style="font-size:34px;line-height:1;font-weight:750;color:#185637;">${pageViews}</div>
+                          <td width="49%" align="center" style="padding:22px 12px;background:${COLORS.panel};border:1px solid ${COLORS.panelLine};border-radius:14px;">
+                            <div style="font-size:34px;line-height:1;font-weight:750;color:${COLORS.link};">${pageViews}</div>
                             <div style="margin-top:9px;font-size:13px;line-height:1.4;color:#4b5563;">Visualizações da página</div>
                           </td>
 
@@ -177,7 +180,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
                           ? `
                             ${
                               insights.milestone
-                                ? `<div style="margin:0 0 24px;padding:14px 18px;border-radius:12px;background:#f3f8f5;border:1px solid #92c5a8;color:#15452e;font-size:15px;line-height:1.5;font-weight:700;">${escapeHtml(insights.milestone)}</div>`
+                                ? `<div style="margin:0 0 24px;padding:14px 18px;border-radius:12px;background:${COLORS.panel};border:1px solid ${COLORS.highlightLine};color:${COLORS.strong};font-size:15px;line-height:1.5;font-weight:700;">${escapeHtml(insights.milestone)}</div>`
                                 : ""
                             }
 
@@ -239,7 +242,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
                                       <td style="width:72px;padding:7px 10px 7px 0;color:#6b7280;">${escapeHtml(item.label)}</td>
                                       <td style="padding:7px 0;">
                                         <div style="height:9px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
-                                          <div style="width:${Math.round((item.count / maxWeeklyViews) * 100)}%;height:9px;background:#23804f;border-radius:999px;"></div>
+                                          <div style="width:${Math.round((item.count / maxWeeklyViews) * 100)}%;height:9px;background:${COLORS.button};border-radius:999px;"></div>
                                         </div>
                                       </td>
                                       <td align="right" style="width:36px;padding:7px 0 7px 10px;font-weight:700;color:#111827;">${item.count}</td>
@@ -277,9 +280,9 @@ export async function sendMonthlyFreeBusinessReportEmail({
                           `
                       }
 
-                      ${suggestFeatured && recommendations.length === 0 ? emailPanel(`<strong style="display:block;color:#15452e;">${suggestionTitle}</strong>${suggestionText}`) : ""}
+                      ${suggestFeatured && recommendations.length === 0 ? emailPanel(`<strong style="display:block;color:${COLORS.strong};">${suggestionTitle}</strong>${suggestionText}`) : ""}
                       ${emailButton(escapeHtml(mainAction.label), mainAction.url)}
-                      ${suggestFeatured && recommendations.length > 0 ? emailPanel(`<strong style="display:block;color:#15452e;">${suggestionTitle}</strong>${suggestionText}<br><br>${emailLink("Conhecer o Plano Destaque", choosePlanUrl)}`) : ""}
+                      ${suggestFeatured && recommendations.length > 0 ? emailPanel(`<strong style="display:block;color:${COLORS.strong};">${suggestionTitle}</strong>${suggestionText}<br><br>${emailLink("Conhecer o Plano Destaque", choosePlanUrl)}`) : ""}
                       ${mainAction.url === businessUrl ? "" : emailNote(emailLink("Ver a página do negócio", businessUrl))}
       `,
       footer: `Está a receber este resumo porque publicou este negócio na ${TERRA.siteName}. Se não pretender receber relatórios mensais, ${emailLink("pode cancelar automaticamente", reportPreferencesUrl)}.`

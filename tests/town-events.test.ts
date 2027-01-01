@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildEventRows } from "../lib/rss/event-rows";
-import { parseMontijoEvents } from "../lib/rss/events";
+import { buildEventRows } from "../lib/events/event-rows";
+import { parseTownEvents } from "../terra/events";
 
 const site = "https://www.mun-montijo.pt/eventos";
 const item = (title: string, path: string, extra = "") => `
@@ -17,7 +17,7 @@ const feed = (...items: string[]) =>
   `<?xml version="1.0"?><rss><channel>${items.join("")}</channel></rss>`;
 
 test("lê o título, a data, a imagem e o texto de um evento", () => {
-  const [event] = parseMontijoEvents(
+  const [event] = parseTownEvents(
     feed(
       item(
         "M&#250;sica no Parque",
@@ -38,7 +38,7 @@ test("lê o título, a data, a imagem e o texto de um evento", () => {
 });
 
 test("um título ou categoria só com números não faz falhar a importação", () => {
-  const events = parseMontijoEvents(
+  const events = parseTownEvents(
     feed(item("2026", "ano", "<category>2026</category>"), item("Feira", "feira"))
   );
 
@@ -51,13 +51,13 @@ test("um título ou categoria só com números não faz falhar a importação", 
 test("ignora eventos sem data válida e aceita uma lista vazia", () => {
   const invalid = item("Sem data", "x").replace(/<pubDate>.*<\/pubDate>/, "");
 
-  assert.deepEqual(parseMontijoEvents(feed(invalid)), []);
-  assert.deepEqual(parseMontijoEvents(feed()), []);
+  assert.deepEqual(parseTownEvents(feed(invalid)), []);
+  assert.deepEqual(parseTownEvents(feed()), []);
 });
 
 test("eventos repetidos ou com o mesmo fim de URL não colidem", () => {
   const rows = buildEventRows({
-    events: parseMontijoEvents(
+    events: parseTownEvents(
       feed(
         item("Feira", "2026/feira"),
         item("Feira", "2027/feira"),
@@ -77,7 +77,7 @@ test("eventos repetidos ou com o mesmo fim de URL não colidem", () => {
 
 test("um evento já guardado mantém o endereço e os novos não o ocupam", () => {
   const rows = buildEventRows({
-    events: parseMontijoEvents(
+    events: parseTownEvents(
       feed(item("Feira", "2026/feira"), item("Feira", "2027/feira"))
     ),
     storedEvents: [
@@ -98,5 +98,5 @@ test("um evento com um endereço que não é http(s) é ignorado", () => {
     "<link>javascript:alert(1)</link>"
   );
 
-  assert.equal(parseMontijoEvents(xml).length, 0);
+  assert.equal(parseTownEvents(xml).length, 0);
 });

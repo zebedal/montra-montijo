@@ -1,6 +1,9 @@
 import { MONTRA_EMAIL } from "../montra-email";
 import { getSiteUrl, getSiteHost } from "@/lib/site-url";
 import { TERRA } from "@/lib/terra";
+import { THEME } from "@/terra/theme";
+
+const COLORS = THEME.email;
 
 /*
  * Modelo comum a todos os emails da Montra. Usa tabelas e estilos inline
@@ -11,7 +14,7 @@ import { TERRA } from "@/lib/terra";
 const SITE_URL = getSiteUrl();
 const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const LINK_STYLE = "color:#185637;text-decoration:underline;";
+const LINK_STYLE = `color:${COLORS.link};text-decoration:underline;`;
 
 export function escapeHtml(value: string) {
   return value
@@ -35,7 +38,7 @@ export function emailNote(html: string) {
 }
 
 export function emailPanel(html: string) {
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 0;background:#f3f8f5;border-radius:10px;"><tr><td style="padding:18px 20px;font-size:15px;line-height:1.65;color:#374151;">${html}</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 0;background:${COLORS.panel};border-radius:10px;"><tr><td style="padding:18px 20px;font-size:15px;line-height:1.65;color:#374151;">${html}</td></tr></table>`;
 }
 
 export function emailDetails(rows: Array<[label: string, html: string]>) {
@@ -48,7 +51,7 @@ export function emailDetails(rows: Array<[label: string, html: string]>) {
 }
 
 export function emailButton(label: string, url: string) {
-  return `<table role="presentation" class="btn" cellspacing="0" cellpadding="0" border="0" style="margin:26px 0 0;"><tr><td align="center" bgcolor="#23804f" style="border-radius:9px;"><a href="${url}" style="display:inline-block;padding:16px 28px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;border-radius:9px;">${label}</a></td></tr></table>`;
+  return `<table role="presentation" class="btn" cellspacing="0" cellpadding="0" border="0" style="margin:26px 0 0;"><tr><td align="center" bgcolor="${COLORS.button}" style="border-radius:9px;"><a href="${url}" style="display:inline-block;padding:16px 28px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;border-radius:9px;">${label}</a></td></tr></table>`;
 }
 
 function awning() {
@@ -57,7 +60,7 @@ function awning() {
     const topRadius =
       index === 0 ? "14px 0" : index === 8 ? "0 14px" : "0 0";
 
-    return `<td height="30" bgcolor="${isGreen ? "#1a9a3f" : "#ffffff"}" style="height:30px;line-height:30px;font-size:0;border:1px solid ${isGreen ? "#1a9a3f" : "#dbe5de"};border-top:0;border-radius:${topRadius} 16px 16px;">&nbsp;</td>`;
+    return `<td height="30" bgcolor="${isGreen ? COLORS.awning : "#ffffff"}" style="height:30px;line-height:30px;font-size:0;border:1px solid ${isGreen ? COLORS.awning : COLORS.awningLine};border-top:0;border-radius:${topRadius} 16px 16px;">&nbsp;</td>`;
   }).join("");
 }
 
@@ -83,9 +86,9 @@ export function renderEmail({
 <title>${title}</title>
 <style>@media (max-width:520px){.px{padding-left:24px!important;padding-right:24px!important}.h1{font-size:25px!important}.btn{width:100%!important}.btn a{display:block!important;text-align:center!important}}</style>
 </head>
-<body style="margin:0;padding:0;background:#eef3ef;font-family:${FONT};color:#1f2937;">
+<body style="margin:0;padding:0;background:${COLORS.background};font-family:${FONT};color:#1f2937;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef3ef;"><tr><td align="center" style="padding:28px 12px 36px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${COLORS.background};"><tr><td align="center" style="padding:28px 12px 36px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border-radius:14px;">
 <tr><td style="padding:0;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;"><tr>${awning()}</tr></table></td></tr>
 <tr><td class="px" style="padding:30px 44px 0;"><img src="${SITE_URL}/images/new-logo.png" alt="${TERRA.siteName}" width="190" style="display:block;width:190px;height:auto;border:0;"></td></tr>
