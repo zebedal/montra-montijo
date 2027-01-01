@@ -10,9 +10,7 @@ export const metadata: Metadata = {
   title: "Negócios perto de mim no Montijo",
   description:
     "Veja no mapa os negócios do Montijo mais perto de si, por categoria e por distância.",
-  alternates: { canonical: "/perto-de-mim" },
-  // Em teste: retirar no lançamento e juntar a página ao sitemap.
-  robots: { index: false, follow: false }
+  alternates: { canonical: "/perto-de-mim" }
 };
 
 export default async function NearbyPage() {

@@ -16,21 +16,10 @@ import {
 
 const at = (latitude: number, longitude: number) => ({ latitude, longitude });
 
-test("o mapa fica escondido no site público, salvo se for ligado à mão", () => {
-  assert.equal(isNearbyMapEnabled({ VERCEL_ENV: "production" }), false);
-  assert.equal(isNearbyMapEnabled({ NODE_ENV: "production" }), false);
-  assert.equal(
-    isNearbyMapEnabled({ VERCEL_ENV: "preview", NODE_ENV: "production" }),
-    true
-  );
-  assert.equal(
-    isNearbyMapEnabled({ VERCEL_ENV: "production", NEARBY_MAP_ENABLED: "true" }),
-    true
-  );
-  assert.equal(
-    isNearbyMapEnabled({ VERCEL_ENV: "preview", NEARBY_MAP_ENABLED: "false" }),
-    false
-  );
+test("o mapa está aberto ao público e só se esconde quando se pede", () => {
+  assert.equal(isNearbyMapEnabled({}), true);
+  assert.equal(isNearbyMapEnabled({ NEARBY_MAP_ENABLED: "true" }), true);
+  assert.equal(isNearbyMapEnabled({ NEARBY_MAP_ENABLED: "false" }), false);
 });
 
 test("a distância é calculada em metros", () => {
