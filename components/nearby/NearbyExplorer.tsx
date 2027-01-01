@@ -50,17 +50,17 @@ type LocationStatus =
   | "unavailable";
 
 const statusMessages: Record<LocationStatus, string> = {
-  idle: "Distâncias a partir do centro do Montijo, ou do local para onde arrastar o pin azul.",
+  idle: "Por agora, as distâncias contam a partir do centro do Montijo.",
   locating: "A procurar a sua localização…",
   located:
-    "Distâncias a partir do local onde está, em linha reta. Se o pin azul não estiver no sítio certo, arraste-o.",
-  moved: "Distâncias a partir do pin azul, em linha reta.",
+    "Distâncias em linha reta, a partir de onde está. O pin azul não está no sítio certo? Arraste-o.",
+  moved: "Distâncias em linha reta, a partir do pin azul.",
   outside:
-    "Está longe do Montijo. Mostramos as distâncias a partir do centro da cidade.",
+    "Está longe do Montijo, por isso as distâncias contam a partir do centro da cidade.",
   denied:
-    "O acesso à localização está bloqueado. Pode permiti-lo nas definições do browser. Até lá, as distâncias são a partir do centro do Montijo.",
+    "O browser não tem acesso à sua localização. Pode permiti-lo nas definições ou arrastar o pin azul para o sítio onde está.",
   unavailable:
-    "Não conseguimos saber onde está. As distâncias são a partir do centro do Montijo."
+    "Não conseguimos saber onde está. Arraste o pin azul para o sítio certo."
 };
 
 function getOriginLabel(status: LocationStatus) {
@@ -364,7 +364,7 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
           className="mt-2 text-sm text-muted-foreground sm:mt-0"
         >
           {statusMessages[status]}
-          {status === "idle" && " A sua localização não fica guardada."}
+          {status === "idle" && " Não guardamos a sua localização."}
         </p>
       </div>
 
