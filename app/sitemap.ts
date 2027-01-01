@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { BUSINESSES_PER_PAGE } from "@/lib/queries/getPublicBusinesses";
+import { NEIGHBOURS } from "@/lib/neighbours";
 import { getSiteUrl } from "@/lib/site-url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -91,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchAllRows((from, to) =>
       supabaseAdmin
         .from("businesses")
-        .select("slug, updated_at, created_at")
+        .select("slug, city, updated_at, created_at")
         .eq("is_visible", true)
         .not("slug", "is", null)
         .order("id")
@@ -145,6 +146,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7
     }));
 
+  const neighbourPages: MetadataRoute.Sitemap = NEIGHBOURS.filter(
+    ({ localities }) =>
+      businessesResult.data.some(({ city }) => localities.includes(city))
+  ).map(({ slug }) => ({
+    url: `${siteUrl}/concelhos/${slug}`,
+    changeFrequency: "weekly",
+    priority: 0.8
+  }));
+
   const totalBusinesses = businessesResult.data.length;
 
   const totalBusinessPages = Math.ceil(totalBusinesses / BUSINESSES_PER_PAGE);
@@ -174,6 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...neighbourPages,
     ...businessPaginationPages,
     ...sectorPages,
     ...categoryPages,

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 import { THEME } from "@/terra/theme";
 
@@ -8,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Montra",
 
     description:
-      `Descubra empresas, serviços e comércio local do concelho ${TERRA.of}.`,
+      `Descubra empresas, serviços e comércio local ${OF_COVERED_AREA}.`,
 
     start_url: "/",
 

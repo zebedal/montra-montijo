@@ -81,12 +81,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const siteUrl = getSiteUrl();
 
-  const title = getLocalTitle(business.name);
+  const title = getLocalTitle(business.name, business.city);
 
   const description = getBusinessDescription({
     businessName: business.name,
     categoryName: business.category?.name,
-    description: business.description
+    description: business.description,
+    locality: business.city
   });
 
   const canonical = `${siteUrl}/negocio/${business.slug}`;

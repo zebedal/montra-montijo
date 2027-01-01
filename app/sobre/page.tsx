@@ -5,6 +5,7 @@ import { ArrowRight, Building2, HeartHandshake, MapPin } from "lucide-react";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { Button } from "@/components/ui/button";
+import { OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ export default function AboutPage() {
     <InstitutionalPage
       eyebrow="Conheça o projeto"
       title={`Sobre a ${TERRA.siteName}`}
-      description={`Uma plataforma criada para facilitar a descoberta e a divulgação dos negócios locais do concelho ${TERRA.of}.`}
+      description={`Uma plataforma criada para facilitar a descoberta e a divulgação dos negócios locais ${OF_COVERED_AREA}.`}
     >
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
@@ -51,7 +52,7 @@ export default function AboutPage() {
 
         <p className="text-muted-foreground">
           A {TERRA.siteName} é um diretório digital dedicado às empresas,
-          estabelecimentos, profissionais e serviços do concelho {TERRA.of}. A
+          estabelecimentos, profissionais e serviços {OF_COVERED_AREA}. A
           plataforma permite pesquisar negócios por nome, categoria ou serviço e
           consultar informação útil como contactos, localização, horários,
           fotografias e redes sociais.

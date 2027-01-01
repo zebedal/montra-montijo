@@ -1,11 +1,22 @@
+import { NEIGHBOURS } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
-export const BUSINESS_LOCALITIES = TERRA.localities;
+/** As do concelho primeiro, e depois as dos concelhos vizinhos. */
+export const BUSINESS_LOCALITIES: readonly string[] = [
+  ...TERRA.localities,
+  ...NEIGHBOURS.flatMap(({ localities }) => localities)
+];
+
+/** Para escolher a freguesia com o nome do concelho por cima. */
+export const LOCALITY_GROUPS = [
+  { name: TERRA.name, localities: TERRA.localities as readonly string[] },
+  ...NEIGHBOURS.map(({ name, localities }) => ({ name, localities }))
+];
 
 export type BusinessLocality = (typeof BUSINESS_LOCALITIES)[number];
 
-export function isBusinessLocality(value: string): value is BusinessLocality {
-  return BUSINESS_LOCALITIES.some((locality) => locality === value);
+export function isBusinessLocality(value: string): boolean {
+  return BUSINESS_LOCALITIES.includes(value);
 }
 
 /** Nomes antigos ainda guardados em alguns negócios. */

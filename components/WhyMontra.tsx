@@ -19,7 +19,7 @@ const benefits = [
   {
     title: "Negócios da região",
     description:
-      "Empresas, lojas e serviços do concelho reunidos num só lugar.",
+      "Empresas, lojas e serviços da região reunidos num só lugar.",
     icon: Building2
   },
   {

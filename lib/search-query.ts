@@ -1,3 +1,4 @@
+import { getNeighbourInQuery, type Neighbour } from "@/lib/neighbours";
 import { normalizeSearchValue } from "@/lib/search-suggestions";
 import { TERRA } from "@/lib/terra";
 
@@ -106,4 +107,37 @@ export async function searchQueryVariants<Row extends SearchRow>(
   }
 
   return [...rows.values()];
+}
+
+/**
+ * «restaurantes em Alcochete» dá «restaurantes» e o concelho vizinho.
+ * Só com o nome da terra, `rest` fica vazio.
+ */
+export function splitNeighbourQuery(query: string): {
+  neighbour?: Neighbour;
+  rest: string;
+} {
+  const neighbour = getNeighbourInQuery(query);
+  if (!neighbour) return { rest: query.trim() };
+
+  const places = [neighbour.name, ...neighbour.localities];
+  let rest = query;
+  for (const place of places) rest = removePlaceName(rest, place);
+
+  return { neighbour, rest: getNeighbourInQuery(rest) ? "" : rest };
+}
+
+/** Primeiro quem tem morada lá e depois quem lá presta serviços; o resto sai. */
+export function keepInNeighbour<Row extends { id: string; city: string | null }>(
+  rows: Row[],
+  neighbour: Neighbour,
+  servingIds: ReadonlySet<string>
+): Row[] {
+  const isLocated = (row: Row) =>
+    row.city !== null && neighbour.localities.includes(row.city);
+
+  return [
+    ...rows.filter(isLocated),
+    ...rows.filter((row) => !isLocated(row) && servingIds.has(row.id))
+  ];
 }

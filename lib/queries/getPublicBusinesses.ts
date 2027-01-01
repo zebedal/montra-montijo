@@ -33,6 +33,8 @@ const BUSINESS_COLUMNS = `
 type GetPublicBusinessesOptions = {
   page?: number;
   limit?: number;
+  /** Condições do Supabase, separadas por vírgulas: basta cumprir uma. */
+  where?: string;
 };
 
 export type GetPublicBusinessesResult = {
@@ -84,7 +86,8 @@ function normalizeCategory(
 
 export async function getPublicBusinesses({
   page = 1,
-  limit = BUSINESSES_PER_PAGE
+  limit = BUSINESSES_PER_PAGE,
+  where
 }: GetPublicBusinessesOptions = {}): Promise<GetPublicBusinessesResult> {
   const supabase = await createClient();
   const adminPreviewUserId = await getAdminPreviewUserId();
@@ -96,21 +99,35 @@ export async function getPublicBusinesses({
     ? `is_visible.eq.true,user_id.eq.${adminPreviewUserId}`
     : "is_visible.eq.true";
 
+  let paidQuery = supabase
+    .from("businesses")
+    .select(BUSINESS_COLUMNS)
+    .or(visibilityFilter)
+    .in("plan", ["featured", "premium"]);
+  let freeCountQuery = supabase
+    .from("businesses")
+    .select("id", { count: "exact", head: true })
+    .or(visibilityFilter)
+    .eq("plan", "free");
+  let freeQuery = supabase
+    .from("businesses")
+    .select(BUSINESS_COLUMNS)
+    .or(visibilityFilter)
+    .eq("plan", "free");
+
+  if (where) {
+    paidQuery = paidQuery.or(where);
+    freeCountQuery = freeCountQuery.or(where);
+    freeQuery = freeQuery.or(where);
+  }
+
   // Ordenar tudo por `plan` punha o Destaque depois do Gratuito (ordem
   // alfabética). Os planos pagos são por isso pedidos à parte.
   const [paidResult, freeCountResult] = await Promise.all([
-    supabase
-      .from("businesses")
-      .select(BUSINESS_COLUMNS)
-      .or(visibilityFilter)
-      .in("plan", ["featured", "premium"])
+    paidQuery
       .order("plan", { ascending: false })
       .order("created_at", { ascending: false }),
-    supabase
-      .from("businesses")
-      .select("id", { count: "exact", head: true })
-      .or(visibilityFilter)
-      .eq("plan", "free")
+    freeCountQuery
   ]);
 
   const paidRows = (paidResult.data ?? []) as BusinessRow[];
@@ -123,11 +140,7 @@ export async function getPublicBusinesses({
 
   const freeResult =
     freeLimit > 0 && freeFrom < freeCount
-      ? await supabase
-          .from("businesses")
-          .select(BUSINESS_COLUMNS)
-          .or(visibilityFilter)
-          .eq("plan", "free")
+      ? await freeQuery
           .order("created_at", { ascending: false })
           // Desempata os criados ao mesmo tempo, para não se repetirem entre páginas.
           .order("id")
