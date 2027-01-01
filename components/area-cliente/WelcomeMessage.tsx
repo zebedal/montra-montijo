@@ -72,7 +72,7 @@ export default function WelcomeMessage() {
         >
           <Link href="/search">
             <Search className="size-4" />
-            Ver se já tem página
+            Procurar página
           </Link>
         </Button>
 
