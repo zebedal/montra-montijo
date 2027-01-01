@@ -30,6 +30,13 @@
   --text-6xl: 3.75rem;
   --text-6xl--line-height: 1.05;
 
+  /* Fundo das fichas sem fotografia. */
+  --color-brand-placeholder: color-mix(
+    in srgb,
+    var(--color-brand-mint) 55%,
+    var(--color-brand-cream-soft)
+  );
+
   /* Semantic typography — preferred for new public-facing layouts. */
   --text-brand-label: 0.75rem;
   --text-brand-label--line-height: 1rem;

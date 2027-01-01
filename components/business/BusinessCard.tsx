@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { MapPin, Megaphone, Phone, Store } from "lucide-react";
+import { MapPin, Megaphone, Phone } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { BusinessSpecialtyChips } from "@/components/business/BusinessSpecialtyChips";
+import { BusinessImagePlaceholder } from "@/components/business/BusinessImagePlaceholder";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
 
 import type { BusinessSummary } from "@/types/business";
@@ -35,9 +36,10 @@ export default function BusinessCard({ business }: Props) {
                   className="object-cover"
                 />
               ) : (
-                <div className="flex h-full items-center justify-center">
-                  <Store className="h-8 w-8 text-muted-foreground" />
-                </div>
+                <BusinessImagePlaceholder
+                  categorySlug={business.category?.slug}
+                  size="sm"
+                />
               )}
             </div>
 

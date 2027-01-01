@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Building2, MapPin, Megaphone } from "lucide-react";
+import { MapPin, Megaphone } from "lucide-react";
 
 import FavoriteButton from "@/components/business/FavoriteButton";
 import { BusinessSpecialtyChips } from "@/components/business/BusinessSpecialtyChips";
 import { Badge } from "@/components/ui/badge";
+import { BusinessImagePlaceholder } from "@/components/business/BusinessImagePlaceholder";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
 
 import { getOpenLicensePhoto } from "@/lib/open-license-photos";
@@ -46,9 +47,7 @@ export default function BusinessHomeCard({
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center">
-              <Building2 className="h-12 w-12 text-muted-foreground/50" />
-            </div>
+            <BusinessImagePlaceholder categorySlug={business.category?.slug} />
           )}
 
           {openLicensePhoto && (
