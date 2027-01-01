@@ -101,12 +101,13 @@ test("não repete a mesma conta nas etiquetas", () => {
   ]);
 });
 
-test("as publicações sem negócio têm fotografia, ou eventos com a fonte", () => {
+test("as publicações sem negócio têm fotografia, ou eventos com imagem e fonte", () => {
   for (const item of SOCIAL_POSTS) {
     assert.ok(getInstagramTags(item).length <= 20, item.id);
     if (item.business) continue;
 
     const { photo, events, source } = item.image;
     assert.ok(events ? events.length > 0 && source : photo, item.id);
+    for (const event of events ?? []) assert.match(event.image, /^https:/, item.id);
   }
 });

@@ -16,13 +16,15 @@ const escape = (text) =>
 const MEDIA_URL =
   "https://tegalhhmnwqidjupgpgo.supabase.co/storage/v1/object/public/business-media";
 
-/** Fotografia ou logótipo que o dono pôs na ficha. */
-async function media(path) {
-  const response = await fetch(`${MEDIA_URL}/${path}`);
-  if (!response.ok) throw new Error(`Imagem em falta (${response.status}): ${path}`);
+async function download(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Imagem em falta (${response.status}): ${url}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   return `data:${response.headers.get("content-type")};base64,${bytes.toString("base64")}`;
 }
+
+/** Fotografia ou logótipo que o dono pôs na ficha. */
+const media = (path) => download(`${MEDIA_URL}/${path}`);
 
 const awning = Array.from(
   { length: 9 },
@@ -36,6 +38,12 @@ async function html({ business, image }) {
     : business
       ? await media(image.photo)
       : local(image.photo);
+  const events = await Promise.all(
+    (image.events ?? []).map(async (event) => ({
+      ...event,
+      image: await download(event.image)
+    }))
+  );
   const logo = image.logo ? await media(image.logo) : null;
 
   return `<!doctype html><meta charset=utf8><style>
@@ -63,14 +71,16 @@ footer img{height:88px}
 .left h1,.left .credit{left:572px}
 .left .credit{padding-left:14px}
 .agenda{background:#0a7a3b}
-.agenda h1{top:130px;height:270px;color:#fff;font-size:112px}
-.events{position:absolute;left:56px;right:56px;top:424px;height:700px;padding:0;display:flex;flex-direction:column;gap:28px}
-.events li{flex:1;display:flex;background:#fff;list-style:none}
-.events time{width:250px;flex:none;background:#151515;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:42px}
-.events time b{font:800 62px/1.1 A;letter-spacing:-.03em}
-.events div{padding:0 36px;display:flex;flex-direction:column;justify-content:center;gap:14px}
-.events div b{font:800 54px/1.06 A;letter-spacing:-.025em}
-.source{position:absolute;left:56px;top:1148px;color:#fff;font-size:28px}
+.agenda h1{top:112px;height:92px;color:#fff;font-size:80px;white-space:nowrap}
+.events{position:absolute;left:56px;right:56px;top:216px;height:930px;padding:0;display:flex;flex-direction:column;gap:24px}
+.events li{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;list-style:none}
+.events figure{flex:1;min-height:0;margin:0;background-size:cover}
+.events section{height:170px;flex:none;display:flex}
+.events time{width:206px;flex:none;background:#151515;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:36px;line-height:1.15}
+.events time b{font:800 48px/1.1 A;letter-spacing:-.03em}
+.events section div{padding:0 28px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:26px;line-height:1.2;text-wrap:balance}
+.events section div b{font:800 40px/1.08 A;letter-spacing:-.025em}
+.source{position:absolute;left:56px;top:1161px;color:#fff;font-size:26px}
 .agenda footer{background:#151515}
 </style>
 <body class="${image.events ? "agenda" : image.screen ? `screen ${image.screenSide ?? ""}` : ""}">
@@ -78,7 +88,7 @@ ${image.events ? "" : "<div class=photo></div>"}<div class=awning>${awning}</div
 ${image.credit ? `<div class=credit>${escape(image.credit)}</div>` : ""}
 ${business ? `<div class=sign>${logo ? `<img src="${logo}">` : ""}<div><b>${escape(business.name)}</b><span>${escape(image.place)}</span></div></div>` : ""}
 ${image.screen ? `<div class=phone style="background-image:url(${local(image.screen)})"></div>` : ""}
-${image.events ? `<ul class=events>${image.events.map(({ day, time, title, place }) => `<li><time><b>${escape(day)}</b>${escape(time)}</time><div><b>${escape(title)}</b><span>${escape(place)}</span></div></li>`).join("")}</ul><div class=source>Fonte: ${escape(image.source)}</div>` : ""}
+${image.events ? `<ul class=events>${events.map((event) => `<li><figure style="background-image:url(${event.image});background-position:${event.position ?? "center"}"></figure><section><time><b>${escape(event.day)}</b>${escape(event.time)}</time><div><b>${escape(event.title)}</b><span>${escape(event.place)}</span></div></section></li>`).join("")}</ul><div class=source>Informação e imagens: ${escape(image.source)}</div>` : ""}
 <h1><span>${escape(image.headline)}</span></h1>
 <footer><div>${business ? "Descubra mais negócios do Montijo" : image.events ? "Veja a agenda completa em" : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
 }
@@ -103,7 +113,7 @@ for (const post of posts) {
       while (tooBig(element)) element.style.fontSize = `${--size}px`;
     };
     fit(".sign b", (name) => name.offsetWidth > 750);
-    fit("h1", (title) => title.firstChild.offsetHeight > title.clientHeight);
+    fit("h1", (title) => title.firstChild.offsetHeight > title.clientHeight || title.scrollWidth > title.clientWidth);
   });
   await page.screenshot({ path: output(post.id).pathname, type: "jpeg", quality: 88 });
   console.log(`public/social/posts/${post.id}.jpg`);
