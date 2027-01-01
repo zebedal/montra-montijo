@@ -180,8 +180,8 @@ export default function TermsPage() {
           </h2>
 
           <p className="text-muted-foreground">
-            Fazer um pedido é grátis e não obriga a contratar ninguém. A Montra
-            Montijo envia-o aos negócios desse serviço, mas não garante respostas
+            Fazer um pedido é grátis e não obriga a contratar ninguém. A {TERRA.siteName}{" "}
+            envia-o aos negócios desse serviço, mas não garante respostas
             nem avalia os negócios. O preço, o trabalho e o pagamento são
             combinados diretamente entre quem pede e o negócio.
           </p>

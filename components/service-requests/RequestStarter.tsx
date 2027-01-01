@@ -15,6 +15,7 @@ import {
   suggestServices,
   type RequestService
 } from "@/lib/service-request";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   /** Só os que já têm quem receba pedidos. */
@@ -55,7 +56,7 @@ export default function RequestStarter({ services }: Props) {
             Precisa de alguém para um serviço?
           </h2>
           <p className="mt-2 max-w-xl text-brand-ink/75">
-            Diga-nos do que precisa. Enviamos o pedido a negócios do Montijo que
+            Diga-nos do que precisa. Enviamos o pedido a negócios {TERRA.of} que
             o podem ajudar, e são eles que o contactam.
           </p>
           <ul

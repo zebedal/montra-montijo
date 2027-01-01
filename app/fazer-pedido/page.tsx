@@ -10,12 +10,13 @@ import {
   areServiceRequestsEnabled,
   isServiceRequestTest
 } from "@/lib/service-request";
+import { TERRA } from "@/lib/terra";
 
 export const dynamic = "force-dynamic";
 
-const title = "Precisa de um serviço no Montijo? Faça um pedido";
+const title = `Precisa de um serviço ${TERRA.in}? Faça um pedido`;
 const description =
-  "Precisa de um canalizador, eletricista ou pintor no Montijo? Diga-nos do que precisa e enviamos o pedido a negócios do concelho, que falam consigo. É grátis e sem criar conta.";
+  `Precisa de um canalizador, eletricista ou pintor ${TERRA.in}? Diga-nos do que precisa e enviamos o pedido a negócios do concelho, que falam consigo. É grátis e sem criar conta.`;
 
 export const metadata: Metadata = {
   title,
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     url: "/fazer-pedido",
     type: "website",
     locale: "pt_PT",
-    siteName: "Montra Montijo",
+    siteName: TERRA.siteName,
     images: ["/images/default-og-image.jpg"]
   }
 };

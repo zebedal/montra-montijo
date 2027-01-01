@@ -3,6 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 
 import PageContainer from "@/components/PageContainer";
 import { Button } from "@/components/ui/button";
+import { TERRA } from "@/lib/terra";
 
 const STEPS = [
   {
@@ -11,7 +12,7 @@ const STEPS = [
   },
   {
     title: "Segue para os negócios",
-    text: "O pedido chega aos negócios do Montijo que fazem esse serviço."
+    text: `O pedido chega aos negócios ${TERRA.of} que fazem esse serviço.`
   },
   {
     title: "Quem puder ajudar fala consigo",

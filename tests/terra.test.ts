@@ -12,6 +12,7 @@ const TOWN_FILES = [
   "app/negocios/page.tsx",
   "app/page.tsx",
   "components/WhyMontra.tsx",
+  "components/service-requests/RequestHero.tsx",
   "lib/approved-listing-invitations.ts",
   "lib/montra-email.ts",
   "lib/open-license-photos.ts",
