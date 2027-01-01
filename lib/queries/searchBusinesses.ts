@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getPublicStorageUrl } from "@/lib/helpers";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { compareSearchResults } from "@/lib/business-listing";
+import { searchQueryVariants } from "@/lib/search-query";
 import type { BusinessPlan } from "@/lib/business-plan";
 
 const SEARCH_MAX_RESULTS = 100;
@@ -69,20 +70,28 @@ export async function searchBusinesses(
   const supabase = await createClient();
   const adminPreviewUserId = await getAdminPreviewUserId();
 
-  const { data, error } = await supabase.rpc("search_businesses", {
-    p_query: normalizedQuery,
-    // A função SQL só dá prioridade ao Premium: pedimos o máximo que ela
-    // devolve e ordenamos aqui, para o Destaque também desempatar.
-    p_limit: SEARCH_MAX_RESULTS,
-    p_offset: 0
-  });
+  let rows: SearchBusinessRow[];
 
-  if (error) {
+  try {
+    rows = await searchQueryVariants(normalizedQuery, async (variant) => {
+      const { data, error } = await supabase.rpc("search_businesses", {
+        p_query: variant,
+        // A função SQL só dá prioridade ao Premium: pedimos o máximo que ela
+        // devolve e ordenamos aqui, para o Destaque também desempatar.
+        p_limit: SEARCH_MAX_RESULTS,
+        p_offset: 0
+      });
+
+      if (error) throw error;
+
+      return (data ?? []) as SearchBusinessRow[];
+    });
+  } catch (error) {
     console.error("Erro ao pesquisar negócios:", error);
     return [];
   }
 
-  const rows = ((data ?? []) as SearchBusinessRow[]).sort(compareSearchResults);
+  rows.sort(compareSearchResults);
 
   if (rows.length === 0) {
     return [];

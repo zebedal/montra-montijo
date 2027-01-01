@@ -1,5 +1,6 @@
 import type { OpeningHourEntry } from "@/lib/business-opening-status";
 import type { BusinessPlan } from "@/lib/business-plan";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 import {
   belongsOnNearbyMap,
   hasValidCoordinates,
@@ -33,24 +34,28 @@ type BusinessRow = {
 /** Devolve `null` se a leitura falhar, para não parecer que não há negócios. */
 export async function getNearbyBusinesses(): Promise<NearbyBusiness[] | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("businesses")
-    .select(
-      `id, name, slug, description, plan, street, number, latitude, longitude, is_24_hours,
+  const { data, error } = await fetchAllRows((from, to) =>
+    supabase
+      .from("businesses")
+      .select(
+        `id, name, slug, description, plan, street, number, latitude, longitude, is_24_hours,
       hours:business_hours (day, open_time, close_time, is_closed),
       specialties:business_specialties (specialty:specialties (name)),
       category:categories (name, slug, search_terms, sector:business_sectors (name, slug, position))`
-    )
-    .eq("is_visible", true)
-    .not("latitude", "is", null)
-    .not("longitude", "is", null);
+      )
+      .eq("is_visible", true)
+      .not("latitude", "is", null)
+      .not("longitude", "is", null)
+      .order("id")
+      .range(from, to)
+  );
 
   if (error) {
     console.error("Erro ao obter os negócios do mapa:", error);
     return null;
   }
 
-  return ((data ?? []) as unknown as BusinessRow[]).flatMap((row) => {
+  return (data as unknown as BusinessRow[]).flatMap((row) => {
     if (
       !hasValidCoordinates(row) ||
       !row.category?.sector ||

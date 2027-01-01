@@ -9,6 +9,7 @@ import { ArrowRight, CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
+import { getEventPeriod } from "@/lib/events/event-period";
 import type { PublicEvent } from "@/lib/queries/getUpcomingEvents";
 
 type Props = {
@@ -29,6 +30,7 @@ function getRelevantCategories(categories: string[]) {
 export default function EventCard({ event }: Props) {
   const categories = getRelevantCategories(event.categories);
   const reduceMotion = useReducedMotion();
+  const period = getEventPeriod(event.eventDate, event.eventEndDate);
 
   return (
     <motion.article
@@ -89,6 +91,10 @@ export default function EventCard({ event }: Props) {
         <h2 className="mt-4 line-clamp-2 text-xl font-semibold tracking-tight">
           {event.title}
         </h2>
+
+        {period && (
+          <p className="mt-2 text-sm text-muted-foreground">{period}</p>
+        )}
 
         {/* <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
           <CalendarDays className="mt-0.5 h-4 w-4 shrink-0" />

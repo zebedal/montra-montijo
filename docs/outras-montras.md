@@ -15,6 +15,25 @@ Para uma alteração chegar às outras montras sem trabalho a mais:
 
 Não escrevas neste repositório, que é público, nada sobre os planos ou os dados das outras montras.
 
+## Falhas no código comum
+
+Uma falha corrige-se uma só vez, aqui, e chega às outras montras pela sincronização. O que é só de uma terra (textos, negócios, contas) resolve-se nessa terra e não passa por aqui.
+
+**Quem encontra a falha** noutra montra não a corrige lá. Abre um issue **no repositório dessa montra**, com a etiqueta `codigo-comum`, e escreve o que acontece, como repetir e em que ficheiro. Nunca o abras aqui: este repositório é público e um issue pode revelar uma falha de segurança antes de estar corrigida. Pela mesma razão, se o repositório da montra também for público, as falhas de segurança vêm por mensagem entre os projetos e não por issue.
+
+**Se for urgente**, a montra corrige logo no seu lado e escreve no issue o que mudou, com o endereço do pull request. Assim a correção daqui pode seguir o mesmo caminho e a sincronização não traz um conflito inesperado.
+
+**Aqui**, uma tarefa agendada do projeto da Montra Montijo lê esses issues nos dias úteis de manhã. Para cada um:
+
+1. Confirma que a falha existe no `main` daqui. Se só existir na outra montra, não é código comum e fica lá.
+2. Corrige com um teste que falhe sem a correção, e publica em `develop` e `main`.
+3. Escreve no pull request «Falha comum n.º X, de AAAA-MM-DD» (o número e a data do issue), sem dizer de que montra veio. Serve para não a corrigir duas vezes.
+4. Se for urgente, avisa as montras para sincronizarem já. Se não for, chega-lhes na sincronização semanal.
+
+**A montra** recebe a correção na sincronização seguinte, confirma que ficou resolvida e fecha o issue.
+
+Cada projeto de uma montra precisa de uma tarefa agendada que faça a sincronização todas as semanas, à segunda-feira. Sem ela, as correções ficam à espera de alguém se lembrar.
+
 ## O que é próprio de cada terra
 
 Nunca passa do Montijo para outra montra:
@@ -33,6 +52,8 @@ Nunca passa do Montijo para outra montra:
 | Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress, Meta e Cloudflare |
 
 As regras e os desenhos das publicações são iguais em todas as montras: os temas, a ordem, as imagens dos eventos e a identificação dos envolvidos (`docs/redes-sociais.md`, `lib/social/post.ts`, `lib/social/meta.ts` e `scripts/social/render-images.mjs`). O que muda é o conteúdo de `lib/social/posts.ts`, as fotografias e os dados de `lib/terra.ts`, incluindo a cor, a frase e a pasta das fotografias. Cada montra tem a sua app e o seu token da Meta, e cada publicação precisa de aprovação para essa terra.
+
+O limite de negócios gratuitos por conta é igual em todas as montras. Está em `lib/free-business-limit.ts`, os textos do site leem-no de lá e não precisa de migração nem de variáveis. Cada montra só tem de confirmar que `ADMIN_USER_ID` está preenchido, porque a conta da Montra fica fora do limite.
 
 Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade aberta no Montijo não fica aberta nas outras por causa disso. Atenção aos que já vêm ligados por omissão, como `NEARBY_MAP_ENABLED`.
 
@@ -88,5 +109,6 @@ git merge --no-ff --no-commit montijo/main
 5. Passa as migrações novas para a base de dados da montra, sem os dados do Montijo. Não as apliques sem autorização.
 6. Corre os testes, o lint e a verificação de tipos.
 7. Integra com um **merge commit**. Com squash ou rebase, o Git esquece o que já entrou e repete os conflitos na vez seguinte.
+8. Fecha os issues com a etiqueta `codigo-comum` que ficaram resolvidos.
 
 Se uma novidade não servir à terra, desfá-la dentro do próprio merge e escreve o motivo na mensagem. O Git não a volta a trazer.

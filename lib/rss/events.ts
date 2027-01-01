@@ -1,5 +1,8 @@
 import { XMLParser } from "fast-xml-parser";
 import { decode } from "he";
+
+import { findEventEndDate } from "@/lib/rss/event-end-date";
+
 const MONTIJO_EVENTS_RSS_URL = "https://www.mun-montijo.pt/rss-eventos.rss";
 
 type RssEventItem = {
@@ -24,6 +27,8 @@ export type MontijoRssEvent = {
   descriptionHtml: string;
   descriptionText: string;
   eventDate: string;
+  /** Último dia do evento; igual a `eventDate` nos eventos de um só dia. */
+  eventEndDate: string;
   categories: string[];
   imageUrl: string | null;
   sourceUrl: string;
@@ -146,12 +151,16 @@ export function parseMontijoEvents(xml: string): MontijoRssEvent[] {
       return [];
     }
 
+    const descriptionText = htmlToPlainText(descriptionHtml);
+    const eventDate = parsedDate.toISOString();
+
     return [
       {
         title: decode(title),
         descriptionHtml,
-        descriptionText: htmlToPlainText(descriptionHtml),
-        eventDate: parsedDate.toISOString(),
+        descriptionText,
+        eventDate,
+        eventEndDate: findEventEndDate(descriptionText, eventDate),
         categories: normalizeCategories(item.category).map((category) =>
           decode(category)
         ),

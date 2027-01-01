@@ -64,6 +64,7 @@ export function buildEventRows({
         ? `${event.descriptionText.slice(0, MAX_DESCRIPTION_LENGTH).trimEnd()}...`
         : event.descriptionText,
     event_date: event.eventDate,
+    event_end_date: event.eventEndDate,
     categories: event.categories,
     image_url: event.imageUrl,
     source_url: event.sourceUrl,

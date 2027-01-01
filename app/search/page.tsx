@@ -11,6 +11,7 @@ import {
   searchBusinesses,
   type SearchBusinessResult
 } from "@/lib/queries/searchBusinesses";
+import { removePlaceName } from "@/lib/search-query";
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
 import { TERRA } from "@/lib/terra";
@@ -126,6 +127,7 @@ export default async function SearchPage({ searchParams }: Props) {
       })
     : [];
 
+  const highlightQuery = removePlaceName(query);
   const matchedCategory = getMatchedCategory(results);
 
   return (
@@ -267,20 +269,20 @@ export default async function SearchPage({ searchParams }: Props) {
                     <p className="text-xs font-medium uppercase tracking-wide text-primary">
                       <HighlightText
                         text={business.category.name}
-                        query={query}
+                        query={highlightQuery}
                       />
                     </p>
                   )}
 
                   <h3 className="mt-1 line-clamp-1 text-lg font-semibold transition-colors group-hover:text-primary">
-                    <HighlightText text={business.name} query={query} />
+                    <HighlightText text={business.name} query={highlightQuery} />
                   </h3>
 
                   {business.description && (
                     <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
                       <HighlightText
                         text={business.description}
-                        query={query}
+                        query={highlightQuery}
                       />
                     </p>
                   )}
@@ -289,7 +291,7 @@ export default async function SearchPage({ searchParams }: Props) {
                     <div className="mt-4 flex items-center gap-1.5 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4 shrink-0" />
 
-                      <HighlightText text={business.city} query={query} />
+                      <HighlightText text={business.city} query={highlightQuery} />
                     </div>
                   )}
                 </div>

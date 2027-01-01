@@ -16,7 +16,7 @@ As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma b
 | `categories` | Categorias; `slug` único | `id`, `name`\*, `slug`\*, `icon`, `search_terms`\* (lista), `schema_org_type`, `sector_id`, `created_at` |
 | `profiles` | Dados do utilizador; `id` é o id da conta | `id`, `email`, `full_name`, `phone`, `alternative_email`, `welcome_email_sent_at`, `created_at` |
 | `favorites` | Favoritos; um por utilizador e negócio | `id`, `user_id`\*, `business_id`\*, `created_at` |
-| `events` | Agenda; `slug` e `source_guid` únicos | `id`, `title`\*, `slug`\*, `description_html`, `description_text`, `event_date`\*, `categories`\* (lista), `image_url`, `source_url`\*, `source_guid`\*, `source_name`\*, `created_at`, `updated_at` |
+| `events` | Agenda; `slug` e `source_guid` únicos | `id`, `title`\*, `slug`\*, `description_html`, `description_text`, `event_date`\*, `event_end_date`\* (último dia; igual a `event_date` se for só um), `categories`\* (lista), `image_url`, `source_url`\*, `source_guid`\*, `source_name`\*, `created_at`, `updated_at` |
 | `business_events` | Visitas e cliques, para as estatísticas (não é a agenda) | `id`, `business_id`\*, `event_type`\*, `metadata`\* (jsonb), `created_at` |
 | `business_hours` | Horários; únicos por negócio, dia e período | `id`, `business_id`\*, `day`\*, `open_time`, `close_time`, `is_closed`, `period_order`\* |
 | `business_images` | Galeria; `url` guarda o caminho do ficheiro | `id`, `business_id`\*, `url`\*, `position`, `created_at` |
@@ -41,7 +41,7 @@ Todas as tabelas do esquema `public` têm RLS ativa. O servidor, com a service r
 | `business_events` | Cada dono consulta os dos seus negócios |
 | `transactional_email_deliveries`, `stripe_events`, `subscriptions`, `customer_invoices` | Nenhum: só o servidor |
 
-Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
+Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O endereço da página (`slug`), o plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
 
 Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_path` têm de estar na pasta `businesses/<id do negócio>/`. No Storage, cada utilizador só carrega ficheiros para os seus negócios ou para rascunhos, e só apaga os seus. `business_draft_images.path` tem de estar em `drafts/<id do rascunho>/`. O bucket `business-media` só aceita WebP, JPEG e PNG até 5 MB, e a lista de ficheiros não é pública (as imagens abrem na mesma pelo endereço).
 
@@ -80,8 +80,9 @@ As colunas e as regras completas estão nos ficheiros SQL.
 
 ## Funções e ficheiros
 
-- **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`.
+- **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`. O site chama-a com o texto sem o nome da terra e também no singular: ver `lib/search-query.ts`.
 - **`handle_new_user()`**: cria a linha em `profiles` quando nasce uma conta.
+- **`set_event_end_date()`**: põe `event_end_date` igual a `event_date` quando falta ou é anterior.
 - **`set_updated_at()`**: atualiza `updated_at` em `business_claims`.
 - **`business-media`** (Storage, leitura pública): logótipos, galerias, campanhas e imagens temporárias.
 - **`category-hero`** (Storage, leitura pública): imagens das categorias, com o nome `<slug>.webp`.
@@ -97,8 +98,12 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261231074600_remove_generic_stores_category`
 - `20261231132353_add_customer_invoices`
 - `20261231194639_harden_access_rules`
+- `20270101170137_slug_so_no_servidor`
+- `20270101170138_data_de_fim_dos_eventos`
 
 Em 01/01/2027, todas as migrações do repositório estavam em produção.
+
+`data_de_fim_dos_eventos` aplica-se **antes** de publicar o código, que sem ela não mostra eventos. O código anterior continua a funcionar com ela. Depois de publicar, corre `sync-montijo-events` para preencher as datas.
 
 Para uma alteração nova:
 
