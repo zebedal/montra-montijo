@@ -39,17 +39,6 @@ export const metadata: Metadata = {
 
   applicationName: "Montra Montijo",
 
-  keywords: [
-    "negócios no Montijo",
-    "empresas no Montijo",
-    "comércio local Montijo",
-    "serviços no Montijo",
-    "profissionais no Montijo",
-    "lojas no Montijo",
-    "restaurantes no Montijo",
-    "diretório de negócios Montijo"
-  ],
-
   authors: [
     {
       name: "Montra Montijo"
@@ -58,10 +47,6 @@ export const metadata: Metadata = {
 
   creator: "Montra Montijo",
   publisher: "Montra Montijo",
-
-  alternates: {
-    canonical: "/"
-  },
 
   openGraph: {
     type: "website",

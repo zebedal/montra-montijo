@@ -12,6 +12,8 @@ import CategoryBreadcrumb from "@/components/categorias/CategoryBreadcrumb";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { categoryIcons } from "@/lib/category-icons";
 import { getSectorImage } from "@/lib/sector-images";
+import { getLocalTitle } from "@/lib/local-title";
+import { getSectorSearchTitle } from "@/lib/search-titles";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
@@ -72,8 +74,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const categories = await getSectorCategories(sector.id);
 
-  const title = `${sector.name} no Montijo`;
-  const description = `${sector.description} Explore categorias e negócios locais no concelho do Montijo.`;
+  const title = getSectorSearchTitle(sector.slug, sector.name);
+  const description = `${sector.description} Veja os negócios do concelho do Montijo.`;
   const image = getSectorImage(sector.slug) ?? "/images/default-og-image.jpg";
 
   return {
@@ -127,7 +129,7 @@ export default async function SectorPage({ params }: Props) {
   return (
     <main>
       <CollectionPageJsonLd
-        name={`${sector.name} no Montijo`}
+        name={getSectorSearchTitle(sector.slug, sector.name)}
         description={sector.description}
         url={sectorUrl}
         items={categories.map((category) => ({
@@ -159,7 +161,7 @@ export default async function SectorPage({ params }: Props) {
                 Setor
               </p>
               <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-                {sector.name}
+                {getLocalTitle(sector.name)}
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">
                 {sector.description}

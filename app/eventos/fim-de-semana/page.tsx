@@ -20,12 +20,12 @@ import { formatWeekend, getWeekend } from "@/lib/weekend";
 // As datas dependem do dia em que a página é aberta.
 export const dynamic = "force-dynamic";
 
-const title = "O que fazer este fim de semana no Montijo";
+const title = "Eventos e festas este fim de semana no Montijo";
 const canonical = "/eventos/fim-de-semana";
 
 export function generateMetadata(): Metadata {
   const dates = formatWeekend(getWeekend(getLisbonDate()));
-  const description = `Eventos no Montijo este fim de semana (${dates}): concertos, teatro, festas e atividades para toda a família.`;
+  const description = `O que fazer no Montijo este fim de semana (${dates}): concertos, teatro, festas e atividades para toda a família.`;
 
   return {
     title,
@@ -92,7 +92,7 @@ export default async function WeekendEventsPage() {
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              Este fim de semana no Montijo
+              Eventos este fim de semana no Montijo
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">

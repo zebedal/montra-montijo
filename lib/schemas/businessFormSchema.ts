@@ -28,7 +28,7 @@ export const openingHourSchema = z
       context.addIssue({
         code: "custom",
         path: ["periods"],
-        message: "Adiciona pelo menos um período ou marca o dia como encerrado."
+        message: "Adicione pelo menos um período ou marque o dia como encerrado."
       });
       return;
     }
@@ -38,7 +38,7 @@ export const openingHourSchema = z
         context.addIssue({
           code: "custom",
           path: ["periods", index, "open"],
-          message: "Indica a hora de abertura."
+          message: "Indique a hora de abertura."
         });
       }
 
@@ -46,7 +46,7 @@ export const openingHourSchema = z
         context.addIssue({
           code: "custom",
           path: ["periods", index, "close"],
-          message: "Indica a hora de fecho."
+          message: "Indique a hora de fecho."
         });
       }
 
@@ -129,7 +129,7 @@ export const businessServiceSchema = z
       context.addIssue({
         code: "custom",
         path: ["price"],
-        message: "Indica um preço válido."
+        message: "Indique um preço válido."
       });
     }
   });
@@ -139,7 +139,7 @@ export const businessServiceSchema = z
  */
 export const businessSchema = z
   .object({
-    name: z.string().min(2, "Indica o nome do negócio."),
+    name: z.string().min(2, "Indique o nome do negócio."),
     // Campo honeypot usado apenas durante a criação. É opcional para manter
     // compatibilidade com edições e rascunhos criados antes de existir.
     contactFax: z.string().max(200).optional(),
@@ -147,7 +147,7 @@ export const businessSchema = z
     category_id: z.string().min(1, "Selecione uma categoria válida."),
     specialtyIds: z
       .array(z.string().uuid())
-      .max(4, "Seleciona no máximo 4 especialidades."),
+      .max(4, "Selecione no máximo 4 especialidades."),
 
     description: z
       .string()
@@ -178,10 +178,10 @@ export const businessSchema = z
     serviceAreas: z.array(z.enum(MARGEM_SUL_SERVICE_AREA_SLUGS)).max(9),
     images: z.array(z.string()),
     logo: z.string().optional(),
-    faqs: z.array(businessFaqSchema).max(5, "Podes adicionar até 5 perguntas."),
+    faqs: z.array(businessFaqSchema).max(5, "Pode adicionar até 5 perguntas."),
     services: z
       .array(businessServiceSchema)
-      .max(8, "Podes adicionar até 8 serviços."),
+      .max(8, "Pode adicionar até 8 serviços."),
     is24Hours: z.boolean(),
     openingHours: z.array(openingHourSchema).optional()
   })
@@ -193,7 +193,7 @@ export const businessSchema = z
         context.addIssue({
           code: "custom",
           path: ["whatsappPhone"],
-          message: "Indica um número de WhatsApp válido."
+          message: "Indique um número de WhatsApp válido."
         });
       }
     }
@@ -212,7 +212,7 @@ export const businessSchema = z
       context.addIssue({
         code: "custom",
         path: ["street"],
-        message: "Indica a rua."
+        message: "Indique a rua."
       });
     }
 
@@ -220,7 +220,7 @@ export const businessSchema = z
       context.addIssue({
         code: "custom",
         path: ["postalCode"],
-        message: "O código postal deve ter o formato XXXX-XXX"
+        message: "O código postal deve ter o formato XXXX-XXX."
       });
     }
   });

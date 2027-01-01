@@ -3,7 +3,7 @@ import CreateBusinessFlow from "@/components/business/CreateBusinessFlow";
 import { parsePaidBusinessPlan } from "@/lib/business-plan";
 
 export const metadata: Metadata = {
-  title: "Divulgue o seu negócio no comércio local do Montijo",
+  title: "Divulgue o seu negócio no Montijo, grátis",
 
   description:
     "Crie gratuitamente a página do seu negócio ou serviço na Montra Montijo e ganhe visibilidade junto de clientes locais.",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Divulgue o seu negócio no comércio local do Montijo",
+    title: "Divulgue o seu negócio no Montijo, grátis",
     description:
       "Crie gratuitamente a página do seu negócio ou serviço e aumente a sua visibilidade no Montijo.",
     url: "/criar-negocio",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Divulgue o seu negócio no comércio local do Montijo",
+    title: "Divulgue o seu negócio no Montijo, grátis",
     description:
       "Crie a página do seu negócio ou serviço e dê-lhe mais visibilidade no Montijo."
   },

@@ -68,7 +68,7 @@ export function ImagePickerBadge({
           <Image
             src={preview}
             className="w-24 h-24 object-cover rounded-md border"
-            alt="Preview"
+            alt="Pré-visualização"
             width={96}
             height={96}
           />

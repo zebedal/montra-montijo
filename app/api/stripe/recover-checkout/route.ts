@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json(
         {
-          error: "Não foi possível procurar o checkout."
+          error: "Não foi possível procurar o pagamento."
         },
         {
           status: 500
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     if (!checkout?.draft_id) {
       return NextResponse.json(
         {
-          error: "Checkout não encontrado."
+          error: "Pagamento não encontrado."
         },
         {
           status: 404
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json(
         {
-          error: "Não foi possível validar o checkout."
+          error: "Não foi possível validar o pagamento."
         },
         {
           status: 500
@@ -100,7 +100,7 @@ export async function POST(req: Request) {
     if (!draft) {
       return NextResponse.json(
         {
-          error: "Não tem autorização para recuperar este checkout."
+          error: "Não tem autorização para recuperar este pagamento."
         },
         {
           status: 403
@@ -136,7 +136,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json(
         {
-          error: "A sessão Stripe não corresponde ao checkout."
+          error: "A sessão Stripe não corresponde ao pagamento."
         },
         {
           status: 409
@@ -177,7 +177,7 @@ export async function POST(req: Request) {
         error:
           error instanceof Error
             ? error.message
-            : "Não foi possível recuperar o checkout."
+            : "Não foi possível recuperar o pagamento."
       },
       {
         status: 500

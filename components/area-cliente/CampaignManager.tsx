@@ -213,7 +213,7 @@ export function CampaignManager({
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               As campanhas estão disponíveis para negócios com uma subscrição
               ativa do Plano Premium. Este plano permite promover ofertas,
-              eventos e novidades na homepage e na página do negócio.
+              eventos e novidades na página inicial e na página do negócio.
             </p>
             <ol className="mx-auto mt-6 max-w-md space-y-2 text-left text-sm text-muted-foreground">
               <li>

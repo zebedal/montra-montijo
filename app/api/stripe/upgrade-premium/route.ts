@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (!business) return NextResponse.json({ error: "Negócio não encontrado." }, { status: 404 });
   if (business.plan !== "featured" || !business.stripe_subscription_id) {
-    return NextResponse.json({ error: "O upgrade está disponível para negócios com Plano Destaque ativo." }, { status: 409 });
+    return NextResponse.json({ error: "A mudança para o Premium está disponível para negócios com Plano Destaque ativo." }, { status: 409 });
   }
 
   const price = getBusinessPlanPrice("premium");
@@ -71,6 +71,6 @@ export async function POST(request: Request) {
         { status: 402 }
       );
     }
-    return NextResponse.json({ error: "Não foi possível concluir o upgrade para Premium." }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível concluir a mudança para o Premium." }, { status: 500 });
   }
 }

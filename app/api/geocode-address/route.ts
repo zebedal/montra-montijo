@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     !isBusinessLocality(city)
   ) {
     return Response.json(
-      { error: "Preenche uma rua e um código postal válidos." },
+      { error: "Preencha uma rua e um código postal válidos." },
       { status: 400 }
     );
   }
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error:
-            "Não encontrámos esta morada no Montijo. Confirma a rua e o código postal."
+            "Não encontrámos esta morada no Montijo. Confirme a rua e o código postal."
         },
         { status: 404 }
       );
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     console.error("Erro ao validar morada:", error);
 
     return Response.json(
-      { error: "Não foi possível validar a morada. Tenta novamente." },
+      { error: "Não foi possível validar a morada. Tente novamente." },
       { status: 502 }
     );
   }

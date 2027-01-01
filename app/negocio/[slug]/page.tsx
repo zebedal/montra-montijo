@@ -30,6 +30,7 @@ import { shouldSuggestFeaturedPlan } from "@/lib/monthly-report";
 import { getRecentBusinessActivity } from "@/lib/queries/getRecentBusinessActivity";
 import { getSiteUrl } from "@/lib/site-url";
 import { getLocalTitle } from "@/lib/local-title";
+import { getBusinessDescription } from "@/lib/search-titles";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
 import { getBusinessTrustSignals } from "@/lib/business-trust-signals";
 import { BusinessSectionNavigation } from "@/components/business/BusinessSectionNavigation";
@@ -40,32 +41,6 @@ interface Props {
   params: Promise<{
     slug: string;
   }>;
-}
-
-function createDescription({
-  businessName,
-  categoryName,
-  description
-}: {
-  businessName: string;
-  categoryName?: string | null;
-  description?: string | null;
-}) {
-  if (description) {
-    const normalizedDescription = description.replace(/\s+/g, " ").trim();
-
-    if (normalizedDescription.length <= 155) {
-      return normalizedDescription;
-    }
-
-    return `${normalizedDescription.slice(0, 152).trimEnd()}...`;
-  }
-
-  if (categoryName) {
-    return `Conheça ${businessName}, um negócio de ${categoryName.toLowerCase()} no Montijo. Consulte contactos, localização, horário e outras informações.`;
-  }
-
-  return `Conheça ${businessName}, um negócio local no Montijo. Consulte contactos, localização, horário e outras informações na Montra Montijo.`;
 }
 
 const getBusinessPageData = cache(async (slug: string) => {
@@ -105,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = getLocalTitle(business.name);
 
-  const description = createDescription({
+  const description = getBusinessDescription({
     businessName: business.name,
     categoryName: business.category?.name,
     description: business.description

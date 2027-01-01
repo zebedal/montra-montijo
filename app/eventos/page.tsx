@@ -29,8 +29,8 @@ export async function generateMetadata({
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const title = 
     page > 1
-      ? `Agenda cultural do Montijo — Página ${page}`
-      : "Agenda cultural e eventos no Montijo";
+      ? `Eventos no Montijo: página ${page}`
+      : "Eventos no Montijo: agenda cultural e festas";
   const description =
     "Veja o que fazer no Montijo: próximos eventos, concertos, teatro, festas e atividades para crianças, com datas e ligação à fonte oficial.";
   const canonical = page > 1 ? `/eventos?page=${page}` : "/eventos";
@@ -114,7 +114,7 @@ export default async function EventsPage({ searchParams }: Props) {
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              Agenda cultural do Montijo
+              Eventos e agenda cultural do Montijo
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">

@@ -300,7 +300,7 @@ export default function PremiumCheckoutDialog() {
                   </p>
 
                   <p className="mt-1 text-sm text-muted-foreground">
-                    O badge {planLabel} passa a distinguir o negócio junto dos
+                    O selo {planLabel} passa a distinguir o negócio junto dos
                     visitantes.
                   </p>
                 </div>
