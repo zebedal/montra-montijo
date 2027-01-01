@@ -1,4 +1,4 @@
-import { Building2 } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -7,8 +7,11 @@ import { getMyBusinesses } from "@/lib/queries/getMyBusinesses";
 import { Metadata } from "next";
 import PaymentMethodUpdatedToast from "@/components/area-cliente/PaymentMethodUpdatedToast";
 import PremiumCheckoutDialog from "@/components/area-cliente/PremiumCheckoutDialog";
+import WelcomeMessage from "@/components/area-cliente/WelcomeMessage";
+import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { canStartSubscription } from "@/lib/stripe/subscription-status";
+import { shouldShowWelcome } from "@/lib/welcome";
 import { Routes } from "@/types";
 
 export const metadata: Metadata = {
@@ -28,8 +31,12 @@ export default async function ClientAreaPage({ searchParams }: Props) {
     await Promise.all([getMyBusinesses(), requireAdmin(), searchParams]);
 
   if (!businesses || businesses.length === 0) {
+    const showWelcome = shouldShowWelcome(await getCurrentUser());
+
     return (
       <div className="space-y-8">
+        {showWelcome && <WelcomeMessage />}
+
         <div>
           <h1 className="text-3xl font-bold">Os meus negócios</h1>
 
@@ -46,7 +53,7 @@ export default async function ClientAreaPage({ searchParams }: Props) {
             </div>
 
             <h2 className="mt-6 text-xl font-bold">
-              Ainda não tem nenhum negócio
+              Ainda não há negócios na sua conta
             </h2>
 
             <p className="mt-3 text-muted-foreground">
@@ -61,7 +68,8 @@ export default async function ClientAreaPage({ searchParams }: Props) {
               className="mt-6 bg-brand-primary text-white hover:bg-green-700"
             >
               <Link href={Routes.CRIAR_NEGOCIO}>
-                Criar a página do meu negócio
+                <Plus className="size-4" />
+                Adicionar negócio
               </Link>
             </Button>
           </div>
@@ -74,12 +82,22 @@ export default async function ClientAreaPage({ searchParams }: Props) {
     <div className="space-y-8">
       <PremiumCheckoutDialog />
       <PaymentMethodUpdatedToast />
-      <div>
-        <h1 className="text-3xl font-bold">Os meus negócios</h1>
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Os meus negócios</h1>
 
-        <p className="mt-2 text-muted-foreground">
-          Aqui pode consultar e gerir todos os negócios associados à sua conta.
-        </p>
+          <p className="mt-2 text-muted-foreground">
+            Aqui pode consultar e gerir todos os negócios associados à sua
+            conta.
+          </p>
+        </div>
+
+        <Button asChild variant="outline">
+          <Link href={Routes.CRIAR_NEGOCIO}>
+            <Plus className="size-4" />
+            Adicionar negócio
+          </Link>
+        </Button>
       </div>
 
       <div className="space-y-4">
