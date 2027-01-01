@@ -27,8 +27,13 @@ import {
 } from "@/lib/schemas/changePasswordSchema";
 import { supabase } from "@/lib/supabase/client";
 import DeleteAccountSection from "./DeleteAccountSection";
+import EmailPreferencesSection from "./EmailPreferencesSection";
 
-export default function AccountSettings() {
+type Props = {
+  receivesMonthlyReports: boolean;
+};
+
+export default function AccountSettings({ receivesMonthlyReports }: Props) {
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
 
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -109,7 +114,7 @@ export default function AccountSettings() {
         <h1 className="text-3xl font-bold tracking-tight">Definições</h1>
 
         <p className="mt-2 text-muted-foreground">
-          Faça a gestão da segurança e dos dados associados à sua conta.
+          Faça a gestão da segurança, dos emails e dos dados da sua conta.
         </p>
       </div>
 
@@ -281,6 +286,8 @@ export default function AccountSettings() {
           </div>
         </CardContent>
       </Card>
+
+      <EmailPreferencesSection initialEnabled={receivesMonthlyReports} />
 
       <DeleteAccountSection />
     </div>
