@@ -4,7 +4,7 @@
 
 ## Estado
 
-Está em teste. `isNearbyMapEnabled` (`lib/feature-flags.ts`) esconde a página e os botões em produção. Para ligar no site público, põe `NEARBY_MAP_ENABLED` a `true` na Vercel e volta a publicar.
+Está aberto ao público desde 1 de janeiro de 2027. Para o esconder, põe `NEARBY_MAP_ENABLED` a `false` na Vercel e volta a publicar: desaparecem a página, os botões e a entrada no sitemap.
 
 ## Regras
 
@@ -17,9 +17,7 @@ Está em teste. `isNearbyMapEnabled` (`lib/feature-flags.ts`) esconde a página 
 - Os serviços ao domicílio (`AT_HOME_CATEGORIES` em `lib/nearby.ts`) ficam de fora: a morada pode ser a casa do dono.
 - Um negócio sem coordenadas não aparece. Sem horário preenchido, não se diz se está aberto.
 
-## O que falta para lançar
+## Por fazer
 
-1. Explicar o uso da localização e o OpenStreetMap na política de privacidade.
-2. Retirar o `noindex` da página e juntá-la ao sitemap.
-3. Localizar no mapa os negócios com morada e sem coordenadas.
-4. Se o tráfego crescer, trocar o servidor público do OpenStreetMap, que é só para uso ligeiro, por um serviço com plano gratuito.
+1. Localizar no mapa os negócios com morada e sem coordenadas.
+2. Se o tráfego crescer, trocar o servidor público do OpenStreetMap, que é só para uso ligeiro, por um serviço com plano gratuito.

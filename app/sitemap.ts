@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { isNearbyMapEnabled } from "@/lib/feature-flags";
 import { BUSINESSES_PER_PAGE } from "@/lib/queries/getPublicBusinesses";
 import { getSiteUrl } from "@/lib/site-url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -63,6 +64,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5
     }
   ];
+
+  if (isNearbyMapEnabled()) {
+    staticPages.push({
+      url: `${siteUrl}/perto-de-mim`,
+      changeFrequency: "daily",
+      priority: 0.8
+    });
+  }
 
   const [categoriesResult, sectorsResult, businessesResult, eventsResult] = await Promise.all([
     // Só categorias e setores com negócios visíveis: as páginas vazias têm noindex.
