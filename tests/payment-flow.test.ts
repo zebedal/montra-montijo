@@ -4,6 +4,7 @@ import test, { beforeEach } from "node:test";
 import {
   addSubscription,
   addUser,
+  ADMIN_ID,
   db,
   emails,
   FEATURED_PRICE,
@@ -246,6 +247,26 @@ test("um negócio novo já pago é publicado uma só vez", async () => {
   assert.equal(db.rows<{ price: number }>("business_services")[0].price, 12.5);
   // Um email para o dono e um aviso para a Montra.
   assert.equal(emails.length, 2);
+});
+
+test("publicar com a conta da Montra não envia o convite ao negócio", async () => {
+  addDraft();
+  const [draft] = db.rows<{
+    user_id: string;
+    data: { form: Record<string, unknown> };
+  }>("business_drafts");
+  draft.user_id = ADMIN_ID;
+  draft.data.form.email = "negocio@exemplo.pt";
+  addSubscription("sub_1", PREMIUM_PRICE);
+
+  const response = await webhook.POST(
+    stripeEvent("checkout.session.completed", publication)
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(db.rows("businesses").length, 1);
+  assert.ok(emails.length > 0);
+  assert.ok(emails.every(({ to }) => ![to].flat().includes("negocio@exemplo.pt")));
 });
 
 test("dois avisos ao mesmo tempo não publicam o negócio duas vezes", async () => {
