@@ -10,36 +10,6 @@ import type { SocialPost } from "@/lib/social/post";
  */
 export const SOCIAL_POSTS: SocialPost[] = [
   {
-    id: "2027-01-05-fim-de-semana",
-    date: "2027-01-05",
-    approved: false,
-    link: "/eventos/fim-de-semana",
-    tags: [
-      "orquestrametropolitanadelisboa",
-      "bd2jbandademocratica2janeiro",
-      "municipiodomontijo"
-    ],
-    text: "Já tem planos para o fim de semana? 🎻\n\nNa sexta, dia 8, às 21h00, a Orquestra Metropolitana de Lisboa dá o Concerto de Ano Novo. No domingo, dia 10, às 16h30, o Teatro Sem Limites apresenta «Da Odisseia no Espaço ao Dia Seguinte». São os dois no Cinema-Teatro Joaquim d’Almeida e cada bilhete custa 5 €.\n\nFonte: agenda da Câmara Municipal do Montijo.",
-    image: {
-      headline: "Este fim de semana no Montijo",
-      events: [
-        {
-          day: "Sex 8",
-          time: "21h00",
-          title: "Concerto de Ano Novo",
-          place: "Orquestra Metropolitana de Lisboa, no Cinema-Teatro Joaquim d’Almeida"
-        },
-        {
-          day: "Dom 10",
-          time: "16h30",
-          title: "Da Odisseia no Espaço ao Dia Seguinte",
-          place: "Teatro Sem Limites, no Cinema-Teatro Joaquim d’Almeida"
-        }
-      ],
-      source: "Câmara Municipal do Montijo"
-    }
-  },
-  {
     id: "2027-01-07-formiga-gulosa",
     date: "2027-01-07",
     approved: true,
@@ -96,7 +66,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-19-perto-de-mim",
     date: "2027-01-19",
-    approved: false,
+    approved: true,
     link: "/perto-de-mim",
     text: "Está na rua e precisa de um café, de uma farmácia ou de um sapateiro? 📍\n\nA Montra Montijo já mostra os negócios que estão mais perto de si, com a distância a que ficam. Escolha o que procura e veja o que há à sua volta. Não precisa de criar conta e a sua localização não fica guardada.",
     image: {
@@ -110,7 +80,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-26-mostre-o-seu-negocio",
     date: "2027-01-26",
-    approved: false,
+    approved: true,
     link: "/criar-negocio",
     text: "Tem um negócio no Montijo? O próximo a aparecer aqui pode ser o seu.\n\nCrie a página do seu negócio na Montra Montijo e junte fotografias suas. É grátis. Depois, escolhemos negócios com boas fotografias para mostrar no Facebook e no Instagram.",
     image: {
