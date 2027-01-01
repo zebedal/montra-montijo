@@ -82,12 +82,22 @@ export default async function ClientAreaPage({ searchParams }: Props) {
     <div className="space-y-8">
       <PremiumCheckoutDialog />
       <PaymentMethodUpdatedToast />
-      <div>
-        <h1 className="text-3xl font-bold">Os meus negócios</h1>
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Os meus negócios</h1>
 
-        <p className="mt-2 text-muted-foreground">
-          Aqui pode consultar e gerir todos os negócios associados à sua conta.
-        </p>
+          <p className="mt-2 text-muted-foreground">
+            Aqui pode consultar e gerir todos os negócios associados à sua
+            conta.
+          </p>
+        </div>
+
+        <Button asChild variant="outline">
+          <Link href={Routes.CRIAR_NEGOCIO}>
+            <Plus className="size-4" />
+            Adicionar negócio
+          </Link>
+        </Button>
       </div>
 
       <div className="space-y-4">
