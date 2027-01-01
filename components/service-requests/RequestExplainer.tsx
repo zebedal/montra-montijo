@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: "Segue para os negócios",
-    text: "O pedido chega aos negócios do Montijo que fazem esse serviço. A Montra confirma os que parecem publicidade."
+    text: "O pedido chega aos negócios do Montijo que fazem esse serviço."
   },
   {
     title: "Quem puder ajudar fala consigo",
