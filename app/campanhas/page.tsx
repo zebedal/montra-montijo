@@ -35,7 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/site-url";
-import { getCampaignPrimaryCta } from "@/lib/business-plan";
+import { getCampaignPrimaryCta, hasCampaignAccess } from "@/lib/business-plan";
 import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
@@ -149,21 +149,18 @@ export default async function CampaignTutorialPage() {
     data: { user }
   } = await supabase.auth.getUser();
 
-  let hasPremiumBusiness = false;
+  let plans: string[] = [];
   if (user) {
     const { data } = await supabase
       .from("businesses")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("plan", "premium")
-      .limit(1)
-      .maybeSingle();
-    hasPremiumBusiness = Boolean(data);
+      .select("plan")
+      .eq("user_id", user.id);
+    plans = (data ?? []).map((business) => business.plan);
   }
 
   const primaryCta = getCampaignPrimaryCta({
-    hasPremiumBusiness,
-    isAuthenticated: Boolean(user)
+    hasPremiumBusiness: plans.some(hasCampaignAccess),
+    hasBusiness: plans.length > 0
   });
 
   return (

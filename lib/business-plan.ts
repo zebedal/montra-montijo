@@ -40,10 +40,10 @@ export function shouldStartAutomaticCheckout({
 
 export function getCampaignPrimaryCta({
   hasPremiumBusiness,
-  isAuthenticated
+  hasBusiness
 }: {
   hasPremiumBusiness: boolean;
-  isAuthenticated: boolean;
+  hasBusiness: boolean;
 }) {
   if (hasPremiumBusiness) {
     return {
@@ -52,11 +52,17 @@ export function getCampaignPrimaryCta({
     } as const;
   }
 
+  // Quem já tem um negócio escolhe-o e muda de plano no ecrã das campanhas.
+  if (hasBusiness) {
+    return {
+      href: "/area-cliente/campanhas#ativar-premium",
+      label: "Ativar o Plano Premium"
+    } as const;
+  }
+
   return {
     href: "/criar-negocio?plan=premium",
-    label: isAuthenticated
-      ? "Ativar o Plano Premium"
-      : "Criar página com Premium"
+    label: "Criar página com Premium"
   } as const;
 }
 

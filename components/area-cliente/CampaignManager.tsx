@@ -209,7 +209,7 @@ export function CampaignManager({
           </p>
         </header>
         <CampaignBenefit />
-        <Card className="border-dashed">
+        <Card id="ativar-premium" className="scroll-mt-24 border-dashed">
           <CardContent className="py-16 text-center">
             <Megaphone className="mx-auto h-10 w-10 text-muted-foreground" />
             <h2 className="mt-4 text-xl font-semibold">
