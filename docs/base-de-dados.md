@@ -41,7 +41,7 @@ Todas as tabelas do esquema `public` têm RLS ativa. O servidor, com a service r
 | `business_events` | Cada dono consulta os dos seus negócios |
 | `transactional_email_deliveries`, `stripe_events`, `subscriptions`, `customer_invoices` | Nenhum: só o servidor |
 
-Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
+Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O endereço da página (`slug`), o plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
 
 Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_path` têm de estar na pasta `businesses/<id do negócio>/`. No Storage, cada utilizador só carrega ficheiros para os seus negócios ou para rascunhos, e só apaga os seus. `business_draft_images.path` tem de estar em `drafts/<id do rascunho>/`. O bucket `business-media` só aceita WebP, JPEG e PNG até 5 MB, e a lista de ficheiros não é pública (as imagens abrem na mesma pelo endereço).
 
@@ -98,7 +98,9 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261231132353_add_customer_invoices`
 - `20261231194639_harden_access_rules`
 
-Em 01/01/2027, todas as migrações do repositório estavam em produção.
+**Por aplicar:** `20270101143000_slug_so_no_servidor.sql`, que tira ao dono a permissão de mudar o `slug`. O site já não o altera, por isso pode ser aplicada antes ou depois de publicar o código.
+
+Em 01/01/2027, todas as outras migrações do repositório estavam em produção.
 
 Para uma alteração nova:
 

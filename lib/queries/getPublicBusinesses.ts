@@ -129,6 +129,8 @@ export async function getPublicBusinesses({
           .or(visibilityFilter)
           .eq("plan", "free")
           .order("created_at", { ascending: false })
+          // Desempata os criados ao mesmo tempo, para não se repetirem entre páginas.
+          .order("id")
           .range(freeFrom, freeFrom + freeLimit - 1)
       : { data: [], error: null };
 

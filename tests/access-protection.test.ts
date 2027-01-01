@@ -102,6 +102,20 @@ test("o dono não pode mudar o plano, a subscrição, a visibilidade ou o dono",
   }
 });
 
+test("o dono não pode mudar o endereço da página na base de dados", () => {
+  const changes = [
+    ...allSql.matchAll(
+      /(grant|revoke) update \(([^)]+)\)\s+on public\.businesses\s+(?:to|from) ([^;]*);/g
+    )
+  ].filter(
+    ([, , columns, roles]) =>
+      /\bslug\b/.test(columns) && roles.includes("authenticated")
+  );
+
+  // A última instrução é a que vale.
+  assert.equal(changes.at(-1)?.[1], "revoke");
+});
+
 test("os ficheiros de cada negócio ficam presos à sua pasta", () => {
   const constraints = [
     "businesses_logo_path_check",

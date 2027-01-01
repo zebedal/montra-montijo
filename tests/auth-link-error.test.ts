@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -53,4 +54,12 @@ test("o limite de envios tem uma mensagem própria", () => {
     /Aguarde/
   );
   assert.doesNotMatch(getAuthErrorMessage(undefined), /Aguarde/);
+});
+
+test("a falta da chave de administração ou do email não impede a entrada", () => {
+  const route = readFileSync("app/auth/callback/route.ts", "utf8");
+
+  // Importados no topo, estes módulos falham antes de a rota responder.
+  assert.doesNotMatch(route, /^import .*@\/lib\/(?:resend|supabase\/admin)/m);
+  assert.match(route, /try \{\s+const \{ sendWelcomeEmailOnce \} = await import\(/);
 });
