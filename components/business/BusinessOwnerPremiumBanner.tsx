@@ -44,7 +44,7 @@ export default function BusinessOwnerPremiumBanner({ business, activity }: Props
             type="button"
             className="shrink-0"
             onClick={() => setIsDialogOpen(true)}
-            variant="primary"
+            variant="highlight"
             size="lg"
           >
             Conhecer o Plano Destaque
