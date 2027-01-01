@@ -75,7 +75,7 @@ Os testes estão em `tests/*.test.ts` e cobrem lógica pura, sem base de dados. 
 
 - As publicações estão em `lib/social/posts.ts` e saem sozinhas no dia marcado. Só passam a `approved: true` depois de o Sérgio ver o texto e a imagem: ver `docs/redes-sociais.md`.
 - Uma publicação sobre um negócio leva sempre uma fotografia real dele, posta na ficha pelo dono. Sem fotografia, não há publicação.
-- Também há publicações sobre funcionalidades já abertas ao público e sobre eventos confirmados na página do organizador. Identifica as entidades envolvidas só com contas oficiais confirmadas.
+- Também há publicações sobre funcionalidades já abertas ao público e sobre eventos confirmados na página do organizador. Uma publicação de eventos leva sempre a imagem oficial de cada um. Identifica as entidades envolvidas só com contas oficiais confirmadas.
 
 ## Cuidados com dados de produção
 

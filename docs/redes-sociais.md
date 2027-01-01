@@ -8,11 +8,13 @@ Uma publicação por dia, no máximo. Alterna três temas:
 
 - **Negócios:** a base do calendário.
 - **Funcionalidades da Montra:** só as que já estão abertas ao público. Mostra uma captura real do site (`image.screen`) e leva à página certa (`link`).
-- **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Usa o nosso cartaz, não os cartazes nem as fotografias dos organizadores. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
+- **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Mostra sempre a imagem oficial de cada evento (`events[].image`), tirada da página do organizador ou da Câmara: sem imagem, o evento não entra. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
 
 ## Fotografias
 
 Uma publicação sobre um negócio leva sempre uma fotografia real dele. Usa só as que o dono pôs na ficha: não servem as fichas que ainda são da Montra, nem imagens tiradas do site, do Google ou das redes do negócio. Os termos autorizam a mostrar essas imagens enquanto a ficha estiver ativa. Por isso, se o dono apagar a fotografia, a publicação não sai. Evita fotografias em que se reconheçam clientes.
+
+As imagens dos eventos são de quem os organiza. Antes de as usar, procura as condições de uso e diz ao Sérgio se falta autorização. Mostra-as sem as alterar além do recorte, com a origem indicada e as entidades identificadas.
 
 As outras publicações usam ficheiros de `scripts/social/imagens/`. Só entram fotografias com autor e licença conhecidos; se a licença o exigir, preenche `image.credit`. As capturas do site são feitas sem sessão iniciada, para não mostrarem dados de ninguém.
 
