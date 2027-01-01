@@ -24,6 +24,7 @@ import {
 } from "@/lib/service-request";
 import { isServiceOpen } from "@/lib/service-request-routing";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   params: Promise<{
@@ -97,7 +98,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
       images: ["/images/default-og-image.jpg"]
     },
 
@@ -142,7 +143,7 @@ export default async function CategoryPage({ params }: Props) {
     <>
       <CollectionPageJsonLd
         name={getCategorySearchTitle(category.slug, category.name)}
-        description={`${category.name}: negócios do concelho do Montijo.`}
+        description={`${category.name}: negócios do concelho ${TERRA.of}.`}
         url={categoryUrl}
         items={businesses.map((business) => ({
           name: business.name,

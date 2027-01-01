@@ -12,6 +12,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { getSiteUrl } from "@/lib/site-url";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { VisitAnalytics } from "@/components/analytics/VisitAnalytics";
+import { TERRA } from "@/lib/terra";
 
 const inter = Instrument_Sans({
   subsets: ["latin"],
@@ -30,32 +31,32 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "Montra Montijo",
-    template: "%s | Montra Montijo"
+    default: TERRA.siteName,
+    template: `%s | ${TERRA.siteName}`
   },
 
   description:
-    "Descubra negócios, serviços e profissionais no Montijo. Encontre informação local útil na Montra Montijo.",
+    `Descubra negócios, serviços e profissionais ${TERRA.in}. Encontre informação local útil na ${TERRA.siteName}.`,
 
-  applicationName: "Montra Montijo",
+  applicationName: TERRA.siteName,
 
   authors: [
     {
-      name: "Montra Montijo"
+      name: TERRA.siteName
     }
   ],
 
-  creator: "Montra Montijo",
-  publisher: "Montra Montijo",
+  creator: TERRA.siteName,
+  publisher: TERRA.siteName,
 
   openGraph: {
     type: "website",
     locale: "pt_PT",
     url: "/",
-    siteName: "Montra Montijo",
-    title: "Montra Montijo",
+    siteName: TERRA.siteName,
+    title: TERRA.siteName,
     description:
-      "Descubra negócios, serviços e profissionais no Montijo.",
+      `Descubra negócios, serviços e profissionais ${TERRA.in}.`,
     images: [
       {
         url: "/images/default-og-image.jpg",
@@ -68,9 +69,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Montra Montijo",
+    title: TERRA.siteName,
     description:
-      "Descubra negócios, serviços e profissionais no Montijo.",
+      `Descubra negócios, serviços e profissionais ${TERRA.in}.`,
     images: ["/images/default-og-image.jpg"]
   },
 

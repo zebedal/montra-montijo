@@ -9,8 +9,9 @@ import {
   renderEmail
 } from "@/lib/emails/template";
 import { resend } from "@/lib/resend/server";
-import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 const roleLabels: Record<string, string> = {
   owner: "Proprietário",
@@ -50,7 +51,7 @@ export async function sendBusinessClaimNotificationEmail({
     : "Sem informação adicional.";
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: MONTRA_EMAIL,
     subject: `Nova reivindicação: ${businessName}`,
     html: renderEmail({
@@ -70,7 +71,7 @@ export async function sendBusinessClaimNotificationEmail({
         emailPanel(`<strong>Informação adicional</strong><br>${safeMessage}`),
         emailButton("Analisar reivindicação", adminClaimsUrl)
       ].join(""),
-      footer: "Aviso interno da Montra Montijo."
+      footer: `Aviso interno da ${TERRA.siteName}.`
     })
   });
 

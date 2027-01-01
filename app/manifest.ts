@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
+import { TERRA } from "@/lib/terra";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Montra Montijo",
+    name: TERRA.siteName,
     short_name: "Montra",
 
     description:
-      "Descubra empresas, serviços e comércio local do concelho do Montijo.",
+      `Descubra empresas, serviços e comércio local do concelho ${TERRA.of}.`,
 
     start_url: "/",
 

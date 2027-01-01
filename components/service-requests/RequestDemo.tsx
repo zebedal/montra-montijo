@@ -20,6 +20,8 @@ import {
   type RequestContactMode,
   type RequestService
 } from "@/lib/service-request";
+import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 import { cn } from "@/lib/utils";
 
 const TAB_LABELS = {
@@ -46,8 +48,8 @@ const TABS: Record<RequestContactMode, TabId[]> = {
 };
 
 // No lançamento, cada link leva um código próprio.
-const TRACKING_URL = "https://www.montramontijo.pt/fazer-pedido/acompanhar";
-const BUSINESS_URL = "https://www.montramontijo.pt/fazer-pedido/negocio";
+const TRACKING_URL = `${getSiteUrl()}/fazer-pedido/acompanhar`;
+const BUSINESS_URL = `${getSiteUrl()}/fazer-pedido/negocio`;
 
 type Props = {
   service: RequestService;
@@ -81,7 +83,7 @@ function RequestDemo({ service, alternatives }: Props) {
           ...EMPTY_SERVICE_REQUEST,
           description: service.example,
           service: service.slug,
-          locality: "Montijo",
+          locality: TERRA.name,
           timing: "this_week",
           name: "Ana (exemplo)",
           phone: "210 000 000",

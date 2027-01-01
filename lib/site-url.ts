@@ -26,3 +26,8 @@ export function getSiteUrl() {
     return DEFAULT_SITE_URL;
   }
 }
+
+/** O endereço como se escreve num texto, sem «https://». */
+export function getSiteHost() {
+  return new URL(getSiteUrl()).host;
+}

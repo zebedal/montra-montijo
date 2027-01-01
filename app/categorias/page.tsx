@@ -7,33 +7,34 @@ import CollectionPageJsonLd from "@/components/seo/CollectionPageJsonLd";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminPreviewUserId } from "@/lib/auth/getAdminPreviewUserId";
+import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
-  title: "Categorias de negócios e serviços no Montijo",
+  title: `Categorias de negócios e serviços ${TERRA.in}`,
 
   description:
-    "Explore o comércio local do Montijo por setor e categoria. Encontre restaurantes, lojas, saúde, beleza, serviços e outros negócios locais.",
+    `Explore o comércio local ${TERRA.of} por setor e categoria. Encontre restaurantes, lojas, saúde, beleza, serviços e outros negócios locais.`,
 
   alternates: {
     canonical: "/categorias"
   },
 
   openGraph: {
-    title: "Categorias de negócios e serviços no Montijo",
+    title: `Categorias de negócios e serviços ${TERRA.in}`,
     description:
-      "Explore o comércio local do Montijo por setor e categoria e encontre empresas, lojas, restaurantes e serviços locais.",
+      `Explore o comércio local ${TERRA.of} por setor e categoria e encontre empresas, lojas, restaurantes e serviços locais.`,
     url: "/categorias",
     type: "website",
     locale: "pt_PT",
-    siteName: "Montra Montijo",
+    siteName: TERRA.siteName,
     images: ["/images/default-og-image.jpg"]
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Categorias de negócios e serviços no Montijo",
+    title: `Categorias de negócios e serviços ${TERRA.in}`,
     description:
-      "Encontre empresas, lojas, restaurantes e serviços locais organizados por setor e categoria na Montra Montijo.",
+      `Encontre empresas, lojas, restaurantes e serviços locais organizados por setor e categoria na ${TERRA.siteName}.`,
     images: ["/images/default-og-image.jpg"]
   },
 
@@ -137,8 +138,8 @@ export default async function CategoriesPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <CollectionPageJsonLd
-        name="Setores e categorias de negócios no Montijo"
-        description="Diretório do comércio local do Montijo organizado por setores e categorias de empresas, lojas, restaurantes e serviços."
+        name={`Setores e categorias de negócios ${TERRA.in}`}
+        description={`Diretório do comércio local ${TERRA.of} organizado por setores e categorias de empresas, lojas, restaurantes e serviços.`}
         url={categoriesUrl}
         items={collectionItems}
       />

@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import type { MyBusinessClaim } from "@/lib/queries/getMyBusinessClaims";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   initialClaims: MyBusinessClaim[];
@@ -223,7 +224,7 @@ export default function MyBusinessClaimsList({ initialClaims }: Props) {
 
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       {claim.status === "pending" &&
-                        "O pedido está a aguardar análise pela Montra Montijo."}
+                        `O pedido está a aguardar análise pela ${TERRA.siteName}.`}
 
                       {claim.status === "approved" &&
                         "O pedido foi aprovado e o negócio foi associado à sua conta."}

@@ -7,6 +7,7 @@ import BusinessCard from "../business/BusinessCard";
 import type { BusinessSummary } from "@/types/business";
 import CategoryEmptyState from "./CategoryEmptyState";
 import { normalizeText } from "@/lib/utils";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   categoryName: string;
@@ -118,7 +119,7 @@ export default function CategoryBusinessesView({
             </h2>
 
             <p className="text-muted-foreground">
-              Explore as opções disponíveis na Montra Montijo.
+              Explore as opções disponíveis na {TERRA.siteName}.
             </p>
 
             <div className="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">

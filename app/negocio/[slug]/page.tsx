@@ -38,6 +38,7 @@ import { getBusinessTrustSignals } from "@/lib/business-trust-signals";
 import { BusinessSectionNavigation } from "@/components/business/BusinessSectionNavigation";
 import { BusinessMobileActions } from "@/components/business/BusinessMobileActions";
 import { StickyBusinessHours } from "@/components/business/StickyBusinessHours";
+import { TERRA } from "@/lib/terra";
 
 interface Props {
   params: Promise<{
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: "Negócio não encontrado",
       description:
-        "O negócio que procura não está disponível na Montra Montijo.",
+        `O negócio que procura não está disponível na ${TERRA.siteName}.`,
       robots: {
         index: false,
         follow: false
@@ -109,13 +110,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
       images: [
         {
           url: shareImage,
           width: 1200,
           height: 630,
-          alt: `${business.name} na Montra Montijo`
+          alt: `${business.name} na ${TERRA.siteName}`
         }
       ]
     },

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
-import { MARGEM_SUL_SERVICE_AREA_SLUGS } from "@/lib/service-areas";
+import { SERVICE_AREA_SLUGS } from "@/lib/service-areas";
 
 /**
  * OPENING HOURS
@@ -175,7 +175,7 @@ export const businessSchema = z
       message: "Selecione uma freguesia válida."
     }),
     servesAtCustomerLocation: z.boolean(),
-    serviceAreas: z.array(z.enum(MARGEM_SUL_SERVICE_AREA_SLUGS)).max(9),
+    serviceAreas: z.array(z.enum(SERVICE_AREA_SLUGS)).max(SERVICE_AREA_SLUGS.length),
     images: z.array(z.string()),
     logo: z.string().optional(),
     faqs: z.array(businessFaqSchema).max(5, "Pode adicionar até 5 perguntas."),

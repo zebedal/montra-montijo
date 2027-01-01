@@ -2,27 +2,28 @@ import type { Metadata } from "next";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 export const metadata: Metadata = {
   title: "Termos e Condições",
   description:
-    "Consulte as regras de utilização da plataforma Montra Montijo e as condições aplicáveis aos negócios publicados.",
+    `Consulte as regras de utilização da plataforma ${TERRA.siteName} e as condições aplicáveis aos negócios publicados.`,
   alternates: {
     canonical: "/termos-e-condicoes"
   }
 };
 
 export default function TermsPage() {
-  const contactEmail =
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
   // Só entra nos termos quando os pedidos abrirem ao público.
   const hasServiceRequests = areServiceRequestsEnabled();
+  const contactEmail = MONTRA_EMAIL;
 
   return (
     <InstitutionalPage
       eyebrow="Condições de utilização"
       title="Termos e Condições"
-      description="Estes termos regulam o acesso e a utilização da Montra Montijo."
+      description={`Estes termos regulam o acesso e a utilização da ${TERRA.siteName}.`}
     >
       <p className="text-sm text-muted-foreground">
         Última atualização:{" "}
@@ -35,9 +36,9 @@ export default function TermsPage() {
         </h2>
 
         <p className="text-muted-foreground">
-          A Montra Montijo é uma plataforma digital destinada à divulgação e
+          A {TERRA.siteName} é uma plataforma digital destinada à divulgação e
           descoberta de negócios, estabelecimentos, profissionais e serviços
-          ligados ao concelho do Montijo.
+          ligados ao concelho {TERRA.of}.
         </p>
 
         <p className="text-muted-foreground">
@@ -65,7 +66,7 @@ export default function TermsPage() {
             que prejudiquem terceiros.
           </li>
           <li>
-            A Montra Montijo poderá suspender contas quando existam indícios de
+            A {TERRA.siteName} poderá suspender contas quando existam indícios de
             abuso, fraude ou incumprimento destes termos.
           </li>
         </ul>
@@ -89,7 +90,7 @@ export default function TermsPage() {
         </p>
 
         <p className="text-muted-foreground">
-          A Montra Montijo poderá corrigir formatação, ocultar ou remover
+          A {TERRA.siteName} poderá corrigir formatação, ocultar ou remover
           conteúdos manifestamente incorretos, ilegais, duplicados, ofensivos,
           enganosos ou incompatíveis com a finalidade da plataforma.
         </p>
@@ -102,7 +103,7 @@ export default function TermsPage() {
 
         <p className="text-muted-foreground">
           O utilizador mantém os direitos que detenha sobre os conteúdos
-          submetidos, mas concede à Montra Montijo uma autorização não exclusiva
+          submetidos, mas concede à {TERRA.siteName} uma autorização não exclusiva
           para os armazenar, reproduzir, adaptar ao formato da plataforma e
           apresentar publicamente enquanto a respetiva página permanecer ativa.
         </p>
@@ -161,7 +162,7 @@ export default function TermsPage() {
         </h2>
 
         <p className="text-muted-foreground">
-          A Montra Montijo funciona como plataforma de divulgação e não é parte
+          A {TERRA.siteName} funciona como plataforma de divulgação e não é parte
           nas relações comerciais estabelecidas entre utilizadores e negócios.
         </p>
 
@@ -179,8 +180,8 @@ export default function TermsPage() {
           </h2>
 
           <p className="text-muted-foreground">
-            Fazer um pedido é grátis e não obriga a contratar ninguém. A Montra
-            Montijo envia-o aos negócios desse serviço, mas não garante respostas
+            Fazer um pedido é grátis e não obriga a contratar ninguém. A {TERRA.siteName}{" "}
+            envia-o aos negócios desse serviço, mas não garante respostas
             nem avalia os negócios. O preço, o trabalho e o pagamento são
             combinados diretamente entre quem pede e o negócio.
           </p>

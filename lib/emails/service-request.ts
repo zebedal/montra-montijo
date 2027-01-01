@@ -12,6 +12,7 @@ import {
   quoteRequestTimingLabels,
   type QuoteRequestTiming
 } from "../quote-request";
+import { TERRA } from "../terra";
 import { formatDetails, getRequestTitle } from "../service-request-details";
 import {
   getRequestService,
@@ -128,7 +129,7 @@ export function buildServiceRequestEmail(
           "O pedido pode ter seguido para outros negócios. Não paga nada à Montra por este contacto."
         )
       ].join(""),
-      footer: `Recebeu este email porque ${escapeHtml(businessName)} tem página na Montra Montijo.`
+      footer: `Recebeu este email porque ${escapeHtml(businessName)} tem página na ${TERRA.siteName}.`
     })
   };
 }
@@ -220,7 +221,7 @@ export function buildServiceRequestChosenEmail(
         emailButton("Ver o telefone", requestUrl),
         emailNote("O cliente pode ter escolhido mais do que um negócio.")
       ].join(""),
-      footer: `Recebeu este email porque ${escapeHtml(businessName)} tem página na Montra Montijo.`
+      footer: `Recebeu este email porque ${escapeHtml(businessName)} tem página na ${TERRA.siteName}.`
     })
   };
 }

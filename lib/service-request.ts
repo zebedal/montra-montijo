@@ -3,6 +3,7 @@ import { z } from "zod";
 import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
 import { QUOTE_REQUEST_TIMINGS } from "@/lib/quote-request";
 import { getTextErrors } from "@/lib/service-request-filter";
+import { TERRA } from "@/lib/terra";
 import { normalizeText } from "@/lib/utils";
 
 type RequestEnv = {
@@ -110,7 +111,7 @@ export const REQUEST_SERVICES: RequestService[] = [
     label: "Mudanças e transportes",
     group: "Casa e jardim",
     categories: ["mudancas"],
-    example: "Mudança de um T2 dentro do Montijo",
+    example: `Mudança de um T2 dentro ${TERRA.of}`,
     keywords: ["mudanca", "mudar de casa", "transport"]
   },
   {

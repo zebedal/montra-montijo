@@ -20,6 +20,7 @@ import { getEventBySlug } from "@/lib/queries/getEventBySlug";
 import ShareButton from "@/components/business/ShareButton";
 import { getSiteUrl } from "@/lib/site-url";
 import { getLocalTitle } from "@/lib/local-title";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   params: Promise<{
@@ -71,7 +72,7 @@ function createMetadataDescription(
   description: string | null,
   title: string
 ): string {
-  const fallback = `Consulte os detalhes de ${title}, um evento no concelho do Montijo.`;
+  const fallback = `Consulte os detalhes de ${title}, um evento no concelho ${TERRA.of}.`;
 
   if (!description) {
     return fallback;
@@ -112,12 +113,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
 
     openGraph: {
-      title: `${event.title} | Montra Montijo`,
+      title: `${event.title} | ${TERRA.siteName}`,
       description,
       url: canonicalUrl,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
 
       images: event.imageUrl
         ? [
@@ -177,7 +178,7 @@ export default async function EventDetailsPage({ params }: Props) {
     "@type": "Event",
     name: event.title,
     description:
-      event.description ?? `Evento no concelho do Montijo: ${event.title}.`,
+      event.description ?? `Evento no concelho ${TERRA.of}: ${event.title}.`,
     startDate: eventDate,
     endDate: eventDate,
     eventStatus: "https://schema.org/EventScheduled",
@@ -188,11 +189,11 @@ export default async function EventDetailsPage({ params }: Props) {
 
     location: {
       "@type": "Place",
-      name: "Concelho do Montijo",
+      name: `Concelho ${TERRA.of}`,
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Montijo",
-        addressRegion: "Setúbal",
+        addressLocality: TERRA.name,
+        addressRegion: TERRA.district,
         addressCountry: "PT"
       }
     },
@@ -200,7 +201,7 @@ export default async function EventDetailsPage({ params }: Props) {
     organizer: {
       "@type": "Organization",
       name: event.sourceName,
-      url: "https://www.mun-montijo.pt"
+      url: TERRA.council.url
     },
 
     sameAs: event.sourceUrl
@@ -260,11 +261,11 @@ export default async function EventDetailsPage({ params }: Props) {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-5 w-5 shrink-0 text-primary" />
 
-                  <span>Concelho do Montijo</span>
+                  <span>Concelho {TERRA.of}</span>
                 </div>
                 <ShareButton
                   title={event.title}
-                  text={`Descubra o evento ${event.title} na Montra Montijo.`}
+                  text={`Descubra o evento ${event.title} na ${TERRA.siteName}.`}
                   url={eventUrl}
                   entityLabel="evento"
                   iconOnly
@@ -335,8 +336,8 @@ export default async function EventDetailsPage({ params }: Props) {
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
 
                   <p className="text-sm leading-6 text-muted-foreground">
-                    A Montra Montijo agrega esta informação a partir da agenda
-                    pública da Câmara Municipal do Montijo. A organização,
+                    A {TERRA.siteName} agrega esta informação a partir da agenda
+                    pública da {TERRA.council.name}. A organização,
                     horários e condições do evento são da responsabilidade da
                     respetiva entidade promotora.
                   </p>

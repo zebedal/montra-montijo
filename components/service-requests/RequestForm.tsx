@@ -57,6 +57,7 @@ import {
 } from "@/lib/service-request-routing";
 import { isHealthRequest } from "@/lib/service-request-filter";
 import { cn } from "@/lib/utils";
+import { TERRA } from "@/lib/terra";
 
 const FIELD_CLASS =
   "w-full rounded-2xl border border-brand-ink/20 bg-white px-4 text-lg outline-none transition placeholder:text-muted-foreground focus-visible:border-green-600 focus-visible:ring-3 focus-visible:ring-green-600/25 aria-invalid:border-destructive";
@@ -707,7 +708,7 @@ export default function RequestForm({ businessesByService, isTest }: Props) {
 
               <p className="text-sm leading-6 text-muted-foreground">
                 É grátis e não o obriga a contratar ninguém. Ao enviar, autoriza
-                a Montra Montijo a partilhar o pedido e o seu nome com{" "}
+                a {TERRA.siteName} a partilhar o pedido e o seu nome com{" "}
                 {recipientCount === 1
                   ? "o negócio que recebe o pedido."
                   : `os ${recipientCount} negócios que recebem o pedido.`}{" "}

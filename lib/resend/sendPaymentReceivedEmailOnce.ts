@@ -9,7 +9,7 @@ import {
 } from "@/lib/emails/payment-received";
 import { isInvoicingEnabled } from "@/lib/invoicexpress/client";
 import { getInvoiceLine } from "@/lib/invoicexpress/invoice-receipt";
-import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { MONTRA_EMAIL, MONTRA_SENDER } from "@/lib/montra-email";
 import { resend } from "@/lib/resend/server";
 import { getBusinessPlanFromPriceId } from "@/lib/stripe/businessPlanPrices";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -40,7 +40,7 @@ export async function sendPaymentReceivedEmailOnce(invoice: Stripe.Invoice) {
   // Sem negócio, a tabela não impede dois envios ao mesmo tempo: a chave impede.
   const { error: sendError } = await resend.emails.send(
     {
-      from: "Montra Montijo <geral@montramontijo.pt>",
+      from: MONTRA_SENDER,
       to: MONTRA_EMAIL,
       ...buildPaymentReceivedEmail({
         invoice,

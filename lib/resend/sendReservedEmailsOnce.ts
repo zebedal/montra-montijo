@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { MONTRA_SENDER } from "@/lib/montra-email";
 import { resend } from "@/lib/resend/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -50,7 +51,7 @@ async function sendBatch(emails: ReservedEmail[]) {
 
   const { data, error } = await resend.batch.send(
     pending.map(({ email }) => ({
-      from: "Montra Montijo <geral@montramontijo.pt>",
+      from: MONTRA_SENDER,
       to: email.to,
       ...email.message
     })),

@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import PageContainer from "@/components/PageContainer";
 import housesImage from "@/public/images/montijo-casas.webp";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   /** O primeiro passo do formulário. */
@@ -32,7 +33,7 @@ export default function RequestHero({ children, aside }: Props) {
           Diga-nos do que precisa
         </h1>
         <p className="mt-2 max-w-2xl leading-7 text-white/95 sm:mt-3 sm:text-lg">
-          Enviamos o seu pedido a negócios do Montijo que o podem ajudar, e são
+          Enviamos o seu pedido a negócios {TERRA.of} que o podem ajudar, e são
           eles que o contactam.
         </p>
         <div className="mt-6 items-start sm:mt-9 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">

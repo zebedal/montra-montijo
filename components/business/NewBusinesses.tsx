@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import type { PublicBusiness } from "@/types/business";
 import { Routes } from "@/types";
 import { BusinessSpecialtyChips } from "@/components/business/BusinessSpecialtyChips";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   businesses: PublicBusiness[];
@@ -54,7 +55,7 @@ export default function NewBusinesses({ businesses }: Props) {
             </h2>
 
             <p className="mt-3 max-w-2xl text-muted-foreground">
-              Conheça os negócios que chegaram recentemente à Montra Montijo.
+              Conheça os negócios que chegaram recentemente à {TERRA.siteName}.
             </p>
           </div>
 
@@ -190,8 +191,8 @@ export default function NewBusinesses({ businesses }: Props) {
 
             <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
               Ainda não existem novos negócios para apresentar. Entretanto,
-              explore os negócios disponíveis ou descubra as categorias da
-              Montra Montijo.
+              explore os negócios disponíveis ou descubra as categorias da{" "}
+              {TERRA.siteName}.
             </p>
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
