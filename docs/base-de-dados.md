@@ -96,8 +96,9 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20261231073222_add_missing_categories`
 - `20261231074600_remove_generic_stores_category`
 - `20261231132353_add_customer_invoices`
+- `20261231194639_harden_access_rules`
 
-Em 30/12/2026, os efeitos de todas as migrações do repositório estavam em produção.
+Em 01/01/2027, todas as migrações do repositório estavam em produção.
 
 Para uma alteração nova:
 

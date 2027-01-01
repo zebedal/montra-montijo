@@ -20,6 +20,8 @@ O projeto existe para ajudar e dar visibilidade ao comércio local, com planos p
 
 - Responde e escreve os textos do site, dos emails e das mensagens de erro em português de Portugal.
 - Trabalha a partir de `develop` e abre os pull requests para `develop`. Um push para `main` publica em produção: só com autorização expressa do Sérgio.
+- `develop` pode ter funcionalidades ainda escondidas. Para publicar só uma alteração, cria um ramo a partir de `main`, traz os commits dela com `git cherry-pick` e abre outro pull request para `main`.
+- As montras de outras terras vão buscar as melhorias ao `main` deste repositório. Separa as melhorias gerais dos dados do Montijo e escreve nos docs os passos manuais: ver `docs/outras-montras.md`.
 - Usa yarn (existe `yarn.lock`); não cries `package-lock.json`.
 - `node_modules/next/dist/docs/` só existe depois de `yarn install`.
 - Nunca escrevas segredos nem dados pessoais no repositório. Ao documentar variáveis de ambiente, indica só os nomes.
