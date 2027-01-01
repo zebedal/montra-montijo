@@ -8,6 +8,7 @@ import {
   normalizeSearchValue,
   type CategoryRow
 } from "@/lib/search-suggestions";
+import { removePlaceName, toSingular } from "@/lib/search-query";
 import type { BusinessPlan } from "@/lib/business-plan";
 
 type Suggestion =
@@ -86,20 +87,29 @@ export async function GET(request: Request) {
       console.error("Erro ao pesquisar setores:", sectorsError);
     }
 
-    const sectorSuggestions: Suggestion[] = matchSectors(
-      sectorData ?? [],
-      query
-    ).map((sector) => ({
+    const sectors = sectorData ?? [];
+    const categories = (categoryData ?? []) as CategoryRow[];
+    const typed = removePlaceName(query);
+    const singular = toSingular(typed);
+
+    let matchedSectors = matchSectors(sectors, typed);
+    if (matchedSectors.length === 0) {
+      matchedSectors = matchSectors(sectors, singular);
+    }
+
+    let matchedCategories = matchCategories(categories, typed);
+    if (matchedCategories.length === 0) {
+      matchedCategories = matchCategories(categories, singular);
+    }
+
+    const sectorSuggestions: Suggestion[] = matchedSectors.map((sector) => ({
       type: "sector",
       label: sector.name,
       value: sector.name,
       slug: sector.slug
     }));
 
-    const categorySuggestions: Suggestion[] = matchCategories(
-      (categoryData ?? []) as CategoryRow[],
-      query
-    ).map((category) => ({
+    const categorySuggestions: Suggestion[] = matchedCategories.map((category) => ({
       type: "category",
       label: category.name,
       value: category.name,

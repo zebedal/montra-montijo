@@ -80,7 +80,7 @@ As colunas e as regras completas estão nos ficheiros SQL.
 
 ## Funções e ficheiros
 
-- **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`.
+- **`search_businesses(p_query, p_limit, p_offset)`**: pesquisa negócios visíveis por nome, categoria, termos, descrição e localidade, sem distinguir acentos. Usa a extensão `unaccent`. O site chama-a com o texto sem o nome da terra e também no singular: ver `lib/search-query.ts`.
 - **`handle_new_user()`**: cria a linha em `profiles` quando nasce uma conta.
 - **`set_updated_at()`**: atualiza `updated_at` em `business_claims`.
 - **`business-media`** (Storage, leitura pública): logótipos, galerias, campanhas e imagens temporárias.
