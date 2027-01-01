@@ -8,6 +8,12 @@
 export const TERRA = {
   siteName: "Montra Montijo",
   hashtags: "#Montijo #ComércioLocal #MontraMontijo",
+  /** Nas imagens das publicações. */
+  slogan: "O que é nosso, mostra-se",
+  brandColor: "#0a7a3b",
+  /** Pasta pública das fotografias dos negócios, no Supabase desta montra. */
+  mediaUrl:
+    "https://tegalhhmnwqidjupgpgo.supabase.co/storage/v1/object/public/business-media",
 
   /** O nome e as suas contrações, para as frases ficarem bem escritas. */
   name: "Montijo",

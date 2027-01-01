@@ -4,7 +4,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+import { getSiteHost } from "../../lib/site-url.ts";
 import { SOCIAL_POSTS } from "../../lib/social/posts.ts";
+import { TERRA } from "../../lib/terra.ts";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const file = (path) => new URL(path, import.meta.url);
@@ -12,9 +14,6 @@ const data = (path, type) =>
   `data:${type};base64,${readFileSync(file(path)).toString("base64")}`;
 const escape = (text) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-
-const MEDIA_URL =
-  "https://tegalhhmnwqidjupgpgo.supabase.co/storage/v1/object/public/business-media";
 
 async function download(url) {
   const response = await fetch(url);
@@ -24,11 +23,11 @@ async function download(url) {
 }
 
 /** Fotografia ou logótipo que o dono pôs na ficha. */
-const media = (path) => download(`${MEDIA_URL}/${path}`);
+const media = (path) => download(`${TERRA.mediaUrl}/${path}`);
 
 const awning = Array.from(
   { length: 9 },
-  (_, i) => `<i style="background:${i % 2 ? "#fff" : "#0a7a3b"}"></i>`
+  (_, i) => `<i style="background:${i % 2 ? "#fff" : TERRA.brandColor}"></i>`
 ).join("");
 
 async function html({ business, image }) {
@@ -51,7 +50,7 @@ async function html({ business, image }) {
 @font-face{font-family:A;font-weight:800;src:url(${data("fonts/archivo-latin-800-normal.woff2", "font/woff2")})}
 *{box-sizing:border-box;margin:0}
 body{width:1080px;height:1350px;overflow:hidden;position:relative;background:#fff;color:#151515;font:500 34px/1.25 A}
-.photo{position:absolute;inset:0 0 auto;height:880px;background:${photo ? `url(${photo})` : "#0a7a3b"} ${image.position ?? "center"}/cover}
+.photo{position:absolute;inset:0 0 auto;height:880px;background:${photo ? `url(${photo})` : TERRA.brandColor} ${image.position ?? "center"}/cover}
 .awning{position:absolute;left:0;right:0;top:0;height:92px;display:flex;filter:drop-shadow(0 8px 10px #0006)}
 .awning i{flex:1;border-radius:0 0 60px 60px}
 .sign{position:absolute;left:56px;top:808px;max-width:968px;height:144px;display:flex;background:#151515;color:#fff}
@@ -60,7 +59,7 @@ body{width:1080px;height:1350px;overflow:hidden;position:relative;background:#ff
 .sign b{font-weight:800;font-size:54px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
 .sign span{font-size:30px;color:#e9e4d8}
 h1{position:absolute;left:56px;right:56px;top:990px;height:204px;display:flex;align-items:center;font:800 88px/1.04 A;letter-spacing:-.035em;text-wrap:balance}
-footer{position:absolute;left:0;right:0;bottom:0;height:128px;background:#0a7a3b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 0 0 56px;font-size:30px;line-height:1.2}
+footer{position:absolute;left:0;right:0;bottom:0;height:128px;background:${TERRA.brandColor};color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 0 0 56px;font-size:30px;line-height:1.2}
 footer b{display:block;font:800 42px/1.15 A;letter-spacing:-.02em}
 footer div:last-child{background:#fff;height:128px;padding:20px 48px 0 40px}
 footer img{height:88px}
@@ -96,7 +95,7 @@ ${business ? `<div class=sign>${logo ? `<img src="${logo}">` : ""}<div><b>${esca
 ${image.screen ? `<div class=phone style="background-image:url(${local(image.screen)})"></div>` : ""}
 ${image.events ? `<ul class=events>${events.map((event) => `<li><div class=blur style="background-image:url(${event.image})"></div><figure style="background-image:url(${event.image});background-position:${event.position ?? "center"}"></figure><section><time><b>${escape(event.day)}</b>${escape(event.time)}</time><div><b>${escape(event.title)}</b><span>${escape(event.place)}</span></div></section></li>`).join("")}</ul>` : ""}
 <h1><span>${escape(image.headline)}</span></h1>
-<footer><div>${business ? "Descubra mais negócios do Montijo" : image.events ? `Informação e imagens: ${escape(image.source)}` : "O que é nosso, mostra-se"}<b>www.montramontijo.pt</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
+<footer><div>${business ? `Descubra mais negócios ${TERRA.of}` : image.events ? `Informação e imagens: ${escape(image.source)}` : TERRA.slogan}<b>${getSiteHost()}</b></div><div><img src="${data("../../public/images/new-logo.png", "image/png")}"></div></footer>`;
 }
 
 const only = process.argv[2];
