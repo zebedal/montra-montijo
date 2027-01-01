@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 import { MEDIA_BUCKET } from "@/lib/supabase/config";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 import { accountHasDataElsewhere } from "@/lib/queries/accountHasDataElsewhere";
@@ -65,7 +65,7 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
 
   const {
     data: { user },

@@ -5,7 +5,7 @@ import {
   hasSubscriptionToCancel
 } from "@/lib/stripe/subscription-status";
 import { stripe } from "@/lib/stripe/server";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { MEDIA_BUCKET } from "@/lib/supabase/config";
 
@@ -21,7 +21,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Negócio inválido." }, { status: 400 });
     }
 
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
 
     const {
       data: { user },

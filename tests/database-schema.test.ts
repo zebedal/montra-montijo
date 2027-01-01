@@ -68,26 +68,27 @@ test("os pedidos e as imagens usam o schema configurado", () => {
   );
 });
 
-test("só a configuração escreve os nomes das pastas e cria ligações sem schema", () => {
-  for (const folder of ["app", "components", "lib"]) {
-    for (const path of readdirSync(folder, {
-      recursive: true,
-      encoding: "utf8"
-    })) {
-      const file = `${folder}/${path}`;
-      if (!/\.tsx?$/.test(file) || file.startsWith("lib/supabase/")) continue;
+test("todas as ligações e pastas de imagens seguem a configuração", () => {
+  const files = ["app", "components", "lib", "scripts"]
+    .flatMap((folder) =>
+      readdirSync(folder, { recursive: true, encoding: "utf8" }).map(
+        (path) => `${folder}/${path}`
+      )
+    )
+    .filter((file) => /\.tsx?$/.test(file))
+    .concat("proxy.ts");
+  const connections = files.filter((file) => {
+    const source = readFileSync(file, "utf8");
 
-      const source = readFileSync(file, "utf8");
+    if (!/^lib\/supabase\/(?:config|schema-sql)\.ts$/.test(file)) {
       assert.doesNotMatch(source, /business-media|category-hero/, file);
-      assert.doesNotMatch(source, /from "@supabase\/ssr"/, file);
     }
-  }
-  for (const file of [
-    "proxy.ts",
-    "lib/supabase/admin.ts",
-    "lib/supabase/client.ts",
-    "lib/supabase/server.ts"
-  ]) {
+    return /import \{[^}]*\bcreate\w*Client\b[^}]*\} from "@supabase\//.test(source);
+  });
+
+  // Uma ligação nova sem o schema lia e escrevia nos dados de outro site.
+  assert.ok(connections.length >= 5);
+  for (const file of connections) {
     assert.match(readFileSync(file, "utf8"), /db: \{ schema: DB_SCHEMA \}/, file);
   }
 });

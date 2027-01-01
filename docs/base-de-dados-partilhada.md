@@ -55,6 +55,8 @@ Para retirar um site, tira primeiro o schema de Exposed schemas e só depois o a
 
 O perfil nasce só com o `id`: o email está na conta. O registo por email diz em que site foi feito, em `db_schema`, e só nesse se cria o perfil. Com o Google, ou para quem já tinha conta noutro site, o perfil nasce ao voltar do Google ou ao abrir o perfil na área de cliente. Assim, o resumo semanal conta só as contas de cada site. Quem entra com a palavra-passe de outro site e nunca abre o perfil não é contado.
 
+A [app](app.md) liga-se ao Supabase por si: numa base partilhada, também tem de escolher o schema e as pastas de imagens, e de enviar `db_schema` no registo.
+
 Um erro a criar o perfil fica nos registos do Supabase e não trava o registo.
 
 ## Apagar a conta

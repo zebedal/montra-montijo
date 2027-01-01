@@ -62,6 +62,8 @@ const checkouts = new Map<string, Checkout>();
 /** `null` é uma base de dados só com este site, sem a função. */
 let hasDataElsewhere: boolean | "error" | null = null;
 const subscriptions = new Map<string, Subscription>();
+/** Sessões da app: o código que ela envia e a pessoa a quem pertence. */
+const appTokens = new Map<string, string>();
 let sessionUserId: string | null = null;
 
 const realStripe = new Stripe("sk_test_inventada");
@@ -151,6 +153,13 @@ globalThis.fetch = async (input, init) => {
     }
     return Response.json(hasDataElsewhere);
   }
+  if (url.pathname === "/auth/v1/user") {
+    const token = request.headers.get("authorization")?.replace("Bearer ", "");
+    const id = appTokens.get(token ?? "");
+    return id
+      ? Response.json({ id, email: users.get(id) })
+      : Response.json({ message: "invalid JWT" }, { status: 403 });
+  }
   if (url.pathname.startsWith("/storage/v1/")) {
     if (request.method === "DELETE") {
       removedFiles.push({
@@ -216,6 +225,7 @@ export function reset() {
   hasDataElsewhere = null;
   users.clear();
   subscriptions.clear();
+  appTokens.clear();
   sessionUserId = null;
   addUser(ADMIN_ID, "montra@exemplo.pt");
 }
@@ -242,6 +252,13 @@ export function addCheckout(
 
 export function signIn(userId: string | null) {
   sessionUserId = userId;
+}
+
+/** Uma sessão da app, que chega no cabeçalho e não nos cookies. */
+export function signInToApp(userId: string) {
+  const token = `app-${userId}`;
+  appTokens.set(token, userId);
+  return token;
 }
 
 export function addSubscription(
@@ -290,11 +307,14 @@ export function stripeEvent(type: string, object: unknown) {
   });
 }
 
-export function jsonRequest(body: unknown, method = "POST") {
+export function jsonRequest(body: unknown, method = "POST", token?: string) {
   return new Request("https://exemplo.pt/api", {
     method,
     body: JSON.stringify(body),
-    headers: { "content-type": "application/json" }
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {})
+    }
   });
 }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 
 type Props = {
   params: Promise<{
@@ -8,8 +8,8 @@ type Props = {
   }>;
 };
 
-export async function PATCH(_request: Request, { params }: Props) {
-  const supabase = await createClient();
+export async function PATCH(request: Request, { params }: Props) {
+  const supabase = await createRequestClient(request);
 
   const { claimId } = await params;
 
