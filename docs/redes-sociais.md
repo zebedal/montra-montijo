@@ -28,7 +28,7 @@ Para cancelar, volta a `approved: false` ou apaga a entrada, e publica o site an
 
 O texto guardado é só a parte escrita. O link, a identificação no Instagram, o convite a reivindicar e os hashtags são acrescentados por `buildCaption`, em `lib/social/post.ts`. O convite só aparece enquanto a ficha for da Montra. Se a ficha deixar de estar visível, a publicação não sai.
 
-O motivo para visitar o site é descobrir outros negócios do Montijo. Evita «da nossa terra», que soa demasiado pessoal. Não prometas contactos nem moradas: para isso, as pessoas usam o Google.
+O motivo para visitar o site é descobrir outros negócios da terra, escrita pelo nome. Evita «da nossa terra», que soa demasiado pessoal. Não prometas contactos nem moradas: para isso, as pessoas usam o Google.
 
 ## Ligação à Meta
 

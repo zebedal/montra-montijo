@@ -32,6 +32,8 @@ Nunca passa do Montijo para outra montra:
 | Dados inseridos por migrações | `supabase/migrations/` |
 | Chaves e contas | Vercel, Supabase, Stripe, Resend, InvoiceXpress e Meta |
 
+As regras e os desenhos das publicações são iguais em todas as montras: os temas, a ordem, as imagens dos eventos e a identificação dos envolvidos (`docs/redes-sociais.md`, `lib/social/post.ts`, `lib/social/meta.ts` e `scripts/social/render-images.mjs`). O que muda é o conteúdo de `lib/social/posts.ts`, as fotografias e os dados de `lib/terra.ts`, incluindo a cor, a frase e a pasta das fotografias. Cada montra tem a sua app e o seu token da Meta, e cada publicação precisa de aprovação para essa terra.
+
 Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade aberta no Montijo não fica aberta nas outras por causa disso. Atenção aos que já vêm ligados por omissão, como `NEARBY_MAP_ENABLED`.
 
 ## Sincronizar uma montra
