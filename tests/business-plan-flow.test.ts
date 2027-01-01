@@ -8,14 +8,21 @@ import {
   shouldStartAutomaticCheckout
 } from "../lib/business-plan";
 
-test("a campanha abre diretamente a criação com Premium", () => {
+test("quem ainda não tem negócio abre diretamente a criação com Premium", () => {
   assert.deepEqual(
-    getCampaignPrimaryCta({
-      hasPremiumBusiness: false,
-      isAuthenticated: true
-    }),
+    getCampaignPrimaryCta({ hasPremiumBusiness: false, hasBusiness: false }),
     {
       href: "/criar-negocio?plan=premium",
+      label: "Criar página com Premium"
+    }
+  );
+});
+
+test("quem já tem um negócio ativa o Premium nele, sem criar outro", () => {
+  assert.deepEqual(
+    getCampaignPrimaryCta({ hasPremiumBusiness: false, hasBusiness: true }),
+    {
+      href: "/area-cliente/campanhas#ativar-premium",
       label: "Ativar o Plano Premium"
     }
   );
@@ -25,7 +32,7 @@ test("um negócio Premium abre a gestão de campanhas", () => {
   assert.equal(
     getCampaignPrimaryCta({
       hasPremiumBusiness: true,
-      isAuthenticated: true
+      hasBusiness: true
     }).href,
     "/area-cliente/campanhas"
   );
