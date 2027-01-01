@@ -9,6 +9,7 @@ Está em teste. `isNearbyMapEnabled` (`lib/feature-flags.ts`) esconde a página 
 ## Regras
 
 - A ordem é só a distância, em linha reta. O plano pago mostra a etiqueta, mas não passa à frente.
+- A localização é pedida ao abrir a página. O botão redondo no mapa volta a pedi-la.
 - A localização fica na memória da página. Não é guardada nem enviada à Montra.
 - O pin azul é o ponto de partida e pode ser arrastado, com ou sem localização.
 - A pesquisa (`searchNearby`) corre no browser, só nos negócios do mapa: nome, categoria e sinónimos, especialidades e rua. Usa a descrição só se não encontrar mais nada.
