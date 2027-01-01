@@ -137,9 +137,11 @@ function Choices({
 type Props = {
   /** Negócios visíveis por tipo de serviço. */
   businessesByService: Record<string, RequestBusinessOption[]>;
+  /** Fora do site público, também se pode experimentar sem donos. */
+  isTest: boolean;
 };
 
-export default function RequestForm({ businessesByService }: Props) {
+export default function RequestForm({ businessesByService, isTest }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -158,7 +160,8 @@ export default function RequestForm({ businessesByService }: Props) {
   const [errors, setErrors] = useState<ServiceRequestErrors>({});
 
   const [recipientChoice, setRecipientChoice] = useState(readRecipientChoice);
-  const { excluded, includesUnowned } = recipientChoice;
+  const { excluded } = recipientChoice;
+  const includesUnowned = isTest && recipientChoice.includesUnowned;
   const [recipientsError, setRecipientsError] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [website, setWebsite] = useState("");
@@ -465,7 +468,11 @@ export default function RequestForm({ businessesByService }: Props) {
               <ClosedService
                 service={service}
                 businesses={businesses}
-                onTryUnowned={() => updateRecipients({ includesUnowned: true })}
+                onTryUnowned={
+                  isTest
+                    ? () => updateRecipients({ includesUnowned: true })
+                    : undefined
+                }
               />
             )}
           </div>
@@ -706,7 +713,14 @@ export default function RequestForm({ businessesByService }: Props) {
                   : `os ${recipientCount} negócios que recebem o pedido.`}{" "}
                 {isChoosing
                   ? "O telefone só é partilhado com quem escolher."
-                  : "O telefone também é partilhado."}
+                  : "O telefone também é partilhado."}{" "}
+                <Link
+                  href="/politica-de-privacidade#pedidos-de-servico"
+                  target="_blank"
+                  className="font-medium text-green-800 underline underline-offset-4"
+                >
+                  Como tratamos os seus dados
+                </Link>
               </p>
             </div>
           )}

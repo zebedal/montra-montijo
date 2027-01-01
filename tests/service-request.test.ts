@@ -8,6 +8,7 @@ import {
 } from "../lib/emails/service-request";
 import { categoryIcons } from "../lib/category-icons";
 import {
+  getOpenServices,
   getRecipientOptions,
   getRequestRecipients,
   isServiceOpen
@@ -19,7 +20,8 @@ import {
   EMPTY_SERVICE_REQUEST,
   getAllowedStep,
   getStepErrors,
-  isServiceRequestPreviewEnabled,
+  areServiceRequestsEnabled,
+  isServiceRequestTest,
   parseRequestPhone,
   parseServiceRequestDraft,
   REQUEST_SERVICES,
@@ -49,16 +51,26 @@ const complete = {
   contactMode: "call"
 };
 
-test("os pedidos ficam escondidos no site público", () => {
-  assert.equal(
-    isServiceRequestPreviewEnabled({ VERCEL_ENV: "production", NODE_ENV: "production" }),
-    false
-  );
-  assert.equal(isServiceRequestPreviewEnabled({ NODE_ENV: "production" }), false);
-  assert.equal(
-    isServiceRequestPreviewEnabled({ VERCEL_ENV: "preview", NODE_ENV: "production" }),
-    true
-  );
+test("os pedidos só abrem ao público com o interruptor ligado", () => {
+  const production = { VERCEL_ENV: "production", NODE_ENV: "production" };
+  const preview = { VERCEL_ENV: "preview", NODE_ENV: "production" };
+  assert.ok(!areServiceRequestsEnabled(production));
+  assert.ok(!areServiceRequestsEnabled({ ...production, SERVICE_REQUESTS_ENABLED: "1" }));
+  assert.ok(areServiceRequestsEnabled({ ...production, SERVICE_REQUESTS_ENABLED: "true" }));
+  assert.ok(!areServiceRequestsEnabled({ NODE_ENV: "production" }));
+  assert.ok(areServiceRequestsEnabled(preview));
+  // Em develop são sempre de experiência, mesmo com o interruptor ligado.
+  assert.ok(isServiceRequestTest({ ...preview, SERVICE_REQUESTS_ENABLED: "true" }));
+  assert.ok(!isServiceRequestTest({ ...production, SERVICE_REQUESTS_ENABLED: "true" }));
+});
+
+test("só se convida a pedir serviços com quem os receba", () => {
+  const business = { id: "a", name: "A", slug: "a", locality: "Montijo", phone: null };
+  const open = getOpenServices({
+    pintura: [{ ...business, canReceive: false }],
+    limpezas: [{ ...business, canReceive: true }]
+  });
+  assert.deepEqual(open.map(({ slug }) => slug), ["limpezas"]);
 });
 
 test("o texto livre sugere o serviço certo", () => {

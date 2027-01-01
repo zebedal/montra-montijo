@@ -12,7 +12,7 @@ type Props = {
   service: RequestService;
   businesses: RequestBusinessOption[];
   /** Só na versão de teste. */
-  onTryUnowned: () => void;
+  onTryUnowned?: () => void;
 };
 
 /** Sem negócios que cheguem para receber, mais vale ligar já do que esperar. */
@@ -54,7 +54,7 @@ export default function ClosedService({
         </>
       )}
 
-      {businesses.length > 0 && (
+      {onTryUnowned && businesses.length > 0 && (
         <div className="mt-7 rounded-xl border border-dashed border-brand-ink/30 p-4 text-sm leading-6">
           <p>
             <strong>Versão de teste.</strong> Este serviço ainda não tem nenhum

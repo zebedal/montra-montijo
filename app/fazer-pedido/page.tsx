@@ -6,7 +6,10 @@ import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import RequestExplainer from "@/components/service-requests/RequestExplainer";
 import RequestForm from "@/components/service-requests/RequestFormLoader";
 import { getRequestBusinesses } from "@/lib/queries/request-businesses";
-import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
+import {
+  areServiceRequestsEnabled,
+  isServiceRequestTest
+} from "@/lib/service-request";
 
 export const dynamic = "force-dynamic";
 
@@ -30,14 +33,17 @@ export const metadata: Metadata = {
 };
 
 export default async function ServiceRequestPage() {
-  if (!isServiceRequestPreviewEnabled()) notFound();
+  if (!areServiceRequestsEnabled()) notFound();
 
   const businessesByService = await getRequestBusinesses();
 
   return (
     <main className="min-h-[70vh] bg-brand-mint-light">
       <PreviewNotice />
-      <RequestForm businessesByService={businessesByService ?? {}} />
+      <RequestForm
+        businessesByService={businessesByService ?? {}}
+        isTest={isServiceRequestTest()}
+      />
       <FirstStepOnly>
         <RequestExplainer />
       </FirstStepOnly>

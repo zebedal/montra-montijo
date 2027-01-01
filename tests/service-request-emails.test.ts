@@ -27,8 +27,8 @@ const otherId = "22222222-2222-4222-8222-222222222222";
 
 test("os emails só saem do site público e com a variável ligada", () => {
   const on = "true";
-  const check = (VERCEL_ENV?: string, SERVICE_REQUEST_EMAILS_ENABLED?: string) =>
-    areRequestEmailsEnabled({ VERCEL_ENV, SERVICE_REQUEST_EMAILS_ENABLED });
+  const check = (VERCEL_ENV?: string, SERVICE_REQUESTS_ENABLED?: string) =>
+    areRequestEmailsEnabled({ VERCEL_ENV, SERVICE_REQUESTS_ENABLED });
   assert.ok(check("production", on));
   assert.ok(!check("production"));
   assert.ok(!check("production", "1"));

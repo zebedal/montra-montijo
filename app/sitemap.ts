@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { BUSINESSES_PER_PAGE } from "@/lib/queries/getPublicBusinesses";
-import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -164,7 +164,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7
     })) ?? [];
 
-  const requestPages: MetadataRoute.Sitemap = isServiceRequestPreviewEnabled()
+  const requestPages: MetadataRoute.Sitemap = areServiceRequestsEnabled()
     ? [
         {
           url: `${siteUrl}/fazer-pedido`,

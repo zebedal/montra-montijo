@@ -42,7 +42,7 @@ function BusinessRequest() {
       Pedidos recebidos
     </Link>
   );
-  const testLink = access && !recipientId && (
+  const testLink = access?.testBusinessToken && !recipientId && (
     <Link
       href={getTrackingPath(access.token)}
       className="mt-8 flex min-h-11 items-center text-sm font-medium underline underline-offset-4"

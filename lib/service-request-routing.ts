@@ -1,4 +1,5 @@
 import type { BusinessPlan } from "@/lib/business-plan";
+import { REQUEST_SERVICES } from "@/lib/service-request";
 
 /** Um serviço só aceita pedidos quando tem estes negócios com dono. */
 export const MIN_BUSINESSES_TO_OPEN = 1;
@@ -51,6 +52,15 @@ export function isServiceOpen(businesses: RequestBusinessOption[]) {
   return (
     businesses.filter(({ canReceive }) => canReceive).length >=
     MIN_BUSINESSES_TO_OPEN
+  );
+}
+
+/** Os serviços que já têm quem receba pedidos, pela ordem do formulário. */
+export function getOpenServices(
+  businessesByService: Record<string, RequestBusinessOption[]>
+) {
+  return REQUEST_SERVICES.filter(({ slug }) =>
+    isServiceOpen(businessesByService[slug] ?? [])
   );
 }
 

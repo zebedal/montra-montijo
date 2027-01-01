@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isSepaDebitEnabled } from "@/lib/stripe/paymentMethods";
 import {
-  isServiceRequestPreviewEnabled,
+  areServiceRequestsEnabled,
   REQUEST_SERVICES
 } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 // Só anuncia os pedidos de serviço onde eles existem.
-const hasServiceRequests = isServiceRequestPreviewEnabled();
+const hasServiceRequests = areServiceRequestsEnabled();
 
 const plans = [
   {

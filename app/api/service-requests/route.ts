@@ -6,7 +6,7 @@ import {
 import { notifyAfterResponse } from "@/lib/resend/sendServiceRequestEmails";
 import {
   getRequestService,
-  isServiceRequestPreviewEnabled
+  isServiceRequestTest
 } from "@/lib/service-request";
 import {
   createAccessToken,
@@ -46,7 +46,7 @@ export const POST = protectRequestRoute(async (request) => {
   }
 
   // Quem recebe é decidido aqui, e não pelo que o browser enviou.
-  const isTest = isServiceRequestPreviewEnabled();
+  const isTest = isServiceRequestTest();
   const service = getRequestService(draft.service)!;
   const businesses = (await getRequestBusinesses([service]))?.[service.slug];
   if (!businesses) {

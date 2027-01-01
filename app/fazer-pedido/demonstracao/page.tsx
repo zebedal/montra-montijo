@@ -7,7 +7,7 @@ import RequestDemo from "@/components/service-requests/RequestDemo";
 import { getRequestBusinesses } from "@/lib/queries/request-businesses";
 import {
   getRequestService,
-  isServiceRequestPreviewEnabled
+  isServiceRequestTest
 } from "@/lib/service-request";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ type Props = {
 
 /** Só para a versão de teste: mostra o que hoje ainda não é enviado. */
 export default async function ServiceRequestDemoPage({ searchParams }: Props) {
-  if (!isServiceRequestPreviewEnabled()) notFound();
+  if (!isServiceRequestTest()) notFound();
 
   const { servico } = await searchParams;
   const service = getRequestService(

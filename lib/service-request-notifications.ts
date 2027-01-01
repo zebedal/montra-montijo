@@ -9,19 +9,19 @@ export type RequestEmailEvent = {
 );
 
 /**
- * Os emails só saem do site público e com `SERVICE_REQUEST_EMAILS_ENABLED`.
+ * Os emails só saem do site público e com `SERVICE_REQUESTS_ENABLED`.
  * Em develop, mesmo com a variável ligada, nunca sai nenhum: a base de dados e
  * a conta do Resend são as de produção.
  */
 export function areRequestEmailsEnabled(
   env: {
     VERCEL_ENV?: string;
-    SERVICE_REQUEST_EMAILS_ENABLED?: string;
+    SERVICE_REQUESTS_ENABLED?: string;
   } = process.env as Record<string, string | undefined>
 ) {
   return (
     env.VERCEL_ENV === "production" &&
-    env.SERVICE_REQUEST_EMAILS_ENABLED === "true"
+    env.SERVICE_REQUESTS_ENABLED === "true"
   );
 }
 

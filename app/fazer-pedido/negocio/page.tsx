@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 import PreviewNotice from "@/components/service-requests/PreviewNotice";
 import BusinessRequest from "@/components/service-requests/BusinessRequest";
-import { isServiceRequestPreviewEnabled } from "@/lib/service-request";
+import { areServiceRequestsEnabled } from "@/lib/service-request";
 
 export const metadata: Metadata = {
   title: "Pedido de um cliente",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 /** No lançamento, cada negócio recebe o seu link por email. */
 export default function Page() {
-  if (!isServiceRequestPreviewEnabled()) notFound();
+  if (!areServiceRequestsEnabled()) notFound();
 
   return (
     <main className="min-h-[70vh] bg-brand-mint-light">
