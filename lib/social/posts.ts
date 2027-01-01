@@ -43,8 +43,22 @@ export const SOCIAL_POSTS: SocialPost[] = [
     }
   },
   {
-    id: "2027-01-07-formiga-gulosa",
+    id: "2027-01-07-perto-de-mim",
     date: "2027-01-07",
+    approved: true,
+    link: "/perto-de-mim",
+    text: "Está na rua e precisa de um café, de uma farmácia ou de um sapateiro? 📍\n\nA Montra Montijo já mostra os negócios que estão mais perto de si, com a distância a que ficam. Escolha o que procura e veja o que há à sua volta. Não precisa de criar conta e a sua localização não fica guardada.",
+    image: {
+      photo: "praca-da-republica.jpg",
+      credit: "Foto: Vitor Oliveira, CC BY-SA 2.0, adaptada",
+      position: "0% 50%",
+      screen: "ecra-perto-de-mim.jpg",
+      headline: "O que há aqui perto?"
+    }
+  },
+  {
+    id: "2027-01-12-formiga-gulosa",
+    date: "2027-01-12",
     approved: true,
     business: {
       slug: "formiga-gulosa-montijo",
@@ -61,8 +75,23 @@ export const SOCIAL_POSTS: SocialPost[] = [
     }
   },
   {
-    id: "2027-01-12-bubbles-n-roses",
-    date: "2027-01-12",
+    id: "2027-01-14-mostre-o-seu-negocio",
+    date: "2027-01-14",
+    approved: true,
+    link: "/criar-negocio",
+    text: "Tem um negócio no Montijo? O próximo a aparecer aqui pode ser o seu.\n\nCrie a página do seu negócio na Montra Montijo e junte fotografias suas. É grátis. Depois, escolhemos negócios com boas fotografias para mostrar no Facebook e no Instagram.",
+    image: {
+      photo: "praca-da-republica.jpg",
+      credit: "Foto: Vitor Oliveira, CC BY-SA 2.0, adaptada",
+      position: "100% 50%",
+      screen: "ecra-criar-negocio.jpg",
+      screenSide: "left",
+      headline: "O próximo pode ser o seu."
+    }
+  },
+  {
+    id: "2027-01-19-bubbles-n-roses",
+    date: "2027-01-19",
     approved: true,
     business: {
       slug: "lavandaria-bubbles-n-roses-montijo",
@@ -79,8 +108,40 @@ export const SOCIAL_POSTS: SocialPost[] = [
     }
   },
   {
-    id: "2027-01-14-glow-lounge",
-    date: "2027-01-14",
+    id: "2027-01-21-fim-de-semana",
+    date: "2027-01-21",
+    approved: false,
+    link: "/eventos/fim-de-semana",
+    tags: [
+      "casadamusicajorgepeixinho",
+      "mascarenhasmartins",
+      "municipiodomontijo"
+    ],
+    text: "Música nova e leitura em família, tudo no mesmo fim de semana. 🎶\n\nNa sexta, dia 22, às 21h30, os Encontros de Música Nova juntam o Grupo de Música Contemporânea de Lisboa a quatro jovens criadores. No domingo, dia 24, às 10h30, há Clube de Leitura em Família, com a Companhia Mascarenhas-Martins. São os dois na Casa da Música Jorge Peixinho e são gratuitos. Para o clube, é preciso marcar.\n\nFonte: agenda da Câmara Municipal do Montijo.",
+    image: {
+      headline: "Este fim de semana no Montijo",
+      events: [
+        {
+          day: "Sex 22",
+          time: "21h30",
+          title: "Encontros de Música Nova",
+          place: "Grupo de Música Contemporânea de Lisboa, na Casa da Música Jorge Peixinho",
+          image: "https://www.mun-montijo.pt/cmmontijo/uploads/event/image/2510/encontrosmusicanova2.png"
+        },
+        {
+          day: "Dom 24",
+          time: "10h30",
+          title: "Clube de Leitura em Família",
+          place: "Companhia Mascarenhas-Martins, na Casa da Música Jorge Peixinho",
+          image: "https://www.mun-montijo.pt/cmmontijo/uploads/event/image/2511/clubeleitura1.png"
+        }
+      ],
+      source: "Câmara Municipal do Montijo"
+    }
+  },
+  {
+    id: "2027-01-26-glow-lounge",
+    date: "2027-01-26",
     approved: true,
     business: {
       slug: "glow-lounge-montijo",
@@ -94,35 +155,6 @@ export const SOCIAL_POSTS: SocialPost[] = [
       logo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/logo/cc62c66d-5a56-4f16-8524-88a7094340e2.webp",
       place: "Rua José Vito da Silva, 2",
       headline: "Janeiro também pode ter cor."
-    }
-  },
-  {
-    id: "2027-01-19-perto-de-mim",
-    date: "2027-01-19",
-    approved: true,
-    link: "/perto-de-mim",
-    text: "Está na rua e precisa de um café, de uma farmácia ou de um sapateiro? 📍\n\nA Montra Montijo já mostra os negócios que estão mais perto de si, com a distância a que ficam. Escolha o que procura e veja o que há à sua volta. Não precisa de criar conta e a sua localização não fica guardada.",
-    image: {
-      photo: "praca-da-republica.jpg",
-      credit: "Foto: Vitor Oliveira, CC BY-SA 2.0, adaptada",
-      position: "0% 50%",
-      screen: "ecra-perto-de-mim.jpg",
-      headline: "O que há aqui perto?"
-    }
-  },
-  {
-    id: "2027-01-26-mostre-o-seu-negocio",
-    date: "2027-01-26",
-    approved: true,
-    link: "/criar-negocio",
-    text: "Tem um negócio no Montijo? O próximo a aparecer aqui pode ser o seu.\n\nCrie a página do seu negócio na Montra Montijo e junte fotografias suas. É grátis. Depois, escolhemos negócios com boas fotografias para mostrar no Facebook e no Instagram.",
-    image: {
-      photo: "praca-da-republica.jpg",
-      credit: "Foto: Vitor Oliveira, CC BY-SA 2.0, adaptada",
-      position: "100% 50%",
-      screen: "ecra-criar-negocio.jpg",
-      screenSide: "left",
-      headline: "O próximo pode ser o seu."
     }
   }
 ];
