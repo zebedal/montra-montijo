@@ -7,8 +7,11 @@ import { getMyBusinesses } from "@/lib/queries/getMyBusinesses";
 import { Metadata } from "next";
 import PaymentMethodUpdatedToast from "@/components/area-cliente/PaymentMethodUpdatedToast";
 import PremiumCheckoutDialog from "@/components/area-cliente/PremiumCheckoutDialog";
+import WelcomeMessage from "@/components/area-cliente/WelcomeMessage";
+import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { canStartSubscription } from "@/lib/stripe/subscription-status";
+import { shouldShowWelcome } from "@/lib/welcome";
 import { Routes } from "@/types";
 
 export const metadata: Metadata = {
@@ -28,8 +31,12 @@ export default async function ClientAreaPage({ searchParams }: Props) {
     await Promise.all([getMyBusinesses(), requireAdmin(), searchParams]);
 
   if (!businesses || businesses.length === 0) {
+    const showWelcome = shouldShowWelcome(await getCurrentUser());
+
     return (
       <div className="space-y-8">
+        {showWelcome && <WelcomeMessage />}
+
         <div>
           <h1 className="text-3xl font-bold">Os meus negócios</h1>
 
@@ -55,15 +62,18 @@ export default async function ClientAreaPage({ searchParams }: Props) {
               muito mais.
             </p>
 
-            <Button
-              asChild
-              size="lg"
-              className="mt-6 bg-brand-primary text-white hover:bg-green-700"
-            >
-              <Link href={Routes.CRIAR_NEGOCIO}>
-                Criar a página do meu negócio
-              </Link>
-            </Button>
+            {/* As boas-vindas já têm este botão. */}
+            {!showWelcome && (
+              <Button
+                asChild
+                size="lg"
+                className="mt-6 bg-brand-primary text-white hover:bg-green-700"
+              >
+                <Link href={Routes.CRIAR_NEGOCIO}>
+                  Criar a página do meu negócio
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>
