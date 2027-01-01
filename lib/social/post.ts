@@ -14,13 +14,31 @@ export type SocialPost = {
     /** Nome da conta, sem @. Só se estiver confirmado: a conta é notificada. */
     instagram?: string;
   };
+  /** Página a abrir nas publicações sem negócio, como `/perto-de-mim`. */
+  link?: string;
+  /**
+   * Outras contas de Instagram envolvidas, sem @. Só contas oficiais e
+   * confirmadas: são notificadas quando a publicação sai.
+   */
+  tags?: string[];
   text: string;
   image: {
     /**
      * Fotografia real do próprio negócio, posta na ficha pelo dono: o caminho
-     * em `business_images.url`. Sem negócio, um JPEG da pasta `public`.
+     * em `business_images.url`. Sem negócio, um JPEG de `scripts/social/imagens`.
+     * Só as publicações de eventos dispensam fotografia.
      */
-    photo: string;
+    photo?: string;
+    /** Autor e licença da fotografia, quando a licença o exige. */
+    credit?: string;
+    /** Captura real do site, mostrada num telemóvel: JPEG da mesma pasta. */
+    screen?: string;
+    /** Lado do telemóvel. Por omissão, à direita. */
+    screenSide?: "left";
+    /** Cartaz de agenda. Confirma cada linha na página do organizador. */
+    events?: { day: string; time: string; title: string; place: string }[];
+    /** De onde vieram os eventos. */
+    source?: string;
     /** Zona da fotografia a mostrar, como em `background-position`. */
     position?: string;
     /** Logótipo da ficha: o caminho em `businesses.logo_url`. */
@@ -39,6 +57,11 @@ export function getPostForDate(posts: SocialPost[], date: string) {
 
 export function getPostImageUrl(post: SocialPost, siteUrl: string) {
   return `${siteUrl}/social/posts/${post.id}.jpg`;
+}
+
+/** Contas a identificar no Instagram, sem repetições. */
+export function getInstagramTags({ business, tags = [] }: SocialPost) {
+  return [...new Set([business?.instagram ?? [], tags].flat())];
 }
 
 /**
@@ -60,7 +83,7 @@ export function buildCaption({
 }) {
   const { business } = post;
   const parts = [post.text];
-  const path = business ? `/negocio/${business.slug}` : "/";
+  const path = business ? `/negocio/${business.slug}` : (post.link ?? "/");
   const link = `${siteUrl}${path}?utm_source=${network}&utm_medium=social`;
 
   if (network === "facebook") {
@@ -70,11 +93,12 @@ export function buildCaption({
         : `Saiba mais: ${link}`
     );
   } else {
-    if (business?.instagram) parts.push(`📍 @${business.instagram}`);
+    const tags = getInstagramTags(post).map((name) => `@${name}`);
+    if (tags.length > 0) parts.push(`${business ? "📍 " : ""}${tags.join(" ")}`);
     parts.push(
       business
         ? `Descubra outros negócios ${TERRA.of} em ${getSiteHost()}`
-        : `Saiba mais em ${getSiteHost()}`
+        : `Saiba mais em ${getSiteHost()}${post.link ?? ""}`
     );
   }
 

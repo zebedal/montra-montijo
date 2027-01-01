@@ -10,6 +10,7 @@ import {
 } from "@/lib/social/meta";
 import {
   buildCaption,
+  getInstagramTags,
   getPostForDate,
   getPostImageUrl,
   type SocialNetwork
@@ -58,6 +59,10 @@ export async function GET(request: NextRequest) {
   let canBeClaimed = false;
 
   if (post.business) {
+    if (!post.image.photo) {
+      return NextResponse.json({ skipped: "Falta a fotografia do negócio." });
+    }
+
     const { data, error } = await supabaseAdmin
       .from("businesses")
       .select("user_id, business_images!inner(url)")
@@ -101,7 +106,8 @@ export async function GET(request: NextRequest) {
       try {
         const published = await networks[network](page, {
           caption: buildCaption({ post, network, siteUrl, canBeClaimed }),
-          imageUrl
+          imageUrl,
+          tags: getInstagramTags(post)
         });
         result[network] = published ? "publicado" : "já estava publicado";
       } catch (error) {
