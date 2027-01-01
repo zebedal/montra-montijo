@@ -22,6 +22,7 @@ O projeto existe para ajudar e dar visibilidade ao comércio local, com planos p
 - Trabalha a partir de `develop` e abre os pull requests para `develop`. Um push para `main` publica em produção: só com autorização expressa do Sérgio.
 - `develop` pode ter funcionalidades ainda escondidas. Para publicar só uma alteração, cria um ramo a partir de `main`, traz os commits dela com `git cherry-pick` e abre outro pull request para `main`.
 - As montras de outras terras vão buscar as melhorias ao `main` deste repositório. Não escrevas o nome da terra à mão: usa `lib/terra.ts`. Separa as melhorias gerais dos dados do Montijo e escreve nos docs os passos manuais: ver `docs/outras-montras.md`.
+- Os skills do Claude são iguais para todas as montras e leem os dados da terra no repositório: ver `docs/skills.md`.
 - Usa yarn (existe `yarn.lock`); não cries `package-lock.json`.
 - `node_modules/next/dist/docs/` só existe depois de `yarn install`.
 - Nunca escrevas segredos nem dados pessoais no repositório. Ao documentar variáveis de ambiente, indica só os nomes.
