@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 type CategorySearchProps = {
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
   prominent?: boolean;
 };
 
@@ -24,7 +25,7 @@ export default function CategorySearch({
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Pesquisar categoria..."
+        placeholder={placeholder}
         className={
           prominent
             ? "h-14 rounded-2xl border-white/80 bg-white/95 pl-12 pr-4 text-base shadow-[0_14px_35px_rgba(72,55,35,0.1)] focus-visible:ring-emerald-700/25"

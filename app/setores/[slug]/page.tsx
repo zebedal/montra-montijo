@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const categories = await getSectorCategories(sector.id);
 
   const title = getSectorSearchTitle(sector.slug, sector.name);
-  const description = `${sector.description} Veja os negócios do concelho do Montijo.`;
+  const description = `${sector.description} Veja contactos, moradas e horários na Montra Montijo.`;
   const image = getSectorImage(sector.slug) ?? "/images/default-og-image.jpg";
 
   return {
