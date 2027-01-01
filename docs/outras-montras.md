@@ -36,6 +36,8 @@ Os interruptores (`..._ENABLED`) também são de cada terra: uma funcionalidade 
 
 Faz-se no repositório da outra montra. Este é só para leitura.
 
+O clone tem de ter o histórico completo. Se `git rev-parse --is-shallow-repository` responder `true`, corre primeiro `git fetch --unshallow`.
+
 ### Uma vez, para ligar os dois históricos
 
 ```bash
