@@ -23,7 +23,7 @@ export function OpenLicensePhotoFigure({
       <div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
         <Image
           src={photo.src}
-          alt={`Fachada de ${businessName}`}
+          alt={photo.alt ?? `Fachada de ${businessName}`}
           fill
           sizes="(min-width: 1024px) 66vw, 100vw"
           className="object-contain"
@@ -48,7 +48,7 @@ export function OpenLicensePhotoFigure({
         >
           {photo.author}
         </a>
-        , no Mapillary, maio de 2026. Licença{" "}
+        , no {photo.sourceName}, {photo.takenIn}. Licença{" "}
         <a
           href={photo.licenseUrl}
           target="_blank"
@@ -57,7 +57,7 @@ export function OpenLicensePhotoFigure({
         >
           {photo.license}
         </a>
-        . Recortada e com a cor corrigida.
+        . {photo.edits}
         {isBusinessOwner && (
           <>
             {" "}
