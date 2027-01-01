@@ -1,3 +1,4 @@
+import { TERRA } from "@/lib/terra";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getExternalUrl } from "@/lib/external-url";
 import { getSiteUrl } from "@/lib/site-url";
@@ -146,7 +147,7 @@ export default function LocalBusinessJsonLd({
             streetAddress: streetAddress || undefined,
             postalCode: business.postal_code || undefined,
             addressLocality: business.city || undefined,
-            addressRegion: "Setúbal",
+            addressRegion: TERRA.district,
             addressCountry: "PT"
           }
         : undefined,

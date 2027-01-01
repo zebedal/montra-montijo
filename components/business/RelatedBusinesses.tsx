@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 
 import type { PublicBusiness } from "@/types/business";
 import RelatedBusinessesCard from "./RelatedBusinessesCard";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   businesses: PublicBusiness[];
@@ -27,7 +28,7 @@ export default function RelatedBusinesses({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-            Mais opções no Montijo
+            Mais opções {TERRA.in}
           </p>
 
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">

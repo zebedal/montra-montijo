@@ -1,10 +1,6 @@
-export const BUSINESS_LOCALITIES = [
-  "Montijo",
-  "Sarilhos Grandes",
-  "Atalaia e Alto Estanqueiro-Jardia",
-  "Canha",
-  "Pegões"
-] as const;
+import { TERRA } from "@/lib/terra";
+
+export const BUSINESS_LOCALITIES = TERRA.localities;
 
 export type BusinessLocality = (typeof BUSINESS_LOCALITIES)[number];
 
@@ -24,5 +20,5 @@ export function getBusinessLocality(
   const alias = value ? LOCALITY_ALIASES[value.trim()] : undefined;
   if (alias) return alias;
 
-  return value && isBusinessLocality(value) ? value : "Montijo";
+  return value && isBusinessLocality(value) ? value : BUSINESS_LOCALITIES[0];
 }

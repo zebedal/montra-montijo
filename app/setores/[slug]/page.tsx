@@ -16,6 +16,7 @@ import { getLocalTitle } from "@/lib/local-title";
 import { getSectorSearchTitle } from "@/lib/search-titles";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -75,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const categories = await getSectorCategories(sector.id);
 
   const title = getSectorSearchTitle(sector.slug, sector.name);
-  const description = `${sector.description} Veja contactos, moradas e horários na Montra Montijo.`;
+  const description = `${sector.description} Veja contactos, moradas e horários na ${TERRA.siteName}.`;
   const image = getSectorImage(sector.slug) ?? "/images/default-og-image.jpg";
 
   return {
@@ -88,11 +89,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/setores/${sector.slug}`,
       type: "website",
       locale: "pt_PT",
-      siteName: "Montra Montijo",
+      siteName: TERRA.siteName,
       images: [
         {
           url: image,
-          alt: `${sector.name} no Montijo`
+          alt: `${sector.name} ${TERRA.in}`
         }
       ]
     },
@@ -177,7 +178,7 @@ export default async function SectorPage({ params }: Props) {
               {heroImage ? (
                 <Image
                   src={heroImage}
-                  alt={`Negócios do setor ${sector.name} no Montijo`}
+                  alt={`Negócios do setor ${sector.name} ${TERRA.in}`}
                   fill
                   preload
                   sizes="(max-width: 1024px) 100vw, 55vw"

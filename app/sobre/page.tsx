@@ -5,11 +5,12 @@ import { ArrowRight, Building2, HeartHandshake, MapPin } from "lucide-react";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { Button } from "@/components/ui/button";
+import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
-  title: { absolute: "Sobre a Montra Montijo" },
+  title: { absolute: `Sobre a ${TERRA.siteName}` },
   description:
-    "Conheça a missão da Montra Montijo e descubra como ajudamos a divulgar empresas, estabelecimentos e serviços do concelho.",
+    `Conheça a missão da ${TERRA.siteName} e descubra como ajudamos a divulgar empresas, estabelecimentos e serviços do concelho.`,
   alternates: {
     canonical: "/sobre"
   }
@@ -25,7 +26,7 @@ const values = [
   {
     title: "Proximidade",
     description:
-      "Queremos facilitar a ligação entre quem vive ou visita o Montijo e os negócios da região.",
+      `Queremos facilitar a ligação entre quem vive ou visita ${TERRA.the} e os negócios da região.`,
     icon: MapPin
   },
   {
@@ -40,8 +41,8 @@ export default function AboutPage() {
   return (
     <InstitutionalPage
       eyebrow="Conheça o projeto"
-      title="Sobre a Montra Montijo"
-      description="Uma plataforma criada para facilitar a descoberta e a divulgação dos negócios locais do concelho do Montijo."
+      title={`Sobre a ${TERRA.siteName}`}
+      description={`Uma plataforma criada para facilitar a descoberta e a divulgação dos negócios locais do concelho ${TERRA.of}.`}
     >
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
@@ -49,8 +50,8 @@ export default function AboutPage() {
         </h2>
 
         <p className="text-muted-foreground">
-          A Montra Montijo é um diretório digital dedicado às empresas,
-          estabelecimentos, profissionais e serviços do concelho do Montijo. A
+          A {TERRA.siteName} é um diretório digital dedicado às empresas,
+          estabelecimentos, profissionais e serviços do concelho {TERRA.of}. A
           plataforma permite pesquisar negócios por nome, categoria ou serviço e
           consultar informação útil como contactos, localização, horários,
           fotografias e redes sociais.
@@ -71,7 +72,7 @@ export default function AboutPage() {
 
         <p className="text-muted-foreground">
           Queremos contribuir para um comércio local mais visível, próximo e
-          competitivo. Ao facilitar a descoberta dos negócios do Montijo,
+          competitivo. Ao facilitar a descoberta dos negócios {TERRA.of},
           procuramos incentivar escolhas locais e promover uma relação mais
           direta entre comerciantes e clientes.
         </p>
@@ -108,7 +109,7 @@ export default function AboutPage() {
 
       <section className="rounded-2xl border bg-muted/20 p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">
-          Tem um negócio no Montijo?
+          Tem um negócio {TERRA.in}?
         </h2>
 
         <p className="mt-3 max-w-2xl text-muted-foreground">

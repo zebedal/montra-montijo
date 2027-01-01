@@ -7,6 +7,8 @@ import {
 } from "@/lib/emails/template";
 import { getBusinessPlanLabel, type PaidBusinessPlan } from "@/lib/business-plan";
 import { resend } from "@/lib/resend/server";
+import { getSiteUrl } from "@/lib/site-url";
+import { MONTRA_SENDER, MONTRA_EMAIL } from "@/lib/montra-email";
 
 type SendRenewalFailedEmailParams = {
   email: string;
@@ -19,7 +21,7 @@ export async function sendRenewalFailedEmail({
   businessName,
   plan
 }: SendRenewalFailedEmailParams) {
-  const clientAreaUrl = "https://www.montramontijo.pt/area-cliente";
+  const clientAreaUrl = `${getSiteUrl()}/area-cliente`;
   const planLabel = getBusinessPlanLabel(plan);
   const safeBusinessName = escapeHtml(businessName);
 
@@ -29,7 +31,7 @@ export async function sendRenewalFailedEmail({
     "Para resolver já, abra a área de cliente, escolha a subscrição do negócio e carregue em “Trocar método de pagamento”. Tentamos logo a cobrança em falta.";
 
   const { error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
     subject: `Não conseguimos cobrar o plano ${planLabel} de ${businessName}`,
     html: renderEmail({
@@ -60,7 +62,7 @@ ${clientAreaUrl}
 Se entretanto já resolveu, pode ignorar este email.
 
 Precisa de ajuda?
-geral@montramontijo.pt
+${MONTRA_EMAIL}
     `.trim()
   });
 

@@ -12,6 +12,7 @@ import {
   escapeHtml,
   renderEmail
 } from "./template";
+import { TERRA } from "@/lib/terra";
 
 const PORTAL_URL = "https://www.portaldasfinancas.gov.pt";
 
@@ -93,7 +94,7 @@ export function buildPaymentReceivedEmail({
           ? ""
           : emailButton("Abrir o Portal das Finanças", PORTAL_URL)
       ].join(""),
-      footer: "Aviso interno da Montra Montijo."
+      footer: `Aviso interno da ${TERRA.siteName}.`
     }),
     text: [
       intro,

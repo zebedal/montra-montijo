@@ -16,6 +16,8 @@ import {
 } from "@/lib/monthly-report";
 import { resend } from "@/lib/resend/server";
 import { getMonthlyReportSiteUrl } from "@/lib/resend/monthlyReportPreferences";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_SENDER } from "@/lib/montra-email";
 
 export type MonthlyReportRecommendation = {
   title: string;
@@ -94,7 +96,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
     ? `A página de ${safeBusinessName} teve atividade`
     : `Ainda não registámos atividade em ${safeBusinessName}`;
   const activityDescription = hasActivity
-    ? "Potenciais clientes continuam a encontrar o seu negócio na Montra Montijo."
+    ? `Potenciais clientes continuam a encontrar o seu negócio na ${TERRA.siteName}.`
     : "Não foram registadas visualizações ou interações durante este período.";
   const isPaid = isPaidBusinessPlan(plan);
   const suggestFeatured = shouldSuggestFeaturedPlan({
@@ -131,7 +133,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
   );
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
     subject: `${isTest ? "[TESTE] " : ""}${businessName}: atividade da página em ${periodLabel}`,
     headers: {
@@ -280,7 +282,7 @@ export async function sendMonthlyFreeBusinessReportEmail({
                       ${suggestFeatured && recommendations.length > 0 ? emailPanel(`<strong style="display:block;color:#15452e;">${suggestionTitle}</strong>${suggestionText}<br><br>${emailLink("Conhecer o Plano Destaque", choosePlanUrl)}`) : ""}
                       ${mainAction.url === businessUrl ? "" : emailNote(emailLink("Ver a página do negócio", businessUrl))}
       `,
-      footer: `Está a receber este resumo porque publicou este negócio na Montra Montijo. Se não pretender receber relatórios mensais, ${emailLink("pode cancelar automaticamente", reportPreferencesUrl)}.`
+      footer: `Está a receber este resumo porque publicou este negócio na ${TERRA.siteName}. Se não pretender receber relatórios mensais, ${emailLink("pode cancelar automaticamente", reportPreferencesUrl)}.`
     }),
     text: `
 ${testText}${hasActivity ? `A página de ${businessName} teve atividade` : `Ainda não registámos atividade em ${businessName}`} em ${periodLabel}

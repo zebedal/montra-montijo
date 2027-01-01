@@ -26,6 +26,7 @@ import { useUser } from "@/lib/supabase/useUser";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 
 import { Routes } from "@/types";
+import { TERRA } from "@/lib/terra";
 
 type FormData = {
   email: string;
@@ -356,7 +357,7 @@ export default function AuthPage() {
 
         <p className="text-sm text-muted-foreground">
           {mode === "login"
-            ? "Bem-vindo de volta à Montra Montijo."
+            ? `Bem-vindo de volta à ${TERRA.siteName}.`
             : "Crie a sua conta e adicione o seu negócio."}
         </p>
       </div>

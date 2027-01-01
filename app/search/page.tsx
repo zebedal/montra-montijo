@@ -13,6 +13,7 @@ import {
 } from "@/lib/queries/searchBusinesses";
 import SearchAutocomplete from "@/components/search/SearchAutoComplete";
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   searchParams: Promise<{
@@ -43,11 +44,11 @@ export async function generateMetadata({
 
   const title = query
     ? `Pesquisa por “${query}”`
-    : "Pesquisar negócios no Montijo";
+    : `Pesquisar negócios ${TERRA.in}`;
 
   const description = query
-    ? `Consulte os resultados da pesquisa por ${query} na Montra Montijo.`
-    : "Pesquise negócios, serviços e profissionais no Montijo.";
+    ? `Consulte os resultados da pesquisa por ${query} na ${TERRA.siteName}.`
+    : `Pesquise negócios, serviços e profissionais ${TERRA.in}.`;
 
   return {
     title,
@@ -135,8 +136,7 @@ export default async function SearchPage({ searchParams }: Props) {
         </h1>
 
         <p className="mt-3 text-muted-foreground">
-          Encontre restaurantes, serviços, lojas e outros negócios locais no
-          Montijo.
+          Encontre restaurantes, serviços, lojas e outros negócios locais {TERRA.in}.
         </p>
 
         <SearchAutocomplete

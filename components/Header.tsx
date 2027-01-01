@@ -41,6 +41,7 @@ import {
 import { supabase } from "@/lib/supabase/client";
 import { useUser } from "@/lib/supabase/useUser";
 import { Routes } from "@/types";
+import { TERRA } from "@/lib/terra";
 
 type MobileNavLinkProps = {
   href: string;
@@ -135,10 +136,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white backdrop-blur-md">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0" aria-label="Montra Montijo">
+        <Link href="/" className="shrink-0" aria-label={TERRA.siteName}>
           <Image
             src="/images/new-logo.png"
-            alt="Montra Montijo"
+            alt={TERRA.siteName}
             width={160}
             height={80}
             priority
@@ -294,11 +295,11 @@ export function Header() {
                       <Link
                         href="/"
                         className="block w-fit"
-                        aria-label="Montra Montijo"
+                        aria-label={TERRA.siteName}
                       >
                         <Image
                           src="/images/logo-darker.png"
-                          alt="Montra Montijo"
+                          alt={TERRA.siteName}
                           width={120}
                           height={80}
                           priority
@@ -422,7 +423,7 @@ export function Header() {
                 </nav>
 
                 <div className="border-t border-white/10 px-7 py-5">
-                  <p className="text-xs text-white/30">© 2026 Montra Montijo</p>
+                  <p className="text-xs text-white/30">© 2026 {TERRA.siteName}</p>
                 </div>
               </div>
             </SheetContent>

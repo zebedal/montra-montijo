@@ -1,3 +1,4 @@
+import { TERRA } from "@/lib/terra";
 import { createHash } from "node:crypto";
 
 import { NextResponse } from "next/server";
@@ -15,7 +16,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 function getRequesterHash(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const address = forwardedFor || request.headers.get("x-real-ip") || "unknown";
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "montra-montijo";
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? TERRA.slug;
 
   return createHash("sha256").update(`${secret}:${address}`).digest("hex");
 }

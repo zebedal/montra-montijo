@@ -36,6 +36,7 @@ import {
   quoteRequestTimingLabels,
   type QuoteRequestInput
 } from "@/lib/quote-request";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   businessId: string;
@@ -305,7 +306,7 @@ export function BusinessQuoteRequest({
                     <div>
                       <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm leading-6">
                         <Checkbox checked={field.value} onCheckedChange={(value) => field.onChange(value === true)} className="mt-0.5" />
-                        <span>Autorizo a Montra Montijo a partilhar estes dados com {businessName} para resposta ao pedido.</span>
+                        <span>Autorizo a {TERRA.siteName} a partilhar estes dados com {businessName} para resposta ao pedido.</span>
                       </label>
                       {errors.consent && <p className="mt-1 text-xs text-destructive">{errors.consent.message}</p>}
                     </div>

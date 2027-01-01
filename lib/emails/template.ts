@@ -1,4 +1,6 @@
 import { MONTRA_EMAIL } from "../montra-email";
+import { getSiteUrl, getSiteHost } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 
 /*
  * Modelo comum a todos os emails da Montra. Usa tabelas e estilos inline
@@ -6,7 +8,7 @@ import { MONTRA_EMAIL } from "../montra-email";
  *
  * As funções recebem HTML: passa por `escapeHtml` tudo o que vier de fora.
  */
-const SITE_URL = "https://www.montramontijo.pt";
+const SITE_URL = getSiteUrl();
 const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const LINK_STYLE = "color:#185637;text-decoration:underline;";
@@ -86,14 +88,14 @@ export function renderEmail({
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef3ef;"><tr><td align="center" style="padding:28px 12px 36px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border-radius:14px;">
 <tr><td style="padding:0;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;"><tr>${awning()}</tr></table></td></tr>
-<tr><td class="px" style="padding:30px 44px 0;"><img src="${SITE_URL}/images/new-logo.png" alt="Montra Montijo" width="190" style="display:block;width:190px;height:auto;border:0;"></td></tr>
+<tr><td class="px" style="padding:30px 44px 0;"><img src="${SITE_URL}/images/new-logo.png" alt="${TERRA.siteName}" width="190" style="display:block;width:190px;height:auto;border:0;"></td></tr>
 <tr><td class="px" style="padding:28px 44px 36px;">
 <h1 class="h1" style="margin:0;font-size:29px;line-height:1.25;letter-spacing:-.01em;color:#111827;">${title}</h1>
 ${content}
 </td></tr>
 <tr><td class="px" style="padding:22px 44px 28px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.65;color:#6b7280;">
 <p style="margin:0;">${footer}</p>
-<p style="margin:12px 0 0;">${emailLink("montramontijo.pt", SITE_URL)} · ${emailLink("Política de privacidade", `${SITE_URL}/politica-de-privacidade`)}</p>
+<p style="margin:12px 0 0;">${emailLink(getSiteHost().replace(/^www\./, ""), SITE_URL)} · ${emailLink("Política de privacidade", `${SITE_URL}/politica-de-privacidade`)}</p>
 </td></tr>
 </table>
 </td></tr></table>

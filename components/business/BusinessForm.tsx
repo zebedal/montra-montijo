@@ -88,7 +88,7 @@ import { uploadBusinessLogo } from "@/lib/queries/updateBusinessLogo";
 import { supabase } from "@/lib/supabase/client";
 import { useUser } from "@/lib/supabase/useUser";
 import { BUSINESS_LOCALITIES } from "@/lib/business-localities";
-import { MARGEM_SUL_SERVICE_AREAS } from "@/lib/service-areas";
+import { SERVICE_AREAS } from "@/lib/service-areas";
 import {
   getSpecialtiesForCategory,
   type Specialty
@@ -101,15 +101,16 @@ import type {
   PrimaryCtaType
 } from "@/lib/business-primary-cta";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
+import { TERRA } from "@/lib/terra";
 
 /** Passo do logo e das fotografias. */
 const MEDIA_STEP = 2;
 const AUTH_ROUTE = "/login";
 const CREATE_BUSINESS_ROUTE = "/criar-negocio";
-const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
+const CONTACT_EMAIL = MONTRA_EMAIL;
 const CATEGORY_REQUEST_EMAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-  "Sugestão de nova categoria - Montra Montijo"
+  `Sugestão de nova categoria - ${TERRA.siteName}`
 )}`;
 
 type Categoria = {
@@ -281,7 +282,7 @@ export default function BusinessForm({
 
       number: initialData?.number ?? "",
       postalCode: initialData?.postalCode ?? "",
-      city: initialData?.city ?? "Montijo",
+      city: initialData?.city ?? TERRA.name,
       servesAtCustomerLocation:
         initialData?.servesAtCustomerLocation ?? false,
       serviceAreas: initialData?.serviceAreas ?? [],
@@ -714,7 +715,7 @@ export default function BusinessForm({
           street: initialData?.street ?? "",
           number: initialData?.number ?? "",
           postalCode: initialData?.postalCode ?? "",
-          city: initialData?.city ?? "Montijo"
+          city: initialData?.city ?? TERRA.name
         });
 
     if (data.hasPhysicalAddress && !address && !keepsMapPosition) {
@@ -993,7 +994,7 @@ export default function BusinessForm({
       street: initialData.street ?? "",
       number: initialData.number ?? "",
       postalCode: initialData.postalCode ?? "",
-      city: initialData.city ?? "Montijo",
+      city: initialData.city ?? TERRA.name,
       servesAtCustomerLocation:
         initialData.servesAtCustomerLocation ?? false,
       serviceAreas: initialData.serviceAreas ?? [],
@@ -2052,7 +2053,7 @@ export default function BusinessForm({
                         field.onChange(enabled);
 
                         if (enabled && getValues("serviceAreas").length === 0) {
-                          setValue("serviceAreas", ["montijo"], {
+                          setValue("serviceAreas", [TERRA.slug], {
                             shouldDirty: true,
                             shouldValidate: true
                           });
@@ -2088,7 +2089,7 @@ export default function BusinessForm({
                         Onde presta serviços?
                       </p>
                       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {MARGEM_SUL_SERVICE_AREAS.map((area) => {
+                        {SERVICE_AREAS.map((area) => {
                           const checked = field.value.includes(area.slug);
 
                           return (
@@ -2636,7 +2637,7 @@ export default function BusinessForm({
             <DialogTitle>Inicie sessão para continuar</DialogTitle>
 
             <DialogDescription className="leading-relaxed">
-              Para guardar os dados e publicar o negócio na Montra Montijo,
+              Para guardar os dados e publicar o negócio na {TERRA.siteName},
               precisa de iniciar sessão ou criar uma conta.
             </DialogDescription>
           </DialogHeader>

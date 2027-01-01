@@ -2,25 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 export const metadata: Metadata = {
   title: "Política de Cookies",
   description:
-    "Consulte a informação sobre cookies e tecnologias semelhantes utilizadas pela Montra Montijo.",
+    `Consulte a informação sobre cookies e tecnologias semelhantes utilizadas pela ${TERRA.siteName}.`,
   alternates: {
     canonical: "/politica-de-cookies"
   }
 };
 
 export default function CookiesPolicyPage() {
-  const contactEmail =
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
+  const contactEmail = MONTRA_EMAIL;
 
   return (
     <InstitutionalPage
       eyebrow="Tecnologias utilizadas"
       title="Política de Cookies"
-      description="Esta página explica o que são cookies e como podem ser utilizados na Montra Montijo."
+      description={`Esta página explica o que são cookies e como podem ser utilizados na ${TERRA.siteName}.`}
     >
       <p className="text-sm text-muted-foreground">
         Última atualização: 30 de dezembro de 2026
@@ -45,7 +46,7 @@ export default function CookiesPolicyPage() {
         </h2>
 
         <p className="text-muted-foreground">
-          A Montra Montijo pode utilizar cookies ou armazenamento equivalente
+          A {TERRA.siteName} pode utilizar cookies ou armazenamento equivalente
           necessários para:
         </p>
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 const BLOCKED_SUBSCRIPTION_STATUSES = new Set([
   "active",
@@ -238,7 +239,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Os dados foram removidos, mas não foi possível concluir a eliminação da conta. Contacte-nos através de geral@montramontijo.pt."
+          `Os dados foram removidos, mas não foi possível concluir a eliminação da conta. Contacte-nos através de ${MONTRA_EMAIL}.`
       },
       {
         status: 500

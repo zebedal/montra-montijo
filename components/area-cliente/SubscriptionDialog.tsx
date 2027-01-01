@@ -54,6 +54,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from "../ui/alert-dialog";
+import { TERRA } from "@/lib/terra";
 
 type Props = {
   open: boolean;
@@ -287,7 +288,7 @@ export default function SubscriptionDialog({
 
             {isPaid && !hasSubscription && (
               <p className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
-                Este plano foi atribuído pela Montra Montijo e não tem cobranças
+                Este plano foi atribuído pela {TERRA.siteName} e não tem cobranças
                 nem renovação associadas.
               </p>
             )}

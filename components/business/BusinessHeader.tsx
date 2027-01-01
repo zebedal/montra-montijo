@@ -12,6 +12,7 @@ import { BusinessSpecialtyChips } from "./BusinessSpecialtyChips";
 import { BusinessPlanBadge } from "./BusinessPlanBadge";
 import { BusinessTrustSignals } from "./BusinessTrustSignals";
 import type { BusinessTrustSignal } from "@/lib/business-trust-signals";
+import { TERRA } from "@/lib/terra";
 
 type BusinessHeaderProps = {
   business: {
@@ -101,7 +102,7 @@ export function BusinessHeader({
 
                 <ShareButton
                   title={business.name}
-                  text={`Conheça ${business.name} na Montra Montijo.`}
+                  text={`Conheça ${business.name} na ${TERRA.siteName}.`}
                   url={businessUrl}
                   entityLabel="negócio"
                   iconOnly

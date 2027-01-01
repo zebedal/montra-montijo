@@ -8,6 +8,8 @@ import {
 } from "@/lib/emails/template";
 import { getBusinessPlanLabel, type PaidBusinessPlan } from "@/lib/business-plan";
 import { resend } from "@/lib/resend/server";
+import { getSiteUrl } from "@/lib/site-url";
+import { MONTRA_SENDER, MONTRA_EMAIL } from "@/lib/montra-email";
 
 type SendSubscriptionCancellationScheduledEmailParams = {
   email: string;
@@ -24,8 +26,8 @@ export async function sendSubscriptionCancellationScheduledEmail({
   currentPeriodEnd,
   plan
 }: SendSubscriptionCancellationScheduledEmailParams) {
-  const businessUrl = `https://www.montramontijo.pt/negocio/${businessSlug}`;
-  const clientAreaUrl = "https://www.montramontijo.pt/area-cliente";
+  const businessUrl = `${getSiteUrl()}/negocio/${businessSlug}`;
+  const clientAreaUrl = `${getSiteUrl()}/area-cliente`;
   const planLabel = getBusinessPlanLabel(plan);
   const safeBusinessName = escapeHtml(businessName);
 
@@ -36,7 +38,7 @@ export async function sendSubscriptionCancellationScheduledEmail({
   }).format(new Date(currentPeriodEnd));
 
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
     subject: `Cancelamento do plano ${planLabel} agendado para ${businessName}`,
     html: renderEmail({
@@ -71,7 +73,7 @@ Página do negócio:
 ${businessUrl}
 
 Precisa de ajuda?
-geral@montramontijo.pt
+${MONTRA_EMAIL}
     `.trim()
   });
 

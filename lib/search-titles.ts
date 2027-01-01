@@ -1,4 +1,5 @@
 import { getLocalTitle } from "@/lib/local-title";
+import { TERRA } from "@/lib/terra";
 
 /**
  * Expressões que as pessoas pesquisam, para os títulos no Google, quando o nome
@@ -47,7 +48,7 @@ export function getCategoryDescription(
   title: string,
   businessNames: string[]
 ): string {
-  const details = "Veja contactos, moradas e horários na Montra Montijo.";
+  const details = `Veja contactos, moradas e horários na ${TERRA.siteName}.`;
 
   if (businessNames.length === 0) return `${title}. ${details}`;
 
@@ -74,7 +75,7 @@ export function getBusinessDescription({
   categoryName?: string | null;
   description?: string | null;
 }): string {
-  const contacts = "Veja os contactos e outras informações na Montra Montijo.";
+  const contacts = `Veja os contactos e outras informações na ${TERRA.siteName}.`;
   const text = description?.replace(/\s+/g, " ").trim();
 
   if (text && text.length > MAX_DESCRIPTION_LENGTH) {

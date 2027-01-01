@@ -11,6 +11,7 @@ import { hasUnsubscribedFromMonthlyReports } from "@/lib/report-subscription";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getPrimaryCtaLabel } from "@/lib/business-primary-cta";
+import { TERRA } from "@/lib/terra";
 
 const BUSINESS_BATCH_SIZE = 100;
 const SEND_CONCURRENCY = 3;
@@ -450,7 +451,7 @@ async function getBusinessProfileRecommendations(
     recommendations.push({
       title: "Adicione o logótipo",
       description:
-        "Um logótipo torna o perfil mais reconhecível nas listagens da Montra Montijo.",
+        `Um logótipo torna o perfil mais reconhecível nas listagens da ${TERRA.siteName}.`,
       ctaLabel: "Adicionar logótipo"
     });
   }

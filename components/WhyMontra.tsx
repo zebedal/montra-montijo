@@ -12,6 +12,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import PageContainer from "@/components/PageContainer";
 import ShopLottieCta from "@/components/home/ShopLottieCta";
+import { TERRA } from "@/lib/terra";
 
 const benefits = [
   {
@@ -65,7 +66,7 @@ export default function WhyMontra() {
                 className="absolute -left-3 -top-2 h-7 w-7 rounded-full bg-amber-300/55"
               />
               <Sparkles className="relative h-4 w-4 text-amber-600" />
-              <span className="relative">Montra Montijo</span>
+              <span className="relative">{TERRA.siteName}</span>
             </div>
 
             <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
@@ -74,7 +75,7 @@ export default function WhyMontra() {
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
               Reunimos informação útil sobre o comércio local num diretório
-              simples, acessível e feito para a comunidade do Montijo.
+              simples, acessível e feito para a comunidade {TERRA.of}.
             </p>
 
             <div className="mt-10 grid gap-3 sm:grid-cols-2">

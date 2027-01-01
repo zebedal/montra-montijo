@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
+import { TERRA } from "@/lib/terra";
+import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade",
   description:
-    "Consulte como a Montra Montijo recolhe, utiliza, protege e conserva os dados pessoais dos utilizadores.",
+    `Consulte como a ${TERRA.siteName} recolhe, utiliza, protege e conserva os dados pessoais dos utilizadores.`,
 
   alternates: {
     canonical: "/politica-de-privacidade"
@@ -19,16 +21,15 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  const contactEmail =
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "geral@montramontijo.pt";
   // Só entra na política quando os pedidos abrirem ao público.
   const hasServiceRequests = areServiceRequestsEnabled();
+  const contactEmail = MONTRA_EMAIL;
 
   return (
     <InstitutionalPage
       eyebrow="Proteção de dados"
       title="Política de Privacidade"
-      description="Esta política explica como tratamos os dados pessoais utilizados na Montra Montijo."
+      description={`Esta política explica como tratamos os dados pessoais utilizados na ${TERRA.siteName}.`}
     >
       <p className="text-sm text-muted-foreground">
         Última atualização: 1 de janeiro de 2027
@@ -40,7 +41,7 @@ export default function PrivacyPolicyPage() {
         </h2>
 
         <p className="text-muted-foreground">
-          A Montra Montijo é um projeto gerido por Sérgio Neves, que atua como
+          A {TERRA.siteName} é um projeto gerido por Sérgio Neves, que atua como
           responsável pelo tratamento dos dados pessoais recolhidos através da
           plataforma.
         </p>
@@ -51,7 +52,7 @@ export default function PrivacyPolicyPage() {
           </p>
 
           <p>
-            <strong>Projeto:</strong> Montra Montijo
+            <strong>Projeto:</strong> {TERRA.siteName}
           </p>
 
           <p>

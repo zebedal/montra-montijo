@@ -21,7 +21,7 @@ import { categoryIcons } from "@/lib/category-icons";
 import {
   formatDistance,
   isNearAnyBusiness,
-  MONTIJO_CENTER,
+  TOWN_CENTER,
   searchNearby,
   sortByDistance,
   type Coordinates,
@@ -29,6 +29,7 @@ import {
   type NearbyResult
 } from "@/lib/nearby";
 import { cn } from "@/lib/utils";
+import { TERRA } from "@/lib/terra";
 
 const RESULTS_STEP = 12;
 
@@ -53,17 +54,17 @@ const statusMessages: Record<LocationStatus, string> = {
   locating: "A procurar a sua localização…",
   located: "",
   moved: "",
-  outside: "Está longe do Montijo. As distâncias contam a partir do centro da cidade.",
+  outside: `Está longe ${TERRA.of}. As distâncias contam a partir do centro da cidade.`,
   denied:
-    "Sem a sua localização, as distâncias contam a partir do centro do Montijo.",
+    `Sem a sua localização, as distâncias contam a partir do centro ${TERRA.of}.`,
   unavailable:
-    "Não conseguimos saber onde está. As distâncias contam a partir do centro do Montijo."
+    `Não conseguimos saber onde está. As distâncias contam a partir do centro ${TERRA.of}.`
 };
 
 function getOriginLabel(status: LocationStatus) {
   if (status === "located") return "Está aqui";
   if (status === "moved") return "Ponto de partida";
-  return "Centro do Montijo";
+  return `Centro ${TERRA.of}`;
 }
 
 type Option = { name: string; slug: string };
@@ -213,7 +214,7 @@ function getDirectionsUrl({ latitude, longitude }: Coordinates) {
 
 export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] }) {
   const [status, setStatus] = useState<LocationStatus>("locating");
-  const [origin, setOrigin] = useState<Coordinates>(MONTIJO_CENTER);
+  const [origin, setOrigin] = useState<Coordinates>(TOWN_CENTER);
   // Só conta a resposta ao último pedido, e nenhuma depois de mover o pin.
   const locationRequest = useRef(0);
   const [query, setQuery] = useState("");
@@ -271,14 +272,14 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
         };
         const isNear = isNearAnyBusiness(position, businesses);
 
-        setOrigin(isNear ? position : MONTIJO_CENTER);
+        setOrigin(isNear ? position : TOWN_CENTER);
         setStatus(isNear ? "located" : "outside");
         setSelectedId(null);
       },
       (error) => {
         if (request !== locationRequest.current) return;
 
-        setOrigin(MONTIJO_CENTER);
+        setOrigin(TOWN_CENTER);
         setStatus(
           error.code === error.PERMISSION_DENIED ? "denied" : "unavailable"
         );

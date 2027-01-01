@@ -1,4 +1,5 @@
 import { serializeJsonLd } from "@/lib/json-ld";
+import { TERRA } from "@/lib/terra";
 type Props = {
   url: string;
 };
@@ -12,7 +13,7 @@ export default function OrganizationJsonLd({ url }: Props) {
 
     "@id": `${siteUrl}/#organization`,
 
-    name: "Montra Montijo",
+    name: TERRA.siteName,
 
     url: siteUrl,
 
@@ -22,17 +23,17 @@ export default function OrganizationJsonLd({ url }: Props) {
     },
 
     description:
-      "Plataforma dedicada à divulgação de empresas, serviços e comércio local do concelho do Montijo.",
+      `Plataforma dedicada à divulgação de empresas, serviços e comércio local do concelho ${TERRA.of}.`,
 
     areaServed: {
       "@type": "AdministrativeArea",
-      name: "Montijo"
+      name: TERRA.name
     },
 
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Montijo",
-      addressRegion: "Setúbal",
+      addressLocality: TERRA.name,
+      addressRegion: TERRA.district,
       addressCountry: "PT"
     }
   };

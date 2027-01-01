@@ -6,6 +6,9 @@ import {
   renderEmail
 } from "@/lib/emails/template";
 import { resend } from "@/lib/resend/server";
+import { MONTRA_SENDER, MONTRA_EMAIL } from "@/lib/montra-email";
+import { TERRA } from "@/lib/terra";
+import { getSiteUrl } from "@/lib/site-url";
 
 type SendWelcomeEmailParams = {
   email: string;
@@ -13,41 +16,41 @@ type SendWelcomeEmailParams = {
 
 export async function sendWelcomeEmail({ email }: SendWelcomeEmailParams) {
   const { data, error } = await resend.emails.send({
-    from: "Montra Montijo <geral@montramontijo.pt>",
+    from: MONTRA_SENDER,
     to: email,
-    subject: "Bem-vindo à Montra Montijo",
+    subject: `Bem-vindo à ${TERRA.siteName}`,
     html: renderEmail({
-      title: "Bem-vindo à Montra Montijo",
-      preheader: "A sua conta foi confirmada. Bem-vindo à Montra Montijo.",
+      title: `Bem-vindo à ${TERRA.siteName}`,
+      preheader: `A sua conta foi confirmada. Bem-vindo à ${TERRA.siteName}.`,
       content: [
         emailParagraph("A sua conta foi confirmada com sucesso."),
         emailParagraph(
-          "Já pode criar e gerir o seu negócio, divulgar os seus serviços e fazer parte da comunidade local da Montra Montijo."
+          `Já pode criar e gerir o seu negócio, divulgar os seus serviços e fazer parte da comunidade local da ${TERRA.siteName}.`
         ),
         emailButton(
           "Criar o meu negócio",
-          "https://www.montramontijo.pt/criar-negocio"
+          `${getSiteUrl()}/criar-negocio`
         ),
         emailNote(
-          `Pode gerir os seus negócios, subscrições e dados da conta na ${emailLink("área de cliente", "https://www.montramontijo.pt/area-cliente")}.`
+          `Pode gerir os seus negócios, subscrições e dados da conta na ${emailLink("área de cliente", `${getSiteUrl()}/area-cliente`)}.`
         )
       ].join("")
     }),
     text: `
-Bem-vindo à Montra Montijo
+Bem-vindo à ${TERRA.siteName}
 
 A sua conta foi confirmada com sucesso.
 
-Já pode criar e gerir o seu negócio e fazer parte da comunidade local da Montra Montijo.
+Já pode criar e gerir o seu negócio e fazer parte da comunidade local da ${TERRA.siteName}.
 
 Criar negócio:
-https://www.montramontijo.pt/criar-negocio
+${getSiteUrl()}/criar-negocio
 
 Área de cliente:
-https://www.montramontijo.pt/area-cliente
+${getSiteUrl()}/area-cliente
 
 Precisa de ajuda?
-geral@montramontijo.pt
+${MONTRA_EMAIL}
     `.trim()
   });
 

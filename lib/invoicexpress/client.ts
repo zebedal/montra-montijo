@@ -4,6 +4,7 @@ import type {
   InvoiceXpressApi,
   InvoiceXpressDocument
 } from "@/lib/invoicexpress/issueInvoiceReceipt";
+import { TERRA } from "@/lib/terra";
 
 const TIMEOUT_MS = 15_000;
 
@@ -81,8 +82,8 @@ export function getInvoiceXpressApi(): InvoiceXpressApi | null {
       await call("PUT", `invoice_receipts/${documentId}/email-document.json`, {
         message: {
           client: { email, save: "0" },
-          subject: "Fatura-recibo da Montra Montijo",
-          body: "Olá,\n\nEnviamos em anexo a fatura-recibo do seu plano na Montra Montijo.\n\nObrigado por fazer parte da Montra."
+          subject: `Fatura-recibo da ${TERRA.siteName}`,
+          body: `Olá,\n\nEnviamos em anexo a fatura-recibo do seu plano na ${TERRA.siteName}.\n\nObrigado por fazer parte da Montra.`
         }
       });
     }
