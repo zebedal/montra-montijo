@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   Loader2,
@@ -41,7 +41,6 @@ const NearbyMap = dynamic(
 );
 
 type LocationStatus =
-  | "idle"
   | "locating"
   | "located"
   | "moved"
@@ -50,15 +49,15 @@ type LocationStatus =
   | "unavailable";
 
 const statusMessages: Record<LocationStatus, string> = {
-  idle: "Por agora, as distâncias contam a partir do centro do Montijo.",
-  locating: "A procurar a sua localização…",
+  locating:
+    "A procurar a sua localização, que não fica guardada. Até lá, as distâncias contam a partir do centro do Montijo.",
   located:
     "Distâncias em linha reta, a partir de onde está. O pin azul não está no sítio certo? Arraste-o.",
   moved: "Distâncias em linha reta, a partir do pin azul.",
   outside:
     "Está longe do Montijo, por isso as distâncias contam a partir do centro da cidade.",
   denied:
-    "O browser não tem acesso à sua localização. Pode permiti-lo nas definições ou arrastar o pin azul para o sítio onde está.",
+    "Sem a sua localização, as distâncias contam a partir do centro do Montijo. Permita o acesso nas definições do browser ou arraste o pin azul para o sítio onde está.",
   unavailable:
     "Não conseguimos saber onde está. Arraste o pin azul para o sítio certo."
 };
@@ -215,8 +214,10 @@ function getDirectionsUrl({ latitude, longitude }: Coordinates) {
 }
 
 export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] }) {
-  const [status, setStatus] = useState<LocationStatus>("idle");
+  const [status, setStatus] = useState<LocationStatus>("locating");
   const [origin, setOrigin] = useState<Coordinates>(MONTIJO_CENTER);
+  // Só conta a resposta ao último pedido, e nenhuma depois de mover o pin.
+  const locationRequest = useRef(0);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [sectorSlug, setSectorSlug] = useState<string | null>(null);
@@ -258,15 +259,13 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
 
   const selected = results.find(({ id }) => id === selectedId) ?? null;
 
-  function locate() {
-    if (!navigator.geolocation) {
-      setStatus("unavailable");
-      return;
-    }
+  function requestLocation() {
+    const request = ++locationRequest.current;
 
-    setStatus("locating");
-    navigator.geolocation.getCurrentPosition(
+    navigator.geolocation?.getCurrentPosition(
       ({ coords }) => {
+        if (request !== locationRequest.current) return;
+
         // Fica só na memória da página: não é guardada nem enviada à Montra.
         const position = {
           latitude: coords.latitude,
@@ -279,6 +278,8 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
         setSelectedId(null);
       },
       (error) => {
+        if (request !== locationRequest.current) return;
+
         setOrigin(MONTIJO_CENTER);
         setStatus(
           error.code === error.PERMISSION_DENIED ? "denied" : "unavailable"
@@ -288,20 +289,9 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
     );
   }
 
-  // Quem já autorizou antes não precisa de voltar a carregar no botão.
+  // Quem abre "Perto de mim" já disse o que quer: pede-se logo a localização.
   useEffect(() => {
-    let active = true;
-
-    navigator.permissions
-      ?.query({ name: "geolocation" })
-      .then((permission) => {
-        if (active && permission.state === "granted") locate();
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
+    requestLocation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -326,6 +316,7 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
   }
 
   function moveOrigin(position: Coordinates) {
+    locationRequest.current += 1;
     setOrigin(position);
     setStatus("moved");
     resetResults();
@@ -342,31 +333,9 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
 
   return (
     <>
-      <div className="mt-3 sm:flex sm:items-center sm:gap-4">
-        {status !== "located" && (
-          <Button
-            type="button"
-            size="lg"
-            onClick={locate}
-            disabled={status === "locating"}
-            className="h-12 w-full bg-brand-primary text-base text-white hover:bg-brand-forest sm:w-auto"
-          >
-            {status === "locating" ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <LocateFixed />
-            )}
-            Usar a minha localização
-          </Button>
-        )}
-        <p
-          role="status"
-          className="mt-2 text-sm text-muted-foreground sm:mt-0"
-        >
-          {statusMessages[status]}
-          {status === "idle" && " Não guardamos a sua localização."}
-        </p>
-      </div>
+      <p role="status" className="mt-2 text-sm text-muted-foreground">
+        {statusMessages[status]}
+      </p>
 
       <div role="search" className="relative mt-4 max-w-xl">
         <Search
@@ -431,6 +400,24 @@ export function NearbyExplorer({ businesses }: { businesses: NearbyBusiness[] })
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
+
+          <button
+            type="button"
+            aria-label="Usar a minha localização"
+            title="Usar a minha localização"
+            disabled={status === "locating"}
+            onClick={() => {
+              setStatus("locating");
+              requestLocation();
+            }}
+            className="absolute top-3 left-3 z-[1000] flex size-11 cursor-pointer items-center justify-center rounded-full border bg-white text-blue-600 shadow-md hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+          >
+            {status === "locating" ? (
+              <Loader2 className="size-5 animate-spin" aria-hidden />
+            ) : (
+              <LocateFixed className="size-5" aria-hidden />
+            )}
+          </button>
 
           {selected && (
             <div className="absolute inset-x-3 bottom-6 z-[1000] rounded-2xl border bg-white p-4 shadow-xl sm:max-w-md">
