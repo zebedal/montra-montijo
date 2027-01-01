@@ -68,7 +68,14 @@ export function getAuthNotice(
   };
 }
 
-export function getResendErrorMessage(code: string | undefined): string {
+export function getAuthErrorMessage(
+  code: string | undefined,
+  fallback = "Tente novamente dentro de alguns instantes."
+): string {
+  if (code === "captcha_failed") {
+    return "Não conseguimos confirmar que não é um robô. Atualize a página e tente novamente. Se usa um bloqueador de anúncios, desative-o neste site.";
+  }
+
   if (
     code === "over_email_send_rate_limit" ||
     code === "over_request_rate_limit"
@@ -76,5 +83,5 @@ export function getResendErrorMessage(code: string | undefined): string {
     return "Foram feitos vários pedidos seguidos. Aguarde um pouco e tente novamente.";
   }
 
-  return "Tente novamente dentro de alguns instantes.";
+  return fallback;
 }
