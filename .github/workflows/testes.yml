@@ -22,3 +22,27 @@ jobs:
       - run: yarn test
       - run: yarn lint
       - run: yarn next typegen && yarn tsc --noEmit
+
+  # Usa o site como um cliente: ver docs/testes-no-browser.md.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - if: env.STRIPE_TEST_SECRET_KEY == ''
+        run: echo "::warning::Falta o segredo STRIPE_TEST_SECRET_KEY. Os pagamentos não foram testados."
+      - run: yarn playwright install --with-deps --only-shell chromium
+      - run: yarn test:site
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes-no-browser
+          path: playwright-report
+          retention-days: 7

@@ -6,9 +6,20 @@ A rota `/api/cron/publish-social-posts` publica na página de Facebook e na cont
 
 Uma publicação por dia, no máximo. O objetivo é dar a conhecer a plataforma e o que ela faz, por isso não ponhas dois negócios seguidos: entre eles entra sempre uma funcionalidade, um convite ou um evento. Um evento próximo tem prioridade sobre o resto. Há três temas:
 
-- **Negócios:** mostram o que se encontra na Montra.
+- **Negócios:** mostram o que se encontra na Montra. Os que têm plano pago (Destaque ou Premium) saem primeiro; os gratuitos entram nas vagas que sobrarem. Vê o plano de cada um em `businesses.plan` quando preparares um lote. A ordem muda, mas as outras regras são iguais para todos: fotografia do dono, aprovação do Sérgio e nunca dois negócios seguidos.
 - **Funcionalidades da Montra:** só as que já estão abertas ao público. Mostra uma captura real do site (`image.screen`) e leva à página certa (`link`). A exceção é a app para telemóvel, a pedido do Sérgio: enquanto não estiver nas lojas, diz sempre que está em preparação, sem data, sem os símbolos das lojas e sem prometer os pedidos de serviço. As capturas são da própria app.
 - **Eventos:** um resumo do fim de semana, com `image.events` e `link: "/eventos/fim-de-semana"`. Confirma a data, a hora e o preço de cada evento na página do organizador e indica a fonte. Mostra sempre a imagem oficial de cada evento (`events[].image`), tirada da página do organizador ou da Câmara: sem imagem, o evento não entra. O texto de cada evento fica por cima da sua imagem, sem toldo nem fundo verde. Publica antes de sexta-feira. Se um evento for cancelado ou mudar, trava a publicação.
+
+## Publicação incluída nos planos pagos
+
+Os planos Destaque e Premium prometem «Uma publicação nas redes da Montra, com uma fotografia da sua página» (`SOCIAL_POST_FEATURE`, em `lib/business-plan.ts`). É uma promessa a quem paga:
+
+- **Uma por negócio**, no Facebook e no Instagram, durante o primeiro mês pago. Mudar de plano ou renovar não dá outra.
+- **O mês de Destaque oferecido não a inclui.** Esses negócios ocupam as vagas, como os gratuitos.
+- **Todas as semanas**, vê se há subscrições novas sem publicação em `terra/posts.ts` e marca-as antes de acabar o primeiro mês. Se não houver vaga, troca a data de um negócio gratuito.
+- **Sem uma fotografia posta pelo dono, não há publicação.** Diz logo ao Sérgio qual é o negócio, para ele a pedir ao dono. Se a fotografia chegar mais tarde, publica na vaga seguinte.
+
+Uma montra só pode mostrar esta promessa se tiver as redes ligadas, ou alguém que publique à mão.
 
 ## Fotografias
 
