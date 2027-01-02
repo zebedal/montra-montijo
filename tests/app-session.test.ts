@@ -6,6 +6,7 @@ import {
   addUser,
   ADMIN_ID,
   db,
+  files,
   jsonRequest,
   loadModule,
   reset,
@@ -16,7 +17,9 @@ import {
 
 type Handler = (request: Request) => Promise<Response>;
 
-const claims = loadModule<{ POST: Handler }>("app/api/business-claims/route.ts");
+const claims = loadModule<{ POST: Handler }>(
+  "app/api/business-claims/route.ts"
+);
 const cancelClaim = loadModule<{
   PATCH: (
     request: Request,
@@ -32,7 +35,9 @@ const deleteAccount = loadModule<{ DELETE: Handler }>(
 const publish = loadModule<{ POST: Handler }>(
   "app/api/publish-business/route.ts"
 );
-const events = loadModule<{ POST: Handler }>("app/api/business-events/route.ts");
+const events = loadModule<{ POST: Handler }>(
+  "app/api/business-events/route.ts"
+);
 
 const OWNER = "00000000-0000-4000-8000-000000000001";
 const OTHER = "00000000-0000-4000-8000-000000000002";
@@ -101,6 +106,50 @@ test("a app só apaga negócios de quem tem a sessão", async () => {
     db.rows<{ id: string }>("businesses").map(({ id }) => id),
     ["alheio"]
   );
+});
+
+test("apagar um negócio leva os ficheiros dele, mesmo os logótipos antigos", async () => {
+  addBusiness("meu", OWNER);
+  const mine = [
+    "logo/antigo.webp",
+    "logo/novo.webp",
+    "images/1.webp",
+    "campaigns/1.webp"
+  ];
+  mine.forEach((name) => files.add(`businesses/meu/${name}`));
+  files.add("businesses/alheio/logo/a.webp");
+  const token = signInToApp(OWNER);
+
+  await deleteBusiness.DELETE(
+    jsonRequest({ businessId: "meu" }, "DELETE", token)
+  );
+  assert.deepEqual([...files], ["businesses/alheio/logo/a.webp"]);
+
+  addBusiness("outro", OWNER);
+  files.add("businesses/outro/logo/antigo.webp");
+  await deleteAccount.DELETE(
+    jsonRequest({ confirmation: "ELIMINAR" }, "DELETE", token)
+  );
+  assert.deepEqual([...files], ["businesses/alheio/logo/a.webp"]);
+});
+
+test("se apagar o negócio falhar, a página fica completa", async () => {
+  addBusiness("meu", OWNER);
+  db.add("business_hours", { business_id: "meu", day: "Segunda" });
+  db.add("business_images", {
+    business_id: "meu",
+    url: "businesses/meu/images/1.webp"
+  });
+  files.add("businesses/meu/images/1.webp");
+  db.failNext("DELETE", "businesses");
+
+  const response = await deleteBusiness.DELETE(
+    jsonRequest({ businessId: "meu" }, "DELETE", signInToApp(OWNER))
+  );
+  assert.equal(response.status, 500);
+  assert.equal(db.rows("business_hours").length, 1);
+  assert.equal(db.rows("business_images").length, 1);
+  assert.equal(files.size, 1);
 });
 
 test("apagar a conta na app pede a confirmação e poupa as outras contas", async () => {

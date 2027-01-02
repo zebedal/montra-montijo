@@ -14,6 +14,10 @@ const UNIQUE: Record<string, string[][]> = {
 
 const MAX_SPECIALTIES = 4;
 
+/** Em `businesses`, a chave pública não lê estas colunas, nem como filtro. */
+const SERVER_ONLY =
+  /stripe_subscription_id|subscription_status|cancel_at_period_end|current_period_end/;
+
 function splitList(value: string) {
   const parts: string[] = [];
   let depth = 0;
@@ -109,6 +113,16 @@ export class FakeDatabase {
     const url = new URL(request.url);
     const table = url.pathname.replace("/rest/v1/", "");
     const { method } = request;
+    if (
+      table === "businesses" &&
+      request.headers.get("apikey") !== "service" &&
+      (method === "DELETE" || SERVER_ONLY.test(url.search))
+    ) {
+      return Response.json(
+        { code: "42501", message: "permission denied for table businesses" },
+        { status: 403 }
+      );
+    }
     const failure = this.failures.findIndex(
       (item) => item.method === method && item.table === table
     );

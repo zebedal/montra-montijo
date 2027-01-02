@@ -33,13 +33,13 @@ import SubscriptionDialog from "@/components/area-cliente/SubscriptionDialog";
 import DeleteBusinessDialog from "@/components/area-cliente/DeleteBusinessDialog";
 
 import { formatFreeMonthEnd, isInFreeMonth } from "@/lib/free-month";
-import type { BusinessSummary } from "@/types/business";
+import type { OwnedBusinessSummary } from "@/types/business";
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 type Props = {
-  business: BusinessSummary;
+  business: OwnedBusinessSummary;
   canSendTestReport?: boolean;
   /** Abre logo a escolha do plano, a partir do link do relatório mensal. */
   openPlanChoice?: boolean;

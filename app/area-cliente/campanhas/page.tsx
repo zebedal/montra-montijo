@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CampaignManager } from "@/components/area-cliente/CampaignManager";
 import type { BusinessCampaign } from "@/lib/business-campaign";
 import { hasCampaignAccess } from "@/lib/business-plan";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 
@@ -20,7 +21,7 @@ export default async function CampaignsPage({ searchParams }: Props) {
     data: { user }
   } = await supabase.auth.getUser();
 
-  const { data: ownedBusinesses } = await supabase
+  const { data: ownedBusinesses } = await supabaseAdmin
     .from("businesses")
     .select(
       "id, name, slug, whatsapp_phone, is_visible, plan, stripe_subscription_id, subscription_status, cancel_at_period_end, current_period_end"

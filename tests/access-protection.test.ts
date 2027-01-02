@@ -85,7 +85,11 @@ test("o dono não pode mudar o plano, a subscrição, a visibilidade ou o dono",
     .join("\n");
   const grants = [
     ...laterSql.matchAll(/grant ([^;]*?)on (?:table )?public\.businesses\s+to ([^;]*);/g)
-  ].filter(([, , roles]) => /anon|authenticated|public/.test(roles));
+  ].filter(
+    ([, privileges, roles]) =>
+      /anon|authenticated|public/.test(roles) &&
+      !/^select \([^)]+\)\s*$/.test(privileges)
+  );
 
   assert.ok(grants.length > 0);
   for (const [, privileges] of grants) {
@@ -97,6 +101,51 @@ test("o dono não pode mudar o plano, a subscrição, a visibilidade ou o dono",
       assert.doesNotMatch(
         column,
         /^(id|user_id|plan|is_visible|stripe_subscription_id|subscription_status|cancel_at_period_end|current_period_end)$/
+      );
+    }
+  }
+});
+
+test("a chave pública não lê os dados da subscrição nem apaga negócios", () => {
+  const start = migrations.findIndex(({ file }) =>
+    file.includes("hide_subscription_columns")
+  );
+  assert.ok(start >= 0);
+  const laterSql = migrations.slice(start).map(({ sql }) => sql).join("\n");
+
+  assert.match(
+    laterSql,
+    /revoke select on public\.businesses from anon, authenticated/
+  );
+  assert.match(
+    laterSql,
+    /revoke delete on public\.businesses from anon, authenticated/
+  );
+  for (const [, privileges] of laterSql.matchAll(
+    /grant ([^;]*?)on (?:table )?public\.businesses\s+to ([^;]*);/g
+  )) {
+    assert.match(privileges, /^(select|update) \(/);
+    assert.doesNotMatch(
+      privileges,
+      /stripe_subscription_id|subscription_status|cancel_at_period_end|current_period_end/
+    );
+  }
+});
+
+test("só o servidor pede os dados da subscrição", () => {
+  for (const { path, source } of [
+    ...readFiles("app"),
+    ...readFiles("components"),
+    ...readFiles("contexts"),
+    ...readFiles("lib")
+  ]) {
+    for (const [query] of source.matchAll(
+      /\bsupabase\s*\.from\("businesses"\)[^;]*;/g
+    )) {
+      assert.doesNotMatch(
+        query,
+        /select\(\s*["'`]\*|stripe_subscription_id|subscription_status|cancel_at_period_end|current_period_end/,
+        path
       );
     }
   }
