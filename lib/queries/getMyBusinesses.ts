@@ -1,8 +1,10 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getPublicStorageUrl } from "@/lib/helpers";
-import type { BusinessSummary } from "@/types/business";
+import type { OwnedBusinessSummary } from "@/types/business";
 
-export async function getMyBusinesses(): Promise<BusinessSummary[]> {
+/** Com os dados da subscrição, que só o servidor pode ler. */
+export async function getMyBusinesses(): Promise<OwnedBusinessSummary[]> {
   const supabase = await createClient();
 
   const {
@@ -13,7 +15,7 @@ export async function getMyBusinesses(): Promise<BusinessSummary[]> {
     return [];
   }
 
-  const { data: businesses, error } = await supabase
+  const { data: businesses, error } = await supabaseAdmin
     .from("businesses")
     .select(
       `

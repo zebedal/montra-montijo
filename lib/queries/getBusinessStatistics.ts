@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getPrimaryCtaLabel } from "@/lib/business-primary-cta";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
@@ -102,7 +103,7 @@ export async function getBusinessStatistics(
   /*
    * Confirmar que o negócio pertence ao utilizador.
    */
-  const { data: business, error: businessError } = await supabase
+  const { data: business, error: businessError } = await supabaseAdmin
     .from("businesses")
     .select(
       `

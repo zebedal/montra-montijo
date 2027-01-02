@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
@@ -297,6 +298,15 @@ export default function PrivacyPolicyPage() {
           a zona do mapa que está a ver.
         </p>
 
+        <p className="text-muted-foreground">
+          Na app, a localização também é usada só no telemóvel, e as fotografias
+          só seguem quando as escolhe para a página do seu negócio. Os mapas são
+          os do telemóvel: da Apple no iPhone e da Google no Android, que tratam
+          o seu endereço IP e a zona do mapa que está a ver. Se a app falhar,
+          recebemos o erro, o ecrã onde aconteceu, a versão da app e a do
+          sistema, sem os dados da sua conta.
+        </p>
+
         {TURNSTILE_SITE_KEY && (
           <p className="text-muted-foreground">
             Nas páginas de entrada, registo e recuperação da palavra-passe, o
@@ -354,6 +364,17 @@ export default function PrivacyPolicyPage() {
           anonimizados, exceto quando a sua conservação seja necessária para
           cumprir uma obrigação legal, resolver uma situação pendente ou exercer
           ou defender direitos.
+        </p>
+
+        <p className="text-muted-foreground">
+          Veja{" "}
+          <Link
+            href="/apagar-conta"
+            className="font-medium text-primary hover:underline"
+          >
+            como apagar a conta
+          </Link>
+          , no site ou na app.
         </p>
 
         {TERRA.appInterestSegmentId && (

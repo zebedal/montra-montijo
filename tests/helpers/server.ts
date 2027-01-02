@@ -48,6 +48,8 @@ type Subscription = {
 
 export const db = new FakeDatabase();
 export const emails: Email[] = [];
+/** Os caminhos dos ficheiros que estão no Storage. */
+export const files = new Set<string>();
 /** O que o site pediu ao Stripe, por ordem. */
 export const stripeCalls: { action: string; id: string; params?: unknown }[] =
   [];
@@ -121,6 +123,19 @@ globalThis.fetch = async (input, init) => {
       ? Response.json({ id, email: users.get(id) })
       : Response.json({ message: "invalid JWT" }, { status: 403 });
   }
+  if (url.pathname === "/storage/v1/object/list/business-media") {
+    const { prefix } = (await request.json()) as { prefix: string };
+    return Response.json(
+      [...files]
+        .filter((path) => path.startsWith(`${prefix}/`))
+        .map((path) => ({ name: path.slice(prefix.length + 1) }))
+    );
+  }
+  if (url.pathname === "/storage/v1/object/business-media") {
+    const { prefixes } = (await request.json()) as { prefixes: string[] };
+    prefixes.forEach((path) => files.delete(path));
+    return Response.json([]);
+  }
   if (url.pathname.startsWith("/storage/v1/")) {
     return Response.json({ Key: "ficheiro" });
   }
@@ -172,6 +187,7 @@ export function loadModule<T>(path: string) {
 
 export function reset() {
   db.reset();
+  files.clear();
   emails.length = 0;
   stripeCalls.length = 0;
   users.clear();
