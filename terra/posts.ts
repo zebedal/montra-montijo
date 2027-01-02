@@ -57,21 +57,21 @@ export const SOCIAL_POSTS: SocialPost[] = [
     }
   },
   {
-    id: "2027-01-12-formiga-gulosa",
+    id: "2027-01-12-glow-lounge",
     date: "2027-01-12",
     approved: true,
     business: {
-      slug: "formiga-gulosa-montijo",
-      name: "Formiga Gulosa",
-      instagram: "formiggulosa"
+      slug: "glow-lounge-montijo",
+      name: "Glow Lounge",
+      instagram: "glowlounge_beautycare"
     },
-    text: "Difícil é comer só um. 🐜\n\nA Formiga Gulosa faz doçaria artesanal no Montijo desde 2017. A especialidade são os brigadeiros e o bolo de mousse, por encomenda. Para encomendar, basta enviar-lhe uma mensagem privada.",
+    text: "Janeiro também pode ter cor. 💅\n\nA Glow Lounge trata de unhas, pestanas e sobrancelhas, e também faz cuidados de pele, massagens de relaxamento e depilação a laser. Fica na Rua José Vito da Silva e trabalha só por marcação.",
     image: {
-      photo: "businesses/3d920bcd-6f21-48a1-bf1a-1141dc5dd122/images/304706ff-6d59-41ab-ba03-c071e7125bb2.webp",
-      position: "50% 60%",
-      logo: "businesses/3d920bcd-6f21-48a1-bf1a-1141dc5dd122/logo/3f71a15e-727f-4570-bfd1-66d7de20025c.webp",
-      place: "Doçaria artesanal, Montijo",
-      headline: "Difícil é comer só um."
+      photo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/images/fd5d1b11-b228-458d-8c04-3c90be2dc181.webp",
+      position: "50% 55%",
+      logo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/logo/cc62c66d-5a56-4f16-8524-88a7094340e2.webp",
+      place: "Rua José Vito da Silva, 2",
+      headline: "Janeiro também pode ter cor."
     }
   },
   {
@@ -140,21 +140,21 @@ export const SOCIAL_POSTS: SocialPost[] = [
     }
   },
   {
-    id: "2027-01-26-glow-lounge",
+    id: "2027-01-26-formiga-gulosa",
     date: "2027-01-26",
     approved: true,
     business: {
-      slug: "glow-lounge-montijo",
-      name: "Glow Lounge",
-      instagram: "glowlounge_beautycare"
+      slug: "formiga-gulosa-montijo",
+      name: "Formiga Gulosa",
+      instagram: "formiggulosa"
     },
-    text: "Janeiro também pode ter cor. 💅\n\nA Glow Lounge trata de unhas, pestanas e sobrancelhas, e também faz cuidados de pele, massagens de relaxamento e depilação a laser. Fica na Rua José Vito da Silva e trabalha só por marcação.",
+    text: "Difícil é comer só um. 🐜\n\nA Formiga Gulosa faz doçaria artesanal no Montijo desde 2017. A especialidade são os brigadeiros e o bolo de mousse, por encomenda. Para encomendar, basta enviar-lhe uma mensagem privada.",
     image: {
-      photo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/images/fd5d1b11-b228-458d-8c04-3c90be2dc181.webp",
-      position: "50% 55%",
-      logo: "businesses/11b70401-46bd-41f2-9db6-e6cfe02fdf6f/logo/cc62c66d-5a56-4f16-8524-88a7094340e2.webp",
-      place: "Rua José Vito da Silva, 2",
-      headline: "Janeiro também pode ter cor."
+      photo: "businesses/3d920bcd-6f21-48a1-bf1a-1141dc5dd122/images/304706ff-6d59-41ab-ba03-c071e7125bb2.webp",
+      position: "50% 60%",
+      logo: "businesses/3d920bcd-6f21-48a1-bf1a-1141dc5dd122/logo/3f71a15e-727f-4570-bfd1-66d7de20025c.webp",
+      place: "Doçaria artesanal, Montijo",
+      headline: "Difícil é comer só um."
     }
   },
   {
