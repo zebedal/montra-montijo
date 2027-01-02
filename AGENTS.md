@@ -39,7 +39,16 @@ yarn next typegen && yarn tsc --noEmit
 
 Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem dois avisos conhecidos: em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form, e em `components/business/BusinessForm.tsx`, por causa do `window.location.assign()`.
 
-Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os de pagamentos, edição, reivindicações, emails automáticos e de apagar contas ou negócios correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
+Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os das operações do servidor correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
+
+Uma funcionalidade só está pronta com testes, escritos na mesma alteração. Uma operação do servidor (`app/**/route.ts`) tem de ser carregada com `loadModule` e chamada num teste: `tests/route-coverage.test.ts` falha se faltar alguma. Testa pelo menos:
+
+- o caso normal;
+- uma falha a meio (base de dados, Stripe ou email), com `db.failNext`, `failNextStripe` ou `failNextEmail`;
+- o mesmo pedido repetido ou dois ao mesmo tempo;
+- quem não tem permissão: sem sessão, com outra conta ou sem o segredo da tarefa.
+
+Salta um caso só quando não se aplica. Cada falha corrigida traz um teste que falhava antes da correção.
 
 ## Onde está o quê
 
