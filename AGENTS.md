@@ -39,7 +39,7 @@ yarn next typegen && yarn tsc --noEmit
 
 Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem dois avisos conhecidos: em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form, e em `components/business/BusinessForm.tsx`, por causa do `window.location.assign()`.
 
-Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os de pagamentos, edição e reivindicações correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
+Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os de pagamentos, edição, reivindicações, emails automáticos e de apagar contas ou negócios correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
 
 ## Onde está o quê
 
@@ -77,7 +77,7 @@ Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a l�
 - O convite aos negócios criados pela Montra promete ser "um aviso único". Não o reenvies nem cries outro envio para os mesmos contactos. Publicar uma ficha não envia o convite: só sai para destinatários aprovados pelo Sérgio, com `sendBusinessListingInvitationEmailOnce`, depois de consultada a lista de recusas da DGC.
 - A lista do que sai, quando e para quem está em `docs/emails.md`. Atualiza-a quando juntares ou mudares um email.
 - Todos usam o modelo de `lib/emails/template.ts`. Os de registo e palavra-passe são colados no painel do Supabase: ver `docs/emails.md`.
-- Os emails `...Once` registam o envio em `transactional_email_deliveries`. Mantém essa proteção nos emails novos.
+- Os emails `...Once` registam o envio em `transactional_email_deliveries`. Nos emails novos, usa `sendOncePerBusiness`, que reserva o envio antes de o email sair.
 - Não envies emails reais em testes.
 
 ## Redes sociais

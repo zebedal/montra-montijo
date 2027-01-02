@@ -258,13 +258,19 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({
-      success: totals.failed === 0,
-      windowStart,
-      cutoff,
-      totals,
-      failures
-    });
+    // Com falhas, responde com erro para a tarefa aparecer como falhada na Vercel.
+    return NextResponse.json(
+      {
+        success: totals.failed === 0,
+        windowStart,
+        cutoff,
+        totals,
+        failures
+      },
+      {
+        status: totals.failed === 0 ? 200 : 500
+      }
+    );
   } catch (error) {
     console.error("Erro ao enviar lembretes de perfil incompleto:", error);
 
