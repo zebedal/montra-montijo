@@ -7,7 +7,11 @@ import {
   hasReachedFreeLimit,
   MAX_FREE_BUSINESSES
 } from "../lib/free-business-limit";
-import { isFreeLimitReached } from "../lib/queries/isFreeLimitReached";
+import { loadModule } from "./helpers/server";
+
+const { isFreeLimitReached } = loadModule<
+  typeof import("../lib/queries/isFreeLimitReached")
+>("lib/queries/isFreeLimitReached.ts");
 
 test("o limite bloqueia só ao chegar ao máximo e nunca a conta da Montra", () => {
   const check = (freeBusinesses: number, isAdmin = false) =>

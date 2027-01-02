@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { stripe } from "@/lib/stripe/server";
 import { getSiteUrl } from "@/lib/site-url";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { canStartSubscription } from "@/lib/stripe/subscription-status";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     /**
      * Confirmar que o negócio pertence ao utilizador.
      */
-    const { data: business, error: businessError } = await supabase
+    const { data: business, error: businessError } = await supabaseAdmin
       .from("businesses")
       .select(
         `

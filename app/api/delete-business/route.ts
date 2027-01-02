@@ -6,6 +6,7 @@ import {
 } from "@/lib/stripe/subscription-status";
 import { stripe } from "@/lib/stripe/server";
 import { createRequestClient } from "@/lib/supabase/request";
+import { deleteBusinessFiles } from "@/lib/server/deleteBusinessFiles";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type RequestBody = {
@@ -34,7 +35,7 @@ export async function DELETE(request: Request) {
     /**
      * Confirmar propriedade e obter dados necessários.
      */
-    const { data: business, error: businessError } = await supabase
+    const { data: business, error: businessError } = await supabaseAdmin
       .from("businesses")
       .select(
         `
@@ -42,7 +43,6 @@ export async function DELETE(request: Request) {
         user_id,
         name,
         plan,
-        logo_url,
         stripe_subscription_id,
         subscription_status,
         cancel_at_period_end
@@ -74,28 +74,6 @@ export async function DELETE(request: Request) {
     }
 
     /**
-     * Obter paths das imagens antes de eliminar os registos.
-     */
-    const { data: businessImages, error: imagesError } = await supabaseAdmin
-      .from("business_images")
-      .select("id, url")
-      .eq("business_id", business.id);
-
-    const { data: campaigns, error: campaignsError } = await supabaseAdmin
-      .from("business_campaigns")
-      .select("image_path")
-      .eq("business_id", business.id);
-
-    if (imagesError || campaignsError) {
-      console.error(imagesError ?? campaignsError);
-
-      return NextResponse.json(
-        { error: "Não foi possível obter as imagens do negócio." },
-        { status: 500 }
-      );
-    }
-
-    /**
      * Terminar já no Stripe uma subscrição com cancelamento agendado
      * ou com pagamentos em falta.
      */
@@ -107,37 +85,10 @@ export async function DELETE(request: Request) {
     }
 
     /**
-     * Apagar registos dependentes.
+     * Desligar os pagamentos, que não se apagam com o negócio. O horário, as
+     * imagens e o resto apagam-se com ele: se algo falhar antes, a página
+     * continua completa.
      */
-    const { error: hoursError } = await supabaseAdmin
-      .from("business_hours")
-      .delete()
-      .eq("business_id", business.id);
-
-    if (hoursError) {
-      console.error(hoursError);
-
-      return NextResponse.json(
-        { error: "Não foi possível remover os horários." },
-        { status: 500 }
-      );
-    }
-
-    const { error: imagesDeleteError } = await supabaseAdmin
-      .from("business_images")
-      .delete()
-      .eq("business_id", business.id);
-
-    if (imagesDeleteError) {
-      console.error(imagesDeleteError);
-
-      return NextResponse.json(
-        { error: "Não foi possível remover as imagens." },
-        { status: 500 }
-      );
-    }
-
-    // 4. Limpar a FK em stripe_checkouts
     const { error: checkoutUpdateError } = await supabaseAdmin
       .from("stripe_checkouts")
       .update({
@@ -179,30 +130,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    /**
-     * Limpar ficheiros no Storage.
-     *
-     * Esta operação é feita depois da BD, porque um ficheiro órfão
-     * é menos grave do que um registo apontar para um ficheiro inexistente.
-     */
-    const storagePaths = [
-      business.logo_url,
-      ...(businessImages ?? []).map((image) => image.url),
-      ...(campaigns ?? []).map((campaign) => campaign.image_path)
-    ].filter((path): path is string => Boolean(path));
-
-    if (storagePaths.length > 0) {
-      const { error: storageError } = await supabaseAdmin.storage
-        .from("business-media")
-        .remove(storagePaths);
-
-      if (storageError) {
-        console.error(
-          "Negócio apagado, mas alguns ficheiros ficaram no Storage:",
-          storageError
-        );
-      }
-    }
+    await deleteBusinessFiles(business.id);
 
     return NextResponse.json({
       success: true,

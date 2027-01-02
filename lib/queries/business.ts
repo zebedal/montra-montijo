@@ -41,10 +41,6 @@ export async function getBusinessesByCategory(
       postal_code,
       plan,
       is_visible,
-      stripe_subscription_id,
-      subscription_status,
-      cancel_at_period_end,
-      current_period_end,
       images:business_images (
         url,
         position
@@ -101,10 +97,6 @@ export async function getBusinessesByCategory(
         )
         .filter((item): item is NonNullable<typeof item> => Boolean(item)),
       category,
-      stripe_subscription_id: business.stripe_subscription_id ?? null,
-      subscription_status: business.subscription_status ?? null,
-      cancel_at_period_end: business.cancel_at_period_end ?? false,
-      current_period_end: business.current_period_end ?? null,
       hasActiveCampaign: campaignBusinessIds.has(business.id)
     };
   });
