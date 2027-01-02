@@ -6,6 +6,7 @@ import { BUSINESSES_PER_PAGE } from "@/lib/queries/getPublicBusinesses";
 import { NEIGHBOURS } from "@/lib/neighbours";
 import { getSiteUrl } from "@/lib/site-url";
 import { TERRA } from "@/lib/terra";
+import { getZoneByAddress, ZONES } from "@/lib/zones";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const siteUrl = getSiteUrl();
@@ -101,7 +102,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchAllRows((from, to) =>
       supabaseAdmin
         .from("businesses")
-        .select("slug, city, updated_at, created_at")
+        .select("slug, street, city, updated_at, created_at")
         .eq("is_visible", true)
         .not("slug", "is", null)
         .order("id")
@@ -164,6 +165,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8
   }));
 
+  const zonePages: MetadataRoute.Sitemap = ZONES.filter((zone) =>
+    businessesResult.data.some(
+      (business) => getZoneByAddress(business) === zone
+    )
+  ).map(({ slug }) => ({
+    url: `${siteUrl}/zonas/${slug}`,
+    changeFrequency: "weekly",
+    priority: 0.8
+  }));
+
   const totalBusinesses = businessesResult.data.length;
 
   const totalBusinessPages = Math.ceil(totalBusinesses / BUSINESSES_PER_PAGE);
@@ -193,6 +204,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...zonePages,
     ...neighbourPages,
     ...businessPaginationPages,
     ...sectorPages,
