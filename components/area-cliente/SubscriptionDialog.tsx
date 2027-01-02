@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 
 import { BusinessPlanBadge } from "@/components/business/BusinessPlanBadge";
+import PlanTermsNotice from "@/components/institucional/PlanTermsNotice";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -471,6 +472,8 @@ export default function SubscriptionDialog({
                     </Button>
                   </div>
                 </div>
+
+                <PlanTermsNotice />
 
                 <Button asChild variant="link" className="h-auto self-center p-0">
                   <Link

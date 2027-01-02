@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
+import { getLegalOwner } from "@/lib/legal-owner";
 import { TURNSTILE_SITE_KEY } from "@/lib/auth/captcha";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
@@ -40,14 +41,14 @@ export default function PrivacyPolicyPage() {
         </h2>
 
         <p className="text-muted-foreground">
-          A {TERRA.siteName} é um projeto gerido por Sérgio Neves, que atua como
+          A {TERRA.siteName} é um projeto gerido por {TERRA.ownerName}, que atua como
           responsável pelo tratamento dos dados pessoais recolhidos através da
           plataforma.
         </p>
 
         <div className="space-y-2 rounded-xl border bg-muted/20 p-5 text-sm">
           <p>
-            <strong>Responsável pelo tratamento:</strong> Sérgio Neves
+            <strong>Responsável pelo tratamento:</strong> {TERRA.ownerName}
           </p>
 
           <p>
@@ -63,6 +64,18 @@ export default function PrivacyPolicyPage() {
               {contactEmail}
             </a>
           </p>
+
+          {getLegalOwner() && (
+            <p>
+              <strong>NIF e morada:</strong>{" "}
+              <Link
+                href="/informacao-legal"
+                className="text-primary hover:underline"
+              >
+                informação legal
+              </Link>
+            </p>
+          )}
         </div>
       </section>
 
@@ -153,7 +166,7 @@ export default function PrivacyPolicyPage() {
               </tr>
 
               <tr className="border-b">
-                <td className="px-4 py-3">Processar subscrições Premium</td>
+                <td className="px-4 py-3">Processar os planos pagos e as faturas</td>
 
                 <td className="px-4 py-3">
                   Execução contratual e cumprimento de obrigações legais
