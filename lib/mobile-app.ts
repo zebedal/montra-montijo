@@ -1,16 +1,12 @@
-/**
- * A app de telemóvel (`zebedal/montra-app`), igual para todas as montras. Com
- * estes dados, o telemóvel sabe que o regresso do Google só abre a app
- * verdadeira: ver `docs/app.md`. São públicos.
- */
-export const MOBILE_APP = {
-  /** `android.package` e `ios.bundleIdentifier`, no `app.json` da app. */
-  id: "pt.montramontijo.app",
-  /** Google Play Console > Integridade da app > certificado de assinatura, SHA-256. */
-  androidFingerprints: [] as string[],
-  /** «Team ID» da conta Apple Developer. */
-  appleTeamId: ""
+import { TERRA } from "@/lib/terra";
+
+export type MobileApp = {
+  id: string;
+  androidFingerprints: readonly string[];
+  appleTeamId: string;
 };
+
+const MOBILE_APP: MobileApp = TERRA.mobileApp;
 
 /** Por onde o Google volta à app. Tem de estar autorizado no Supabase. */
 export const APP_RETURN_PATH = "/app/google";
