@@ -50,6 +50,8 @@ Está quase tudo na pasta `terra/`. Nunca passa do Montijo para outra montra:
 | O quê | Onde está aqui |
 | --- | --- |
 | Nome, domínio, email, Google Analytics, localidades, mapa, concelhos servidos, Câmara e redes sociais | `terra/config.ts` |
+| Nome do responsável pelos dados (`ownerName`) | `terra/config.ts` |
+| Nome, NIF e morada de quem vende os planos | Só na Vercel: ver `docs/informacao-legal.md` |
 | Concelhos vizinhos pequenos, que entram nesta montra (`neighbours`; `[]` se não houver) | `terra/config.ts` |
 | Zonas com página própria em `/zonas/<slug>`, com as localidades e ruas de cada uma (`[]` se não houver) | `terra/zones.ts` |
 | Leitor da agenda da Câmara | `terra/events.ts` |
