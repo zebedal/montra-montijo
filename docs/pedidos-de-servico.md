@@ -8,6 +8,8 @@ Está tudo pronto, mas escondido do público. O interruptor é `SERVICE_REQUESTS
 
 Fora do site público, os pedidos são sempre de experiência (`isServiceRequestTest`): ficam com `is_test`, nunca aparecem em produção, deixam de abrir ao fim de 7 dias e não enviam nenhum email.
 
+A app também faz, acompanha e responde a pedidos, pelas mesmas rotas e com o mesmo interruptor: enquanto os pedidos estiverem fechados, as rotas respondem 404 e a app esconde tudo. Abrir no site abre também na app: ver `docs/app.md`.
+
 `/fazer-pedido/demonstracao` mostra os emails. Só existe fora do site público, tal como os avisos "Versão de teste".
 
 ## Regras decididas
@@ -75,7 +77,7 @@ Os ficheiros são `lib/service-request-access.ts` (códigos e validação), `lib
 - **Telefone protegido.** Só sai do servidor quando `canSeePhone` o permite. O email nunca é enviado ao negócio. Um pedido fechado não devolve nada.
 - **Área de cliente.** Cada leitura e resposta confirma que o negócio pertence à conta com sessão iniciada.
 - **Limites de envio.** 5 por hora e 15 por dia da mesma ligação (guardada em `hash`), 5 por dia do mesmo telefone ou email e 200 por dia no total. Estão em `create_service_request`, com um bloqueio para não falharem com envios simultâneos. Há também um campo escondido para robôs. Se houver abuso, juntar um teste contra robôs.
-- **Só pedidos do próprio site.** `isSameOrigin` confirma o `Origin` em todas as rotas.
+- **Só pedidos do próprio site e da app.** `isSameOrigin` confirma o `Origin` em todas as rotas. A app não tem `Origin`: envia o cabeçalho `X-Montra-App` (`isFromApp`). Um site alheio não o consegue enviar, porque o browser pede antes uma autorização que as rotas não dão. Nunca juntes cabeçalhos `Access-Control-Allow-*` a estas rotas.
 - **Fotografias.** Só JPEG confirmado pelo conteúdo, com tamanho máximo, guardado na base de dados e entregue só a quem pode ver o pedido.
 - **Dados guardados o mínimo.** `/api/cron/purge-service-requests` apaga tudo 60 dias depois do pedido (7 nos de teste) ou 30 depois de fechado, e o registo dos emails ao fim de 60. Só corre em produção. Os erros registam só o código, nunca os dados.
 - **Textos.** Escapados nos emails, sem links e sem caracteres invisíveis.

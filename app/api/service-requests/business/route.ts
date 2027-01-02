@@ -10,7 +10,7 @@ import {
   requestResponse
 } from "@/lib/service-request-api";
 import { hasLink } from "@/lib/service-request-filter";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 
 /** O lado do negócio, com o código do email ou com a sessão do dono. */
 export const POST = protectRequestRoute(async (request) => {
@@ -26,7 +26,7 @@ export const POST = protectRequestRoute(async (request) => {
 
   let userId: string | null = null;
   if (input.recipientId) {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
     const { data } = await supabase.auth.getUser();
     userId = data.user?.id ?? null;
   }

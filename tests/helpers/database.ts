@@ -144,12 +144,22 @@ export class FakeDatabase {
         ].includes(key)
     );
     const isMatch = (row: Row) =>
-      filters.every(([key, value]) =>
-        matchesCondition(
+      filters.every(([key, value]) => {
+        // Por exemplo, `category.slug`, com a tabela indicada no `select`.
+        const [relation, column] = key.split(".");
+        if (column) {
+          const copy = { ...row };
+          this.embed([copy], url.searchParams.get("select") ?? "");
+          return matchesCondition(
+            (copy[relation] as Row | null) ?? {},
+            `${column}.${value}`
+          );
+        }
+        return matchesCondition(
           row,
           key === "or" || key === "and" ? `${key}${value}` : `${key}.${value}`
-        )
-      );
+        );
+      });
     const rows = this.rows(table);
     let result: Row[];
 
@@ -255,7 +265,7 @@ export class FakeDatabase {
   /** Por exemplo, `business:businesses(name)` ou `categories(name)`. */
   private embed(rows: Row[], select: string) {
     for (const part of splitList(select)) {
-      const match = part.match(/^(?:(\w+):)?(\w+)\(/);
+      const match = part.match(/^(?:(\w+):)?(\w+)(?:!inner)?\(/);
       if (!match) continue;
       const [, alias, table] = match;
       const key = table.replace(/ies$/, "y").replace(/(ss)es$|s$/, "$1");
