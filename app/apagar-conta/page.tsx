@@ -67,7 +67,8 @@ export default function DeleteAccountPage() {
           A conta, o perfil, os favoritos e os seus negócios, com as
           fotografias, os horários e tudo o que lhes juntou. Não dá para voltar
           atrás. Se tiver um plano pago com renovação ativa, cancele-a primeiro,
-          na área de cliente do site.
+          na área de cliente do site. Se o comprou na app, cancele-o nas
+          subscrições do telemóvel: só assim a loja deixa de cobrar.
         </p>
         <p className="text-muted-foreground">
           Se teve um plano pago, as faturas ficam guardadas durante o prazo que

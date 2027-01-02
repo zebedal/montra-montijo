@@ -11,7 +11,8 @@ const UNIQUE: Record<string, string[][]> = {
   business_service_areas: [["business_id", "area_slug"]],
   events: [["source_guid"], ["slug"]],
   stripe_checkouts: [["session_id"]],
-  transactional_email_deliveries: [["business_id", "email_type"]]
+  transactional_email_deliveries: [["business_id", "email_type"]],
+  store_subscriptions: [["user_id", "product_id"], ["business_id"]]
 };
 
 /** Pagamentos iniciados: a base de dados recusa apagar aquilo a que apontam. */

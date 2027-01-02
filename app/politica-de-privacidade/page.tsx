@@ -4,6 +4,7 @@ import Link from "next/link";
 import InstitutionalPage from "@/components/institucional/InstitucionalPage";
 import { getLegalOwner } from "@/lib/legal-owner";
 import { TURNSTILE_SITE_KEY } from "@/lib/auth/captcha";
+import { areStorePurchasesOpen } from "@/lib/store/getStoreSubscriptions";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
+  const hasStorePurchases = areStorePurchasesOpen();
   const contactEmail = MONTRA_EMAIL;
 
   return (
@@ -251,6 +253,14 @@ export default function PrivacyPolicyPage() {
           </li>
 
           <li>serviços de processamento de pagamentos, como a Stripe;</li>
+
+          {hasStorePurchases && (
+            <li>
+              nas compras feitas na app, a App Store ou a Google Play, que
+              tratam do pagamento, e o RevenueCat, que nos confirma a compra e
+              recebe o identificador da sua conta;
+            </li>
+          )}
 
           <li>serviços de emissão de faturas, como o InvoiceXpress;</li>
 

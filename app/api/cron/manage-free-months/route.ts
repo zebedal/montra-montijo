@@ -11,6 +11,8 @@ import {
 import { getChoosePlanPath } from "@/lib/monthly-report";
 import { sendReservedEmailOnce } from "@/lib/resend/sendReservedEmailOnce";
 import { getSiteUrl } from "@/lib/site-url";
+import { isStoreConfigured } from "@/lib/store/getStoreSubscriptions";
+import { syncOverdueStoreSubscriptions } from "@/lib/store/syncStoreSubscription";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type EndingBusiness = {
@@ -120,6 +122,16 @@ export async function GET(request: NextRequest) {
         businessId: business.id,
         error
       });
+    }
+  }
+
+  // Se o aviso da loja se perder, o plano comprado na app acerta-se aqui.
+  if (isStoreConfigured()) {
+    try {
+      failed += await syncOverdueStoreSubscriptions(now);
+    } catch (error) {
+      failed += 1;
+      console.error("Erro ao confirmar os planos comprados na app:", error);
     }
   }
 

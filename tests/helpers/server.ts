@@ -73,6 +73,9 @@ const subscriptions = new Map<string, Subscription>();
 const appTokens = new Map<string, string>();
 let sessionUserId: string | null = null;
 
+/** O que o RevenueCat sabe das compras de cada dono. */
+export const storePurchases = new Map<string, Record<string, unknown>>();
+
 const realStripe = new Stripe("sk_test_inventada");
 
 /** As páginas de pagamento abertas, pelo id. */
@@ -189,6 +192,15 @@ globalThis.fetch = async (input, init) => {
     emails.push((await request.json()) as Email);
     return Response.json({ id: crypto.randomUUID() });
   }
+  if (url.origin === "https://api.revenuecat.com") {
+    if (request.headers.get("authorization") !== "Bearer sk_loja") {
+      return Response.json({ message: "Invalid API key" }, { status: 401 });
+    }
+    const id = decodeURIComponent(url.pathname.split("/").pop()!);
+    return Response.json({
+      subscriber: { subscriptions: storePurchases.get(id) ?? {} }
+    });
+  }
   if (url.origin !== SUPABASE_URL) {
     throw new Error(`Pedido inesperado para fora dos testes: ${url.origin}`);
   }
@@ -304,6 +316,7 @@ export function reset() {
   files.clear();
   emails.length = 0;
   stripeCalls.length = 0;
+  storePurchases.clear();
   users.clear();
   appMetadata.clear();
   emailFailures = 0;

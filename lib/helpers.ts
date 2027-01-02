@@ -912,7 +912,8 @@ type DeleteBusinessResponse = {
 };
 
 export async function deleteMyBusiness(
-  businessId: string
+  businessId: string,
+  { acceptStoreBilling = false } = {}
 ): Promise<DeleteBusinessResponse> {
   const response = await fetch("/api/delete-business", {
     method: "DELETE",
@@ -920,7 +921,8 @@ export async function deleteMyBusiness(
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      businessId
+      businessId,
+      acceptStoreBilling
     })
   });
 
