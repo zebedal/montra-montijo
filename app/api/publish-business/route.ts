@@ -7,7 +7,12 @@ import {
   MAX_BUSINESSES_PER_DAY
 } from "@/lib/abuse-limits";
 import { FREE_LIMIT_ERROR } from "@/lib/free-business-limit";
-import { moveDraftAssets, publishBusiness } from "@/lib/helpers";
+import {
+  EXISTING_BUSINESS_ERROR,
+  moveDraftAssets,
+  publishBusiness,
+  validateExistingBusiness
+} from "@/lib/helpers";
 import { isFreeLimitReached } from "@/lib/queries/isFreeLimitReached";
 import { sendBusinessPublishedEmailOnce } from "@/lib/resend/sendBusinessPublishedEmailOnce";
 import { sendNewBusinessNotificationEmailOnce } from "@/lib/resend/sendNewBusinessNotificationEmailOnce";
@@ -102,6 +107,11 @@ export async function POST(req: Request) {
 
     if (await isFreeLimitReached(supabaseAdmin, user.id)) {
       return NextResponse.json({ error: FREE_LIMIT_ERROR }, { status: 403 });
+    }
+
+    const { name, category_id: categoryId } = draft.data.form;
+    if (await validateExistingBusiness(name, categoryId, supabaseAdmin)) {
+      return NextResponse.json({ error: EXISTING_BUSINESS_ERROR }, { status: 409 });
     }
 
     /**
