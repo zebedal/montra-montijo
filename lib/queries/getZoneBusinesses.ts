@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getZoneByAddress, groupBySector, type Zone } from "@/lib/zones";
 
 /**
- * Os negócios com morada nas ruas da zona, por setor. Com um erro, falha: uma
+ * Os negócios com morada na zona, por setor. Com um erro, falha: uma
  * página vazia faria o Google retirá-la.
  */
 export async function getZoneBusinesses(zone: Zone) {
@@ -14,8 +14,7 @@ export async function getZoneBusinesses(zone: Zone) {
       .from("businesses")
       .select("id, street, city")
       .eq("is_visible", true)
-      .eq("city", zone.locality)
-      .not("street", "is", null)
+      .in("city", zone.localities)
       .order("id")
       .range(from, to)
   );

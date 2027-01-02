@@ -51,7 +51,7 @@ Está quase tudo na pasta `terra/`. Nunca passa do Montijo para outra montra:
 | --- | --- |
 | Nome, domínio, email, Google Analytics, localidades, mapa, concelhos servidos, Câmara e redes sociais | `terra/config.ts` |
 | Concelhos vizinhos pequenos, que entram nesta montra (`neighbours`; `[]` se não houver) | `terra/config.ts` |
-| Zonas de comércio com página própria em `/zonas/<slug>` e as suas ruas (`[]` se não houver) | `terra/zones.ts` |
+| Zonas com página própria em `/zonas/<slug>`, com as localidades e ruas de cada uma (`[]` se não houver) | `terra/zones.ts` |
 | Leitor da agenda da Câmara | `terra/events.ts` |
 | Publicações nas redes sociais | `terra/posts.ts`, com as imagens em `public/social/` e `scripts/social/imagens/` |
 | Negócios a convidar | `terra/invitations.ts` |
