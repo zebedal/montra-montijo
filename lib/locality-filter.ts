@@ -11,6 +11,13 @@ const toList = (values: readonly string[]) =>
 export const inLocalities = (localities: readonly string[]) =>
   `city.in.${toList(localities)}`;
 
+/** Filtro para estes negócios, sem os que têm morada nas localidades. */
+export const servingFromOutside = (
+  ids: readonly string[],
+  localities: readonly string[]
+) =>
+  `and(id.in.(${ids.join(",")}),or(city.is.null,city.not.in.${toList(localities)}))`;
+
 /** Os negócios sem morada publicada contam como sendo da montra. */
 export const LOCALITY_FILTERS: readonly {
   slug: string;

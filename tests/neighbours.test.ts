@@ -11,7 +11,11 @@ import {
   getNeighbourInQuery,
   NEIGHBOURS
 } from "../lib/neighbours";
-import { getBusinessesHref, getLocalityFilter } from "../lib/locality-filter";
+import {
+  getBusinessesHref,
+  getLocalityFilter,
+  servingFromOutside
+} from "../lib/locality-filter";
 import { keepInNeighbour, splitNeighbourQuery } from "../lib/search-query";
 import { TERRA } from "../lib/terra";
 
@@ -84,4 +88,11 @@ test("o filtro por localidade mantém-se ao mudar de página", () => {
     );
   }
   assert.equal(getLocalityFilter("outra"), undefined);
+});
+
+test("quem presta serviços no concelho não inclui quem tem lá morada", () => {
+  assert.equal(
+    servingFromOutside(["a", "b"], ["Vila", "Vila Nova"]),
+    'and(id.in.(a,b),or(city.is.null,city.not.in.("Vila","Vila Nova")))'
+  );
 });

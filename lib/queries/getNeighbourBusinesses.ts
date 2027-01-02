@@ -1,12 +1,18 @@
 import type { Neighbour } from "@/lib/neighbours";
-import { inLocalities } from "@/lib/locality-filter";
-import { getPublicBusinesses } from "@/lib/queries/getPublicBusinesses";
+import { inLocalities, servingFromOutside } from "@/lib/locality-filter";
+import {
+  BUSINESSES_PER_PAGE,
+  getPublicBusinesses
+} from "@/lib/queries/getPublicBusinesses";
 import { createClient } from "@/lib/supabase/server";
 
-/** Chega para um concelho pequeno, sem páginas. */
-const MAX_BUSINESSES = 200;
+/** Quem vem de fora só aparece nesta página, por isso não é cortado aos 12. */
+const MAX_SERVING = 200;
 
-/** Os negócios com morada lá e, à parte, os de fora que lá prestam serviços. */
+/**
+ * Os primeiros negócios com morada lá, com o total, e, à parte, os de fora que
+ * lá prestam serviços. A lista completa está em `/negocios?local=<slug>`.
+ */
 export async function getNeighbourBusinesses(neighbour: Neighbour) {
   const supabase = await createClient();
   const { data: areas, error } = await supabase
@@ -21,20 +27,20 @@ export async function getNeighbourBusinesses(neighbour: Neighbour) {
   const ids = (areas ?? []).map((area) => area.business_id as string);
   const [located, serving] = await Promise.all([
     getPublicBusinesses({
-      limit: MAX_BUSINESSES,
+      limit: BUSINESSES_PER_PAGE,
       where: inLocalities(neighbour.localities)
     }),
     ids.length > 0
       ? getPublicBusinesses({
-          limit: MAX_BUSINESSES,
-          where: `id.in.(${ids.join(",")})`
+          limit: MAX_SERVING,
+          where: servingFromOutside(ids, neighbour.localities)
         })
       : null
   ]);
-  const locatedIds = new Set(located.businesses.map(({ id }) => id));
 
   return {
     located: located.businesses,
-    serving: (serving?.businesses ?? []).filter(({ id }) => !locatedIds.has(id))
+    locatedTotal: located.total,
+    serving: serving?.businesses ?? []
   };
 }
