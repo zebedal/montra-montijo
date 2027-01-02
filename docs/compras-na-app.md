@@ -31,7 +31,7 @@ Todos os dias, `manage-free-months` confirma as compras que já deviam ter renov
 - O cancelamento e o reembolso fazem-se na loja. Ao apagar um negócio ou a conta, o site avisa que a loja continua a cobrar e pede confirmação (`STORE_SUBSCRIPTION`, `acceptStoreBilling`).
 - A loja envia o comprovativo ao cliente. O site não envia o email de plano ativado nem emite fatura-recibo nestas compras: confirma com o contabilista o que há a declarar.
 
-`check` responde `{ canBuy: true, productId, freeMonthEndsAt }` ou `{ canBuy: false, reason }`, com `closed`, `not_visible`, `already_paid` ou `limit`. Se o plano foi comprado na app, `already_paid` traz também `purchase`, com a loja, o nome do produto e se está cancelado.
+`check` responde `{ canBuy: true, freeMonthEndsAt }`, com `productId` se o pedido levar `buy: true`, ou `{ canBuy: false, reason }`, com `closed`, `not_visible`, `already_paid` ou `limit`. Se o plano foi comprado na app, `already_paid` traz também `purchase`, com a loja, o nome do produto e se está cancelado.
 
 ## Passos para abrir
 

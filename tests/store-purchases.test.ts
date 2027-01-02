@@ -160,9 +160,13 @@ const notify = (
     })
   );
 
-const ask = async (businessId: string, user: string | null = OWNER) => {
+const ask = async (
+  businessId: string,
+  user: string | null = OWNER,
+  buy = true
+) => {
   const response = await check.POST(
-    jsonRequest({ businessId }, "POST", user ? signInToApp(user) : undefined)
+    jsonRequest({ businessId, buy }, "POST", user ? signInToApp(user) : undefined)
   );
   return { status: response.status, body: await response.json() };
 };
@@ -277,6 +281,13 @@ test("renovar, cancelar e reembolsar um negócio não mexe nos outros", async ()
   assert.equal(getBusiness(shop).plan, "featured");
   assert.equal(getBusiness(shop).cancels, true);
   assert.equal(getBusiness(gym).plan, "free");
+});
+
+test("ver o estado do plano não ocupa nenhum produto", async () => {
+  addBusiness();
+  const { body } = await ask(SHOP, OWNER, false);
+  assert.deepEqual(body, { canBuy: true, freeMonthEndsAt: null });
+  assert.equal(storeRows().length, 0);
 });
 
 test("perguntar duas vezes pelo mesmo negócio dá o mesmo produto", async () => {

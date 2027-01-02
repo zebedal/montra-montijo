@@ -20,13 +20,14 @@ const refuse = (reason: Refusal) =>
 
 /**
  * A app pergunta antes de abrir o pagamento da loja, para ninguém pagar duas
- * vezes, e fica a saber que produto comprar. Depois de pagar, volta a perguntar:
- * a resposta confirma a compra sem esperar pelo aviso do RevenueCat.
+ * vezes, e com `buy` fica a saber que produto comprar. Depois de pagar, volta a
+ * perguntar: a resposta confirma a compra sem esperar pelo aviso do RevenueCat.
  */
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) as {
       businessId?: unknown;
+      buy?: unknown;
     } | null;
 
     if (typeof body?.businessId !== "string") {
@@ -87,12 +88,16 @@ export async function POST(request: Request) {
     if (!canStartSubscription(business)) return refuse("already_paid");
     if (!business.is_visible) return refuse("not_visible");
 
-    const productId = await assignStoreProduct(user.id, business.id);
-    if (!productId) return refuse("limit");
+    // Só se guarda um produto quando a pessoa vai mesmo pagar.
+    let productId: string | null = null;
+    if (body.buy === true) {
+      productId = await assignStoreProduct(user.id, business.id);
+      if (!productId) return refuse("limit");
+    }
 
     return NextResponse.json({
       canBuy: true,
-      productId,
+      ...(productId && { productId }),
       freeMonthEndsAt: isInFreeMonth(business)
         ? business.current_period_end
         : null
