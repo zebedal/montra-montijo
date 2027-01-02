@@ -5,6 +5,7 @@ import {
   CORREIO,
   MAILPIT,
   SITE,
+  SUPABASE_ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY,
   SUPABASE_URL
 } from "./ambiente";
@@ -67,14 +68,33 @@ export async function getConfirmationLink(address: string) {
   return link;
 }
 
-/** Uma conta já confirmada, com a sessão iniciada na página de login. */
-export async function logIn(page: Page, email: string) {
+/** Cria uma conta já confirmada, sem passar pelo site. */
+async function createAccount(email: string) {
   const { error } = await database.auth.admin.createUser({
     email,
     password: PASSWORD,
     email_confirm: true
   });
   if (error) throw error;
+}
+
+/** Acesso direto à base de dados com a sessão de uma conta nova. */
+export async function createAccountClient(email: string) {
+  await createAccount(email);
+  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false }
+  });
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password: PASSWORD
+  });
+  if (error) throw error;
+  return client;
+}
+
+/** Uma conta já confirmada, com a sessão iniciada na página de login. */
+export async function logIn(page: Page, email: string) {
+  await createAccount(email);
 
   await page.goto("/login");
   await page.getByPlaceholder("Email").fill(email);
