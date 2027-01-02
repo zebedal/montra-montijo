@@ -46,13 +46,16 @@ export async function payCheckout(sessionId: string) {
 /**
  * Entrega ao site os avisos verdadeiros do Stripe sobre este cliente, assinados
  * como o Stripe faz. O Stripe não consegue chegar a este computador sozinho.
- * Espera até aparecer o aviso pedido.
+ * Espera até ter entregado o aviso pedido.
  */
 export function createNotifier(customerId: string) {
   const since = Math.floor(Date.now() / 1000) - 120;
-  const delivered = new Set<string>();
+  const delivered: Stripe.Event[] = [];
 
-  return async function deliverUntil(type: string) {
+  return async function deliverUntil(
+    type: Stripe.Event.Type,
+    matches: (event: Stripe.Event) => boolean = () => true
+  ) {
     const deadline = Date.now() + 45_000;
 
     while (Date.now() < deadline) {
@@ -63,7 +66,10 @@ export function createNotifier(customerId: string) {
       const events = data
         .filter(({ id, data: { object } }) => {
           const { customer } = object as { customer?: unknown };
-          return !delivered.has(id) && customer === customerId;
+          return (
+            customer === customerId &&
+            !delivered.some((event) => event.id === id)
+          );
         })
         .sort((a, b) => a.created - b.created);
 
@@ -84,13 +90,23 @@ export function createNotifier(customerId: string) {
             `O site recusou ${event.type}: ${response.status} ${await response.text()}`
           );
         }
-        delivered.add(event.id);
+        delivered.push(event);
       }
 
-      if (events.some((event) => event.type === type)) return;
+      if (delivered.some((event) => event.type === type && matches(event))) {
+        return;
+      }
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
 
     throw new Error(`O Stripe não mandou o aviso ${type}.`);
   };
+}
+
+/** O aviso de que a renovação passou a estar, ou deixou de estar, cancelada. */
+export function isRenewalChange(cancelled: boolean) {
+  return ({ data }: Stripe.Event) =>
+    (data.object as Stripe.Subscription).cancel_at_period_end === cancelled &&
+    data.previous_attributes !== undefined &&
+    "cancel_at_period_end" in data.previous_attributes;
 }
