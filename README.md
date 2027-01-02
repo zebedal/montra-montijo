@@ -68,6 +68,7 @@ Os ficheiros `.env*` não entram no repositório.
 | `yarn dev` | Servidor de desenvolvimento |
 | `yarn build` / `yarn start` | Compilar / servir a versão compilada |
 | `yarn test` | Testes |
+| `yarn test:site` | Testes que usam o site num browser, como um cliente (requer o Docker): ver [docs/testes-no-browser.md](docs/testes-no-browser.md) |
 | `yarn lint` | Verificação do código |
 | `yarn next typegen && yarn tsc --noEmit` | Verificação de tipos |
 | `yarn stripe:listen` | Encaminhar avisos do Stripe para o ambiente local (requer a Stripe CLI) |
