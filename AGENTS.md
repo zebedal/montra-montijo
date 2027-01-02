@@ -48,6 +48,8 @@ Uma funcionalidade só está pronta com testes, escritos na mesma alteração. U
 - o mesmo pedido repetido ou dois ao mesmo tempo;
 - quem não tem permissão: sem sessão, com outra conta ou sem o segredo da tarefa.
 
+Os testes em `tests/site/` usam o site num browser, com uma base de dados verdadeira e vazia e o Stripe em modo de teste. Correm em cada pull request e só se publica com eles a passar. Se mudares o registo, a criação de negócios, os pedidos de orçamento ou os pagamentos, atualiza-os: ver `docs/testes-no-browser.md`.
+
 Salta um caso só quando não se aplica. Cada falha corrigida traz um teste que falhava antes da correção.
 
 ## Onde está o quê
@@ -64,7 +66,7 @@ Salta um caso só quando não se aplica. Cada falha corrigida traz um teste que 
 | Plano | Valor em `businesses.plan` | Preço | Inclui |
 | --- | --- | --- | --- |
 | Gratuito | `free` | 0 € | Página, contactos, fotos, horários e pesquisa |
-| Destaque | `featured` | 4,99 €/mês | Prioridade, homepage, botão próprio e estatísticas |
+| Destaque | `featured` | 4,99 €/mês | Prioridade, homepage, botão próprio, estatísticas e uma publicação nas redes |
 | Premium | `premium` | 9,99 €/mês | Tudo do Destaque mais campanhas na homepage |
 
 - Usa as funções de `lib/business-plan.ts`. "Plano pago" é `featured` ou `premium`; só `premium` dá acesso a campanhas.

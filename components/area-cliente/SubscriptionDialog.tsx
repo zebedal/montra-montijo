@@ -45,6 +45,7 @@ import {
 } from "@/lib/helpers";
 import {
   getBusinessPlanLabel,
+  SOCIAL_POST_FEATURE,
   type PaidBusinessPlan
 } from "@/lib/business-plan";
 import {
@@ -440,6 +441,7 @@ export default function SubscriptionDialog({
                       <li>• Destaque e prioridade nos resultados</li>
                       <li>• Ação principal personalizada</li>
                       <li>• Estatísticas detalhadas</li>
+                      <li>• {SOCIAL_POST_FEATURE}</li>
                     </ul>
                     <Button
                       type="button"

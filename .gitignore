@@ -41,3 +41,11 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+# testes no browser
+/playwright-report/
+/test-results/
+/tests/site/.precos.json
+/tests/site/supabase/.branches
+/tests/site/supabase/.temp
+/tests/site/supabase/confirmacao.html
