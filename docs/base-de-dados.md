@@ -35,13 +35,14 @@ Todas as tabelas do esquema `public` têm RLS ativa. O servidor, com a service r
 | Tabelas | Acesso com a sessão do utilizador |
 | --- | --- |
 | `categories`, `events` | Leitura pública |
-| `businesses`, `business_hours`, `business_images` | Leitura pública dos negócios visíveis; cada dono gere os seus |
+| `businesses` | Leitura pública dos negócios visíveis, menos os dados da subscrição; cada dono edita os seus |
+| `business_hours`, `business_images` | Leitura pública dos negócios visíveis; cada dono gere os seus |
 | `profiles`, `favorites`, `business_claims`, `business_drafts` | Cada utilizador acede só aos seus |
 | `business_draft_images`, `stripe_checkouts` | Cada utilizador consulta e cria só os seus |
 | `business_events` | Cada dono consulta os dos seus negócios |
 | `transactional_email_deliveries`, `stripe_events`, `subscriptions`, `customer_invoices` | Nenhum: só o servidor |
 
-Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O endereço da página (`slug`), o plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam pelo servidor. **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
+Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O endereço da página (`slug`), o plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam e apagam pelo servidor. `stripe_subscription_id`, `subscription_status`, `cancel_at_period_end` e `current_period_end` só se leem no servidor, com `supabaseAdmin`. **Uma coluna nova só se lê no site e na app com `grant select (coluna) on public.businesses to anon, authenticated`.** **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
 
 Os caminhos em `logo_url`, `business_images.url` e `business_campaigns.image_path` têm de estar na pasta `businesses/<id do negócio>/`. No Storage, cada utilizador só carrega ficheiros para os seus negócios ou para rascunhos, e só apaga os seus. `business_draft_images.path` tem de estar em `drafts/<id do rascunho>/`. O bucket `business-media` só aceita WebP, JPEG e PNG até 5 MB, e a lista de ficheiros não é pública (as imagens abrem na mesma pelo endereço).
 
@@ -106,7 +107,9 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20270101170137_slug_so_no_servidor`
 - `20270101170138_data_de_fim_dos_eventos`
 
-Em 01/01/2027, todas as migrações do repositório estavam em produção.
+Em 01/01/2027, todas as migrações do repositório estavam em produção, menos a seguinte.
+
+`20270102000000_hide_subscription_columns` aplica-se **depois** de publicar o código. Com o código anterior, a área de cliente deixa de mostrar os negócios. Para voltar atrás, usa as instruções no fim do ficheiro SQL.
 
 `data_de_fim_dos_eventos` aplica-se **antes** de publicar o código, que sem ela não mostra eventos. O código anterior continua a funcionar com ela. Depois de publicar, corre `sync-town-events` para preencher as datas.
 
@@ -115,7 +118,7 @@ Para uma alteração nova:
 1. Cria `supabase/migrations/AAAAMMDDHHMMSS_descricao.sql`, com data e hora completas.
 2. Ativa RLS e define as regras de acesso em cada tabela nova.
 3. Atualiza este documento no mesmo pull request.
-4. Aplica a migração só com autorização e antes de publicar o código que depende dela.
+4. Aplica a migração só com autorização e antes de publicar o código que depende dela, salvo indicação em contrário no próprio ficheiro.
 
 Cuidados com as migrações existentes:
 

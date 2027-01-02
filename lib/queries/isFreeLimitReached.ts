@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   FREE_BUSINESSES_FILTER,
   hasReachedFreeLimit
@@ -35,7 +36,7 @@ export async function shouldWarnAboutFreeLimit(supabase: SupabaseClient) {
       data: { user }
     } = await supabase.auth.getUser();
 
-    return user ? await isFreeLimitReached(supabase, user.id) : false;
+    return user ? await isFreeLimitReached(supabaseAdmin, user.id) : false;
   } catch (error) {
     console.error("Erro ao verificar o limite de negócios gratuitos:", error);
     return false;

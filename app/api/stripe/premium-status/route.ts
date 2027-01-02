@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { activateExistingBusinessCheckout } from "@/lib/stripe/activateExistingBusinessCheckout";
 import { stripe } from "@/lib/stripe/server";
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { data: business, error } = await supabase
+  const { data: business, error } = await supabaseAdmin
     .from("businesses")
     .select(
       `

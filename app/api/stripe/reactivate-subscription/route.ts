@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     /**
      * Confirmar que o negócio pertence ao utilizador autenticado.
      */
-    const { data: business, error: businessError } = await supabase
+    const { data: business, error: businessError } = await supabaseAdmin
       .from("businesses")
       .select(
         `

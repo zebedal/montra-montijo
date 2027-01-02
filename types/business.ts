@@ -34,12 +34,16 @@ export type BusinessSummary = PublicBusinessSummary & {
   image_url?: string | null;
   specialties?: BusinessSpecialtySummary[];
   is_visible: boolean;
+  profile_completion?: number;
+  hasActiveCampaign?: boolean;
+};
+
+/** Só para o dono: a base de dados não deixa ler estas colunas com a chave pública. */
+export type OwnedBusinessSummary = BusinessSummary & {
   stripe_subscription_id: string | null;
   subscription_status: string | null;
   cancel_at_period_end: boolean;
   current_period_end: string | null;
-  profile_completion?: number;
-  hasActiveCampaign?: boolean;
 };
 
 export type PublicBusiness = {
