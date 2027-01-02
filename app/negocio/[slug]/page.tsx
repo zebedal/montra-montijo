@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import BusinessBreadcrumb from "@/components/business/BusinessBreadcrumb";
@@ -39,6 +40,7 @@ import { BusinessSectionNavigation } from "@/components/business/BusinessSection
 import { BusinessMobileActions } from "@/components/business/BusinessMobileActions";
 import { StickyBusinessHours } from "@/components/business/StickyBusinessHours";
 import { TERRA } from "@/lib/terra";
+import { getZoneByAddress } from "@/lib/zones";
 
 interface Props {
   params: Promise<{
@@ -234,6 +236,8 @@ export default async function BusinessPage({ params }: Props) {
       })
     : [];
 
+  const zone = getZoneByAddress(business);
+
   const siteUrl = getSiteUrl();
 
   const businessUrl = `${siteUrl}/negocio/${business.slug}`;
@@ -360,6 +364,14 @@ export default async function BusinessPage({ params }: Props) {
             latitude={business.latitude}
             longitude={business.longitude}
           />
+          {zone && (
+            <Link
+              href={`/zonas/${zone.slug}`}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-brand-primary hover:underline"
+            >
+              Ver mais comércio {zone.in}
+            </Link>
+          )}
           <BusinessServiceAreas areas={serviceAreas} />
           <BusinessServices
             services={services}
