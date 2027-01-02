@@ -3,12 +3,14 @@ type Failure = { method: string; table: string };
 
 /** As regras de unicidade de que o código depende, iguais às de produção. */
 const UNIQUE: Record<string, string[][]> = {
-  businesses: [["id"], ["slug"]],
+  businesses: [["id"], ["slug"], ["category_id", "name"]],
   business_faqs: [["business_id", "position"]],
   business_services: [["business_id", "position"]],
   business_hours: [["business_id", "day", "period_order"]],
   business_specialties: [["business_id", "specialty_id"]],
   business_service_areas: [["business_id", "area_slug"]],
+  events: [["source_guid"], ["slug"]],
+  stripe_checkouts: [["session_id"]],
   transactional_email_deliveries: [["business_id", "email_type"]]
 };
 
@@ -46,6 +48,17 @@ function splitList(value: string) {
   return parts;
 }
 
+/** `*` ou `%` valem qualquer texto; uma barra antes de um sinal tira-lhe o efeito. */
+function matchesPattern(value: string, pattern: string, flags = "") {
+  const source = pattern
+    .replace(/^"|"$/g, "")
+    .replace(/\\?[^\\]/g, (part) => {
+      if (part === "%" || part === "*") return ".*";
+      return part.at(-1)!.replace(/[.*+?^${}()|[\]\\/-]/, "\\$&");
+    });
+  return new RegExp(`^${source}$`, `s${flags}`).test(value);
+}
+
 function compare(value: unknown, operator: string, expected: string): boolean {
   if (operator.startsWith("not.")) {
     return !compare(value, operator.slice(4), expected);
@@ -59,6 +72,8 @@ function compare(value: unknown, operator: string, expected: string): boolean {
       .map((item) => item.replace(/^"|"$/g, ""))
       .includes(String(value));
   }
+  if (operator === "like") return matchesPattern(String(value), expected);
+  if (operator === "ilike") return matchesPattern(String(value), expected, "i");
   const isNumber = typeof value === "number";
   const left = isNumber ? value : String(value);
   const right = isNumber ? Number(expected) : expected;
@@ -99,8 +114,12 @@ export class FakeDatabase {
   private tables = new Map<string, Row[]>();
   private failures: Failure[] = [];
 
+  /** As funções SQL, que cada teste define com a resposta que precisa. */
+  functions: Record<string, (params: Row) => unknown> = {};
+
   reset() {
     this.tables.clear();
+    this.functions = {};
     this.failures = [];
   }
 
@@ -140,6 +159,17 @@ export class FakeDatabase {
       return Response.json({ message: "falha simulada" }, { status: 400 });
     }
 
+    if (table.startsWith("rpc/")) {
+      const run = this.functions[table.slice(4)];
+      if (!run) {
+        return Response.json(
+          { code: "PGRST202", message: `Função por simular: ${table}` },
+          { status: 404 }
+        );
+      }
+      return Response.json(run((await request.json()) as Row) ?? null);
+    }
+
     const prefer = request.headers.get("prefer") ?? "";
     const filters = [...url.searchParams].filter(
       ([key]) =>
@@ -153,12 +183,21 @@ export class FakeDatabase {
         ].includes(key)
     );
     const isMatch = (row: Row) =>
-      filters.every(([key, value]) =>
-        matchesCondition(
+      filters.every(([key, value]) => {
+        // Por exemplo, `business_images.url`: basta uma linha ligada a esta.
+        const [child, column] = key.split(".");
+        if (column) {
+          return this.rows(child).some(
+            (item) =>
+              item.business_id === row.id &&
+              matchesCondition(item, `${column}.${value}`)
+          );
+        }
+        return matchesCondition(
           row,
           key === "or" || key === "and" ? `${key}${value}` : `${key}.${value}`
-        )
-      );
+        );
+      });
     const rows = this.rows(table);
     let result: Row[];
 
@@ -286,7 +325,11 @@ export class FakeDatabase {
         .find(({ row }) => row);
 
       if (!conflict) {
-        const row = { id: crypto.randomUUID(), ...values };
+        const row = {
+          id: crypto.randomUUID(),
+          created_at: new Date().toISOString(),
+          ...values
+        };
         next.push(row);
         touched.push(row);
       } else if (

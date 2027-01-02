@@ -58,6 +58,10 @@ export async function PUT(request: Request) {
     );
   }
 
+  if (!parsed.data.imagePath.startsWith(`businesses/${parsed.data.businessId}/`)) {
+    return NextResponse.json({ error: "Imagem inválida." }, { status: 400 });
+  }
+
   const supabase = await createClient();
   const {
     data: { user }
