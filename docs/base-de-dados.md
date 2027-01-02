@@ -110,9 +110,7 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20270101170137_slug_so_no_servidor`
 - `20270101170138_data_de_fim_dos_eventos`
 
-Em 01/01/2027, todas as migrações do repositório estavam em produção, menos as seguintes.
-
-`20270102130000_add_store_subscriptions` está por aplicar. Aplica-se antes de pôr `REVENUECAT_API_KEY` na Vercel.
+Em 01/01/2027, todas as migrações do repositório estavam em produção, menos a seguinte. A `20270102130000_add_store_subscriptions` foi aplicada em 02/01/2027.
 
 `20270102000000_hide_subscription_columns` aplica-se **depois** de publicar o código. Com o código anterior, a área de cliente deixa de mostrar os negócios. Para voltar atrás, usa as instruções no fim do ficheiro SQL.
 
