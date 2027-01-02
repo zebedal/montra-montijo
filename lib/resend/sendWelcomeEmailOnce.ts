@@ -15,12 +15,9 @@ export async function sendWelcomeEmailOnce({
   userId,
   email
 }: SendWelcomeEmailOnceParams): Promise<SendWelcomeEmailOnceResult> {
-  /*
-   * Ler o estado atual do perfil.
-   */
   const { data: profile, error: profileError } = await supabaseAdmin
     .from("profiles")
-    .select("id, welcome_email_sent_at")
+    .select("id")
     .eq("id", userId)
     .maybeSingle();
 
@@ -42,43 +39,51 @@ export async function sendWelcomeEmailOnce({
   }
 
   /*
-   * O email já foi enviado anteriormente.
+   * Marcar antes de enviar, para dois pedidos ao mesmo tempo não enviarem dois
+   * emails. Se o envio falhar, a marca é retirada.
    */
-  if (profile.welcome_email_sent_at) {
+  const { data: reserved, error: reserveError } = await supabaseAdmin
+    .from("profiles")
+    .update({
+      welcome_email_sent_at: new Date().toISOString()
+    })
+    .eq("id", userId)
+    .is("welcome_email_sent_at", null)
+    .select("id");
+
+  if (reserveError) {
+    console.error("Erro ao reservar o email de boas-vindas:", reserveError);
+
+    throw new Error("Não foi possível reservar o email de boas-vindas.");
+  }
+
+  if (reserved.length === 0) {
     return {
       sent: false,
       alreadySent: true
     };
   }
 
-  /*
-   * Enviar o email.
-   */
-  await sendWelcomeEmail({
-    email
-  });
+  try {
+    await sendWelcomeEmail({
+      email
+    });
+  } catch (sendError) {
+    const { error: releaseError } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        welcome_email_sent_at: null
+      })
+      .eq("id", userId);
 
-  /*
-   * Marcar como enviado apenas depois de o Resend
-   * confirmar que aceitou o envio.
-   */
-  const { error: updateError } = await supabaseAdmin
-    .from("profiles")
-    .update({
-      welcome_email_sent_at: new Date().toISOString()
-    })
-    .eq("id", userId)
-    .is("welcome_email_sent_at", null);
+    if (releaseError) {
+      console.error(
+        "O email de boas-vindas não saiu e ficou marcado como enviado:",
+        releaseError
+      );
+    }
 
-  if (updateError) {
-    console.error(
-      "Email enviado, mas não foi possível atualizar o perfil:",
-      updateError
-    );
-
-    throw new Error(
-      "O email foi enviado, mas não foi possível guardar o estado."
-    );
+    throw sendError;
   }
 
   return {

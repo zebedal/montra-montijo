@@ -55,6 +55,9 @@ export const stripeCalls: { action: string; id: string; params?: unknown }[] =
   [];
 
 const users = new Map<string, string>();
+const appMetadata = new Map<string, Record<string, unknown>>();
+/** Quantos dos próximos emails o Resend recusa. */
+let emailFailures = 0;
 const subscriptions = new Map<string, Subscription>();
 /** Sessões da app: o código que ela envia e a pessoa a quem pertence. */
 const appTokens = new Map<string, string>();
@@ -103,6 +106,13 @@ globalThis.fetch = async (input, init) => {
   const url = new URL(request.url);
 
   if (url.origin === "https://api.resend.com") {
+    if (emailFailures > 0) {
+      emailFailures -= 1;
+      return Response.json(
+        { name: "application_error", message: "falha simulada" },
+        { status: 500 }
+      );
+    }
     emails.push((await request.json()) as Email);
     return Response.json({ id: crypto.randomUUID() });
   }
@@ -112,8 +122,15 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname.startsWith("/auth/v1/admin/users/")) {
     const id = url.pathname.split("/").pop()!;
     const email = users.get(id);
+    if (email && request.method === "DELETE") {
+      if (!db.removeUser(id)) {
+        return Response.json({ message: "Database error" }, { status: 500 });
+      }
+      users.delete(id);
+      return Response.json({});
+    }
     return email
-      ? Response.json({ id, email })
+      ? Response.json({ id, email, app_metadata: appMetadata.get(id) ?? {} })
       : Response.json({ message: "User not found" }, { status: 404 });
   }
   if (url.pathname === "/auth/v1/user") {
@@ -191,14 +208,29 @@ export function reset() {
   emails.length = 0;
   stripeCalls.length = 0;
   users.clear();
+  appMetadata.clear();
+  emailFailures = 0;
   subscriptions.clear();
   appTokens.clear();
   sessionUserId = null;
   addUser(ADMIN_ID, "montra@exemplo.pt");
 }
 
-export function addUser(id: string, email: string) {
+export function addUser(
+  id: string,
+  email: string,
+  metadata: Record<string, unknown> = {}
+) {
   users.set(id, email);
+  appMetadata.set(id, metadata);
+}
+
+export function hasUser(id: string) {
+  return users.has(id);
+}
+
+export function failNextEmail() {
+  emailFailures += 1;
 }
 
 export function signIn(userId: string | null) {

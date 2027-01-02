@@ -12,6 +12,15 @@ const UNIQUE: Record<string, string[][]> = {
   transactional_email_deliveries: [["business_id", "email_type"]]
 };
 
+/** Pagamentos iniciados: a base de dados recusa apagar aquilo a que apontam. */
+const CHECKOUT_LINKS: Record<string, string> = {
+  businesses: "business_id",
+  business_drafts: "draft_id"
+};
+
+/** As colunas que apontam para a conta e levam a linha com ela. */
+const USER_COLUMNS = ["user_id", "owner_user_id", "claimant_user_id"];
+
 const MAX_SPECIALTIES = 4;
 
 /** Em `businesses`, a chave pública não lê estas colunas, nem como filtro. */
@@ -171,10 +180,12 @@ export class FakeDatabase {
       result.forEach((row) => Object.assign(row, changes));
     } else {
       result = rows.filter(isMatch);
-      this.tables.set(
-        table,
-        rows.filter((row) => !isMatch(row))
-      );
+      if (!this.remove(table, result)) {
+        return Response.json(
+          { code: "23503", message: "violates foreign key constraint" },
+          { status: 409 }
+        );
+      }
     }
 
     const limit = Number(url.searchParams.get("limit") ?? Infinity);
@@ -195,6 +206,49 @@ export class FakeDatabase {
     return Response.json(wantsObject ? page[0] : page, {
       headers: { "content-range": `0-${page.length}/${total}` }
     });
+  }
+
+  /** Apaga as linhas e o que depende delas, ou nada se um pagamento as prender. */
+  private remove(table: string, removed: Row[]) {
+    const ids = new Set(removed.map((row) => row.id));
+    const link = CHECKOUT_LINKS[table];
+    if (
+      link &&
+      this.rows("stripe_checkouts").some((row) => ids.has(row[link]))
+    ) {
+      return false;
+    }
+    this.tables.set(
+      table,
+      this.rows(table).filter((row) => !removed.includes(row))
+    );
+    if (table === "businesses") {
+      for (const [name, rows] of this.tables) {
+        this.tables.set(
+          name,
+          rows.filter((row) => !ids.has(row.business_id))
+        );
+      }
+    }
+    return true;
+  }
+
+  /** Apagar a conta no Supabase Auth leva tudo o que é dela, ou falha inteira. */
+  removeUser(userId: string) {
+    const isMine = (row: Row) =>
+      USER_COLUMNS.some((column) => row[column] === userId);
+    for (const table of Object.keys(CHECKOUT_LINKS)) {
+      if (!this.remove(table, this.rows(table).filter(isMine))) return false;
+    }
+    for (const [name, rows] of this.tables) {
+      this.tables.set(
+        name,
+        rows.filter(
+          (row) => !isMine(row) && !(name === "profiles" && row.id === userId)
+        )
+      );
+    }
+    return true;
   }
 
   /** Tudo ou nada, como um `insert` de várias linhas no Postgres. */

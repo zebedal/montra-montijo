@@ -117,8 +117,9 @@ export default function DeleteAccountSection() {
 
             <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
               A conta, os negócios, as fotografias, os horários e os restantes
-              dados associados serão eliminados permanentemente. Subscrições
-              Premium ativas terão primeiro de ser canceladas.
+              dados associados serão eliminados permanentemente. Se tiver um
+              plano pago com renovação ativa, cancele-a primeiro. Se já a
+              cancelou, perde o tempo que ainda faltava.
             </p>
           </div>
 
