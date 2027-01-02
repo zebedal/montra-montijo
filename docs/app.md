@@ -50,3 +50,7 @@ Para abrir a página noutra montra:
 O que foi prometido a quem se inscreve: um só email, quando a app sair. Não uses a lista para mais nada. Depois do aviso, apaga os contactos e põe `appInterestSegmentId` a `null`. Os envios precisam do sim do Sérgio.
 
 Não há variáveis de ambiente nem migrações novas.
+
+## Apagar a conta sem a app
+
+A Google Play pede o endereço de uma página pública que explique como apagar a conta: é `/apagar-conta`. Se os passos mudarem no site ou na app, muda também essa página.
