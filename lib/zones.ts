@@ -1,16 +1,21 @@
 import { createSlug } from "@/lib/utils";
 import { ZONES } from "@/terra/zones";
 
-/** Uma zona de comércio da terra, como a baixa. Os dados estão em `terra/`. */
+/** Uma zona da terra, como a baixa ou uma freguesia. Os dados estão em `terra/`. */
 export type Zone = {
   slug: string;
   name: string;
   of: string;
   in: string;
-  /** Há ruas com o mesmo nome noutras localidades. */
-  locality: string;
-  streets: readonly string[];
+  /** Como estão guardadas na morada, incluindo nomes antigos. */
+  localities: readonly string[];
+  /** Só estas ruas; sem elas, a zona é a localidade inteira. */
+  streets?: readonly string[];
+  /** Título da página, também no Google. */
+  title: string;
   intro: string;
+  /** Nome da fotografia em `terra/photos.ts`. */
+  photo?: "street" | "landscape";
   /** Quem representa o comércio da zona. A página não é oficial. */
   association?: { text: string; label: string; url: string };
 };
@@ -35,13 +40,14 @@ export function getZoneByAddress({
   street: string | null;
   city: string | null;
 }): Zone | undefined {
-  if (!street) return undefined;
-  const key = `${getStreetKey(street)}-`;
+  if (!city) return undefined;
+  const key = `${getStreetKey(street ?? "")}-`;
 
   return ZONES.find(
     (zone) =>
-      zone.locality === city &&
-      zone.streets.some((name) => key.startsWith(`${getStreetKey(name)}-`))
+      zone.localities.includes(city) &&
+      (!zone.streets ||
+        zone.streets.some((name) => key.startsWith(`${getStreetKey(name)}-`)))
   );
 }
 

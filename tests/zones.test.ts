@@ -8,15 +8,16 @@ test("as zonas são coerentes com os dados da terra", () => {
   assert.equal(new Set(ZONES.map(({ slug }) => slug)).size, ZONES.length);
   for (const zone of ZONES) {
     assert.equal(getZone(zone.slug), zone);
-    assert.ok(BUSINESS_LOCALITIES.some((name) => name === zone.locality));
-    assert.ok(zone.streets.length > 0);
+    assert.ok(zone.localities.some((name) => BUSINESS_LOCALITIES.includes(name)));
+    assert.notEqual(zone.streets?.length, 0);
   }
   assert.equal(getZone("outra"), undefined);
 });
 
 test("a rua da morada diz a zona, mesmo abreviada ou sem acentos", () => {
   for (const zone of ZONES) {
-    const city = zone.locality;
+    const city = zone.localities[0];
+    if (!zone.streets) continue;
     for (const street of zone.streets) {
       const plain = street.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       for (const written of [
@@ -34,6 +35,16 @@ test("a rua da morada diz a zona, mesmo abreviada ou sem acentos", () => {
       );
     }
     assert.equal(getZoneByAddress({ street: null, city }), undefined);
+  }
+});
+
+test("sem ruas, a zona é a localidade inteira", () => {
+  for (const zone of ZONES.filter(({ streets }) => !streets)) {
+    for (const city of zone.localities) {
+      assert.equal(getZoneByAddress({ street: null, city }), zone);
+      assert.equal(getZoneByAddress({ street: "Rua Nova", city }), zone);
+    }
+    assert.equal(getZoneByAddress({ street: "Rua Nova", city: null }), undefined);
   }
 });
 

@@ -29,6 +29,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getBusinessesHref, getLocalityFilter } from "@/lib/locality-filter";
 import { getNeighbour, NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
+import { ZONES } from "@/lib/zones";
 import { PHOTOS } from "@/terra/photos";
 
 type SearchParams = Promise<{
@@ -263,6 +264,21 @@ export default async function BusinessesPage({ searchParams }: Props) {
               <div className="mt-5">
                 <LocalityFilter current={filter?.slug} />
               </div>
+
+              {!filter && ZONES.length > 0 && (
+                <p className="mt-4 flex flex-wrap items-center gap-x-4 text-sm">
+                  <span className="text-muted-foreground">Ver por zona:</span>
+                  {ZONES.map(({ slug, name }) => (
+                    <Link
+                      key={slug}
+                      href={`/zonas/${slug}`}
+                      className="inline-flex min-h-11 items-center font-medium text-brand-primary hover:underline"
+                    >
+                      {name}
+                    </Link>
+                  ))}
+                </p>
+              )}
 
               {neighbour && total > 0 && (
                 <ServingLink slug={neighbour.slug} place={neighbour.in} />
