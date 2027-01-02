@@ -1,5 +1,6 @@
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 import { sendPlanActivatedEmail } from "@/lib/resend/sendPlanActivatedEmail";
+import { sendOncePerBusiness } from "@/lib/resend/sendOncePerBusiness";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type SendPlanActivatedEmailOnceParams = {
@@ -8,8 +9,6 @@ type SendPlanActivatedEmailOnceParams = {
   plan: PaidBusinessPlan;
   currentPeriodEnd: string | null;
 };
-
-const UNIQUE_VIOLATION = "23505";
 
 /**
  * O aviso do Stripe e a página de confirmação podem chegar ao mesmo tempo, por
@@ -39,40 +38,21 @@ export async function sendPlanActivatedEmailOnce({
     if (userError) throw userError;
     if (!user?.email) throw new Error("O utilizador não tem email associado.");
 
-    const { data: delivery, error: claimError } = await supabaseAdmin
-      .from("transactional_email_deliveries")
-      .insert({
-        user_id: business.user_id,
-        business_id: businessId,
-        email_type: `plan_activated:${plan}:${subscriptionId}`,
-        recipient_email: user.email
-      })
-      .select("id")
-      .single();
-    if (claimError?.code === UNIQUE_VIOLATION) return;
-    if (claimError) throw claimError;
-
-    try {
-      await sendPlanActivatedEmail({
-        email: user.email,
-        businessName: business.name,
-        businessSlug: business.slug,
-        plan,
-        currentPeriodEnd
-      });
-    } catch (sendError) {
-      await supabaseAdmin
-        .from("transactional_email_deliveries")
-        .delete()
-        .eq("id", delivery.id);
-      throw sendError;
-    }
-
-    const { error: updateError } = await supabaseAdmin
-      .from("transactional_email_deliveries")
-      .update({ sent_at: new Date().toISOString() })
-      .eq("id", delivery.id);
-    if (updateError) throw updateError;
+    const { email } = user;
+    await sendOncePerBusiness({
+      emailType: `plan_activated:${plan}:${subscriptionId}`,
+      userId: business.user_id,
+      businessId,
+      email,
+      send: () =>
+        sendPlanActivatedEmail({
+          email,
+          businessName: business.name,
+          businessSlug: business.slug,
+          plan,
+          currentPeriodEnd
+        })
+    });
   } catch (error) {
     console.error("Plano ativo, mas falhou o email de ativação:", error);
   }
