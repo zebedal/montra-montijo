@@ -167,7 +167,11 @@ export class FakeDatabase {
           { status: 404 }
         );
       }
-      return Response.json(run((await request.json()) as Row) ?? null);
+      const answer = run((await request.json()) as Row);
+      // Uma função que recusa o pedido devolve ela própria a resposta.
+      return answer instanceof Response
+        ? answer
+        : Response.json(answer ?? null);
     }
 
     const prefer = request.headers.get("prefer") ?? "";
@@ -182,11 +186,21 @@ export class FakeDatabase {
           "on_conflict"
         ].includes(key)
     );
+    const select = url.searchParams.get("select") ?? "";
     const isMatch = (row: Row) =>
       filters.every(([key, value]) => {
         // Por exemplo, `business_images.url`: basta uma linha ligada a esta.
         const [child, column] = key.split(".");
         if (column) {
+          // Ou, em `category:categories!inner(slug)`, a linha a que esta aponta.
+          const parent = this.parents(select).find(({ name }) => name === child);
+          if (parent) {
+            return this.rows(parent.table).some(
+              (item) =>
+                item.id === row[parent.column] &&
+                matchesCondition(item, `${column}.${value}`)
+            );
+          }
           return this.rows(child).some(
             (item) =>
               item.business_id === row.id &&
@@ -231,7 +245,7 @@ export class FakeDatabase {
     const offset = Number(url.searchParams.get("offset") ?? 0);
     const total = result.length;
     const page = structuredClone(result.slice(offset, offset + limit));
-    this.embed(page, url.searchParams.get("select") ?? "");
+    this.embed(page, select);
 
     const wantsObject = request.headers
       .get("accept")
@@ -337,6 +351,11 @@ export class FakeDatabase {
         prefer.includes("resolution=merge-duplicates")
       ) {
         touched.push(Object.assign(conflict.row!, values));
+      } else if (
+        onConflict?.join() === conflict.columns.join() &&
+        prefer.includes("resolution=ignore-duplicates")
+      ) {
+        continue;
       } else {
         return Response.json(
           { code: "23505", message: "duplicate key value" },
@@ -349,16 +368,24 @@ export class FakeDatabase {
     return touched;
   }
 
-  /** Por exemplo, `business:businesses(name)` ou `categories(name)`. */
-  private embed(rows: Row[], select: string) {
-    for (const part of splitList(select)) {
-      const match = part.match(/^(?:(\w+):)?(\w+)\(/);
-      if (!match) continue;
+  /** Por exemplo, `business:businesses(name)` ou `categories!inner(name)`. */
+  private parents(select: string) {
+    return splitList(select).flatMap((part) => {
+      const match = part.trim().match(/^(?:(\w+):)?(\w+)(?:!\w+)?\(/);
+      if (!match) return [];
       const [, alias, table] = match;
       const key = table.replace(/ies$/, "y").replace(/(ss)es$|s$/, "$1");
+      // As tabelas filhas, como `business_images`, não têm coluna própria.
+      if (table.startsWith("business_")) return [];
+      return [{ name: alias ?? table, table, column: `${key}_id` }];
+    });
+  }
+
+  private embed(rows: Row[], select: string) {
+    for (const { name, table, column } of this.parents(select)) {
       for (const row of rows) {
-        row[alias ?? table] =
-          this.rows(table).find((item) => item.id === row[`${key}_id`]) ?? null;
+        row[name] =
+          this.rows(table).find((item) => item.id === row[column]) ?? null;
       }
     }
   }

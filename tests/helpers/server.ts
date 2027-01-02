@@ -186,6 +186,13 @@ globalThis.fetch = async (input, init) => {
         { status: 500 }
       );
     }
+    if (url.pathname === "/emails/batch") {
+      const batch = (await request.json()) as Email[];
+      emails.push(...batch);
+      return Response.json({
+        data: batch.map(() => ({ id: crypto.randomUUID() }))
+      });
+    }
     emails.push((await request.json()) as Email);
     return Response.json({ id: crypto.randomUUID() });
   }
@@ -275,6 +282,9 @@ function createSessionClient() {
   return client;
 }
 
+/** O que as rotas deixam para depois de responder, com `after`. */
+const afterResponse: Promise<unknown>[] = [];
+
 const replacements: [RegExp, () => unknown][] = [
   [/^server-only$/, () => ({})],
   [/^next\/cache$/, () => ({ revalidatePath: () => {} })],
@@ -288,6 +298,15 @@ type Loader = (request: string, ...rest: unknown[]) => unknown;
 const internals = Module as unknown as { _load: Loader };
 const load = internals._load;
 internals._load = function (request, ...rest) {
+  if (request === "next/server") {
+    const original = load.call(this, request, ...rest) as object;
+    return {
+      ...original,
+      after: (task: () => Promise<unknown>) => {
+        afterResponse.push(task());
+      }
+    };
+  }
   const replacement = replacements.find(([pattern]) => pattern.test(request));
   return replacement ? replacement[1]() : load.call(this, request, ...rest);
 };
@@ -299,7 +318,13 @@ export function loadModule<T>(path: string) {
   return requireFromRoot(`./${path}`) as T;
 }
 
+/** Espera pelo que ficou para depois da resposta, como os emails. */
+export async function finishAfterResponse() {
+  await Promise.all(afterResponse.splice(0));
+}
+
 export function reset() {
+  afterResponse.length = 0;
   db.reset();
   files.clear();
   emails.length = 0;
