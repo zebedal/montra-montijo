@@ -15,7 +15,10 @@ import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
 import { useCreateBusiness } from "@/contexts/CreateBusinessContext";
 import { supabase } from "@/lib/supabase/client";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
-import { shouldStartAutomaticCheckout } from "@/lib/business-plan";
+import {
+  shouldStartAutomaticCheckout,
+  SOCIAL_POST_FEATURE
+} from "@/lib/business-plan";
 import {
   formatFreeLimitFeature,
   formatPaidLimitFeature
@@ -463,6 +466,11 @@ export default function BusinessPlanContent({
               <li className="flex items-center gap-2">
                 <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
                 Acesso a estatísticas do negócio
+              </li>
+
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
+                {SOCIAL_POST_FEATURE}
               </li>
 
               <li className="flex items-center gap-2">

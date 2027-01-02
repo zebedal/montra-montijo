@@ -19,6 +19,7 @@ import {
   formatFreeLimitFeature,
   formatPaidLimitFeature
 } from "@/lib/free-business-limit";
+import { SOCIAL_POST_FEATURE } from "@/lib/business-plan";
 import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
@@ -66,7 +67,7 @@ const plans = [
     name: "Destaque",
     price: "4,99\u00a0€",
     description: "Para ganhar prioridade e transformar visitas em ações de potenciais clientes.",
-    features: ["Tudo do plano Gratuito", "Rotação na página inicial e prioridade", "Selo Destaque", "Botão de ação personalizado", "Estatísticas detalhadas", formatPaidLimitFeature()],
+    features: ["Tudo do plano Gratuito", "Rotação na página inicial e prioridade", "Selo Destaque", "Botão de ação personalizado", "Estatísticas detalhadas", SOCIAL_POST_FEATURE, formatPaidLimitFeature()],
     cta: "Escolher Destaque",
     href: "/criar-negocio?plan=featured",
     icon: Crown,
@@ -94,6 +95,7 @@ const comparisonRows = [
   { label: "Selo do plano", free: false, featured: true, premium: true },
   { label: "Botão de ação personalizado", free: false, featured: true, premium: true },
   { label: "Estatísticas detalhadas", free: false, featured: true, premium: true },
+  { label: SOCIAL_POST_FEATURE, free: false, featured: true, premium: true },
   { label: "Criação de campanhas", free: false, featured: false, premium: true },
   { label: "Campanhas no carrossel da página inicial", free: false, featured: false, premium: true }
 ];
@@ -101,6 +103,7 @@ const comparisonRows = [
 const faqItems = [
   { question: "Quanto custam os planos?", answer: "O Plano Destaque custa 4,99\u00a0€ por mês e o Plano Premium custa 9,99\u00a0€ por mês. O plano Gratuito não tem qualquer custo." },
   { question: "O que distingue o Premium do Destaque?", answer: "O Premium inclui todas as vantagens do Destaque e acrescenta a criação de campanhas, com exposição na página do negócio e no carrossel de campanhas da página inicial." },
+  { question: "Como funciona a publicação nas redes sociais?", answer: `Os planos Destaque e Premium incluem uma publicação por negócio nas redes sociais da ${TERRA.siteName}, feita durante o primeiro mês pago. Para a prepararmos, a página precisa de ter pelo menos uma boa fotografia posta por si.` },
   { question: "Existe fidelização?", answer: "Não. Pode cancelar a renovação quando quiser e mantém as vantagens do plano até ao fim do período já pago." },
   { question: "E se o plano não me servir?", answer: "Peça o reembolso nos 14 dias seguintes ao primeiro pagamento e devolvemos o valor todo. Vale uma vez por negócio." },
   { question: "Posso mudar de plano ou de cartão?", answer: "Sim, a qualquer momento, na área de cliente. Se passar para o Premium, paga só a diferença pelos dias que faltam. Se passar para o Destaque, o que pagou a mais é descontado nas mensalidades seguintes." },

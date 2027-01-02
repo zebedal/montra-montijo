@@ -77,6 +77,8 @@ Nos conflitos dentro de `terra/`, a montra fica sempre com a sua versão. Se o M
 
 As regras e os desenhos das publicações são iguais em todas as montras: os temas, a ordem, as imagens dos eventos e a identificação dos envolvidos (`docs/redes-sociais.md`, `lib/social/post.ts`, `lib/social/meta.ts` e `scripts/social/render-images.mjs`). O que muda é o conteúdo de `terra/posts.ts`, as fotografias e os dados de `terra/config.ts`, incluindo a cor, a frase e a pasta das fotografias. Cada montra tem a sua app e o seu token da Meta, e cada publicação precisa de aprovação para essa terra.
 
+Os planos pagos prometem uma publicação nas redes, em todas as montras. Antes de vender planos, cada montra precisa de ter as redes prontas e quem confirme todas as semanas as subscrições novas: ver «Publicação incluída nos planos pagos» em `docs/redes-sociais.md`.
+
 O modelo do plano de marketing também é comum (`docs/plano-de-marketing.md`). Cada montra faz o seu plano no projeto dela, com os seus números, as suas metas e a sua revisão semanal.
 
 O limite de negócios gratuitos por conta é igual em todas as montras. Está em `lib/free-business-limit.ts`, os textos do site leem-no de lá e não precisa de migração nem de variáveis. Cada montra só tem de confirmar que `ADMIN_USER_ID` está preenchido, porque a conta da Montra fica fora do limite.
