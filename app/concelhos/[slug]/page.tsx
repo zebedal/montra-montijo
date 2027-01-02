@@ -10,6 +10,7 @@ import PageContainer from "@/components/PageContainer";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import CollectionPageJsonLd from "@/components/seo/CollectionPageJsonLd";
 import { Button } from "@/components/ui/button";
+import { getBusinessesHref } from "@/lib/locality-filter";
 import { getNeighbour } from "@/lib/neighbours";
 import { getNeighbourBusinesses } from "@/lib/queries/getNeighbourBusinesses";
 import { getSiteUrl } from "@/lib/site-url";
@@ -66,7 +67,7 @@ export default async function NeighbourPage({ params }: Props) {
 
   if (!data) notFound();
 
-  const { neighbour, located, serving } = data;
+  const { neighbour, located, locatedTotal, serving } = data;
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}/concelhos/${neighbour.slug}`;
 
@@ -112,10 +113,22 @@ export default async function NeighbourPage({ params }: Props) {
 
       <PageContainer className="space-y-14 pt-8">
         {located.length > 0 ? (
-          <BusinessGrid
-            title={`Negócios ${neighbour.in}`}
-            businesses={located}
-          />
+          <div>
+            <BusinessGrid
+              title={`Negócios ${neighbour.in}`}
+              businesses={located}
+            />
+            {locatedTotal > located.length && (
+              <div className="mt-8 text-center">
+                <Button asChild size="lg">
+                  <Link href={getBusinessesHref({ local: neighbour.slug })}>
+                    Ver todos os {locatedTotal} negócios
+                    <ArrowRight className="ml-2 size-4" />
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
         ) : (
           <section className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center">
             <h2 className="text-xl font-semibold">
