@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 
+import PlanTermsNotice from "@/components/institucional/PlanTermsNotice";
 import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
 import { useCreateBusiness } from "@/contexts/CreateBusinessContext";
 import { supabase } from "@/lib/supabase/client";
@@ -528,6 +529,8 @@ export default function BusinessPlanContent({
           </CardContent>
         </Card>
       </div>
+
+      <PlanTermsNotice className="mt-6" />
 
       {canPublishTestBusiness && (
         <div className="mt-6 w-full rounded-xl border border-dashed border-amber-400 bg-amber-50 p-5">
