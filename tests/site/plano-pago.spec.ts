@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type Stripe from "stripe";
 
 import {
   expectEmail,
@@ -10,7 +11,13 @@ import {
   openSite,
   signUpAndLogIn
 } from "./ajudantes";
-import { createNotifier, hasStripe, payCheckout, stripe } from "./stripe";
+import {
+  createNotifier,
+  hasStripe,
+  isRenewalChange,
+  payCheckout,
+  stripe
+} from "./stripe";
 
 test("paga o Destaque, muda para Premium, cancela e reativa", async ({
   browser
@@ -64,7 +71,12 @@ test("paga o Destaque, muda para Premium, cancela e reativa", async ({
         .getByRole("button", { name: "Pagar a diferença e atualizar" })
         .click();
       await expect(owner.getByText("Plano Premium ativado.")).toBeVisible();
-      await deliverUntil("customer.subscription.updated");
+      await deliverUntil(
+        "customer.subscription.updated",
+        ({ data }) =>
+          (data.object as Stripe.Subscription).items.data[0].price
+            .unit_amount === 999
+      );
       expect((await getBusiness(name)).plan).toBe("premium");
     });
 
@@ -74,7 +86,10 @@ test("paga o Destaque, muda para Premium, cancela e reativa", async ({
       await owner.getByRole("button", { name: "Confirmar cancelamento" }).click();
       await expect(owner.getByText("A renovação foi cancelada.")).toBeVisible();
       await expect(owner.getByText("Renovação cancelada")).toBeVisible();
-      await deliverUntil("customer.subscription.updated");
+      await deliverUntil(
+        "customer.subscription.updated",
+        isRenewalChange(true)
+      );
 
       const subscription = await stripe.subscriptions.retrieve(
         payment.subscriptionId
@@ -91,7 +106,10 @@ test("paga o Destaque, muda para Premium, cancela e reativa", async ({
       await expect(
         owner.getByText("A renovação automática foi reativada.")
       ).toBeVisible();
-      await deliverUntil("customer.subscription.updated");
+      await deliverUntil(
+        "customer.subscription.updated",
+        isRenewalChange(false)
+      );
       expect((await getBusiness(name)).cancel_at_period_end).toBe(false);
     });
 
