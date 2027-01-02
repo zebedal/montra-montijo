@@ -12,12 +12,30 @@ Estas rotas do site também aceitam a sessão da app, porque fazem o que só o s
 | `DELETE /api/delete-business` | Apaga um negócio |
 | `DELETE /api/account/delete` | Apaga a conta |
 | `POST /api/business-events` | Conta uma visita ou um clique, menos os do próprio dono |
+| `POST /api/app-errors` | Avisa por email que a app falhou. Não pede sessão |
 
 ## Regras
 
 - A app envia a sessão no cabeçalho `Authorization: Bearer …`. `createRequestClient`, em `lib/supabase/request.ts`, aceita essa sessão ou a dos cookies.
 - As rotas do Stripe usam só os cookies: os planos pagos compram-se no site, por causa das regras da Apple e da Google.
 - Quem já instalou a app pode demorar a atualizá-la. Nestas rotas, não mudes nem retires campos do pedido ou da resposta sem confirmar que a versão publicada da app continua a funcionar.
+
+- As colunas da subscrição em `businesses` não se leem com a chave pública. Uma coluna nova só chega à app com `grant select`: ver `docs/base-de-dados.md`.
+
+## Avisos de erros
+
+Quando a app falha, mostra um ecrã para tentar outra vez e chama `/api/app-errors`. O email leva o erro, o ecrã, a versão e o modelo do sistema, sem a conta nem a localização. O Resend recusa o sexto email do dia, por causa da chave de `lib/app-error.ts`. Todos os erros ficam também nos registos da Vercel, como «Erro na app».
+
+## Regresso do Google
+
+Na app instalada, o Google volta por `https://www.montramontijo.pt/app/google`. O Android e o iPhone só entregam esse endereço à app verdadeira, porque a confirmam em `/.well-known/assetlinks.json` e em `/.well-known/apple-app-site-association`. Se o telemóvel não abrir a app sozinho, a página tem um botão para isso.
+
+Passos manuais, quando houver contas nas lojas:
+
+1. Preencher `androidFingerprints` e `appleTeamId` em `lib/mobile-app.ts` e publicar. Até lá, os dois ficheiros respondem 404.
+2. No Supabase, em **Authentication > URL Configuration > Redirect URLs**, juntar `https://www.montramontijo.pt/app/google` e apagar `montra://google` e os endereços `exp://`.
+
+Não há variáveis de ambiente novas.
 
 ## Página `/app`, antes de a app sair
 
