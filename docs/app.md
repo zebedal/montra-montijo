@@ -25,10 +25,10 @@ Mostra o que a app vai fazer e guarda o email de quem quer ser avisado. Os email
 
 Para abrir a página noutra montra:
 
-1. No Resend, criar uma lista (segment) só dessa montra e a propriedade de contacto `app_testar_android`, do tipo texto. A propriedade é da conta toda: só se cria uma vez.
+1. No Resend, criar uma lista (segment) só dessa montra.
 2. Confirmar que a chave em `RESEND_API_KEY` tem acesso total. Uma chave só de envio não guarda contactos.
 3. Pôr o id da lista em `appInterestSegmentId` e uma captura da app em `PHOTOS.appScreen`.
 
-O que foi prometido a quem se inscreve: um email quando a app sair e, só a quem marcou a caixa, um convite para a experimentar antes no Android. Não uses a lista para mais nada. Depois do aviso, apaga os contactos e põe `appInterestSegmentId` a `null`. Os envios precisam do sim do Sérgio.
+O que foi prometido a quem se inscreve: um só email, quando a app sair. Não uses a lista para mais nada. Depois do aviso, apaga os contactos e põe `appInterestSegmentId` a `null`. Os envios precisam do sim do Sérgio.
 
 Não há variáveis de ambiente nem migrações novas.

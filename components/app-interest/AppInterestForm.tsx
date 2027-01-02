@@ -4,13 +4,11 @@ import { type FormEvent, useState } from "react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function AppInterestForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const [wantsToTest, setWantsToTest] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -26,8 +24,7 @@ export function AppInterestForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: form.get("email"),
-          website: form.get("website"),
-          wantsToTest
+          website: form.get("website")
         })
       });
 
@@ -53,8 +50,6 @@ export function AppInterestForm() {
         <p className="text-lg font-semibold text-brand-ink">Está na lista.</p>
         <p className="mt-1 text-muted-foreground">
           Enviamos-lhe um email quando a app sair.
-          {wantsToTest &&
-            " Antes disso, podemos enviar-lhe um convite para a experimentar no Android."}
         </p>
       </div>
     );
@@ -97,19 +92,6 @@ export function AppInterestForm() {
           {error}
         </p>
       )}
-
-      <div className="mt-4 flex items-start gap-3">
-        <Checkbox
-          id="app-test"
-          checked={wantsToTest}
-          onCheckedChange={(checked) => setWantsToTest(checked === true)}
-          className="mt-0.5 border-brand-ink/40 bg-white data-checked:border-brand-primary data-checked:bg-brand-primary"
-        />
-        <Label htmlFor="app-test" className="block leading-5 font-normal">
-          Tenho Android e quero experimentar a app antes de sair. Podem
-          convidar-me por email.
-        </Label>
-      </div>
 
       {/* Só os robôs o veem e preenchem. */}
       <div aria-hidden="true" className="absolute -left-[9999px]">

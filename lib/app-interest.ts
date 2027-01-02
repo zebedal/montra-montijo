@@ -8,14 +8,12 @@ export const appInterestSchema = z.object({
     .toLowerCase()
     .max(160, "O email é demasiado longo.")
     .email("Indique um email válido."),
-  wantsToTest: z.boolean().default(false),
   /** Campo escondido: só os robôs o preenchem. */
   website: z.string().max(200).optional()
 });
 
 type Contacts = {
   create: Resend["contacts"]["create"];
-  update: Resend["contacts"]["update"];
   segments: Pick<Resend["contacts"]["segments"], "add">;
 };
 
@@ -27,13 +25,11 @@ type Contacts = {
 export async function saveAppInterest(
   contacts: Contacts,
   segmentId: string,
-  { email, wantsToTest }: { email: string; wantsToTest: boolean }
+  email: string
 ) {
-  const properties = wantsToTest ? { app_testar_android: "sim" } : undefined;
   const created = await contacts.create({
     email,
-    segments: [{ id: segmentId }],
-    properties
+    segments: [{ id: segmentId }]
   });
 
   if (!created.error) return;
@@ -43,12 +39,5 @@ export async function saveAppInterest(
     throw new Error(
       `O Resend não guardou o contacto: ${created.error.name}, ${added.error.name}`
     );
-  }
-
-  if (properties) {
-    const updated = await contacts.update({ email, properties });
-    if (updated.error) {
-      throw new Error(`O Resend não guardou a escolha: ${updated.error.name}`);
-    }
   }
 }

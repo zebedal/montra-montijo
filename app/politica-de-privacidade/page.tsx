@@ -100,8 +100,7 @@ export default function PrivacyPolicyPage() {
 
           {TERRA.appInterestSegmentId && (
             <li>
-              email de quem pede para saber quando sai a app e, se o indicar, o
-              interesse em experimentá-la antes;
+              email de quem pede para saber quando sai a app;
             </li>
           )}
 
@@ -197,8 +196,7 @@ export default function PrivacyPolicyPage() {
               {TERRA.appInterestSegmentId && (
                 <tr className="border-b">
                   <td className="px-4 py-3">
-                    Avisar quem pediu quando a app sair e convidar quem quis
-                    experimentá-la antes
+                    Avisar quem pediu quando a app sair
                   </td>
 
                   <td className="px-4 py-3">Consentimento</td>

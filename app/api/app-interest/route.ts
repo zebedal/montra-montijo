@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await saveAppInterest(resend.contacts, segmentId, parsed.data);
+    await saveAppInterest(resend.contacts, segmentId, parsed.data.email);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Erro ao guardar o interesse na app:", error);
