@@ -30,6 +30,10 @@ Quem entra pela primeira vez vê ainda uma mensagem de boas-vindas no site (`lib
 
 Negócio novo, reivindicação nova, pagamento recebido, fatura por emitir, erro na app (no máximo cinco por dia) e, às segundas-feiras às 08:00, o resumo da semana.
 
+### Para quem quer saber da app
+
+Quem deixa o email em `/app` não recebe nada logo. Está prometido um só email quando a app sair, enviado à mão pelo Resend com o sim do Sérgio: ver `docs/app.md`.
+
 ## Emails do Supabase
 
 A confirmação de registo e a recuperação da palavra-passe são enviadas pelo Supabase. Os modelos estão em `supabase/templates/`, mas **não são publicados com o site**: têm de ser colados no painel do Supabase, em Authentication > Emails > Templates.

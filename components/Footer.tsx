@@ -33,7 +33,10 @@ const exploreLinks = [
   {
     label: "Este fim de semana",
     href: "/eventos/fim-de-semana"
-  }
+  },
+  ...(TERRA.appInterestSegmentId
+    ? [{ label: "App em breve", href: "/app" }]
+    : [])
 ];
 
 const businessLinks = [

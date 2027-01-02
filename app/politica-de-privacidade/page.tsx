@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
       description={`Esta política explica como tratamos os dados pessoais utilizados na ${TERRA.siteName}.`}
     >
       <p className="text-sm text-muted-foreground">
-        Última atualização: 1 de janeiro de 2027
+        Última atualização: 2 de janeiro de 2027
       </p>
 
       <section className="space-y-4">
@@ -100,6 +100,12 @@ export default function PrivacyPolicyPage() {
           </li>
 
           <li>negócios guardados como favoritos;</li>
+
+          {TERRA.appInterestSegmentId && (
+            <li>
+              email de quem pede para saber quando sai a app;
+            </li>
+          )}
 
           {hasServiceRequests && (
             <li>
@@ -206,6 +212,16 @@ export default function PrivacyPolicyPage() {
 
                 <td className="px-4 py-3">Consentimento</td>
               </tr>
+
+              {TERRA.appInterestSegmentId && (
+                <tr className="border-b">
+                  <td className="px-4 py-3">
+                    Avisar quem pediu quando a app sair
+                  </td>
+
+                  <td className="px-4 py-3">Consentimento</td>
+                </tr>
+              )}
 
               <tr>
                 <td className="px-4 py-3">
@@ -339,6 +355,13 @@ export default function PrivacyPolicyPage() {
           cumprir uma obrigação legal, resolver uma situação pendente ou exercer
           ou defender direitos.
         </p>
+
+        {TERRA.appInterestSegmentId && (
+          <p className="text-muted-foreground">
+            Os emails deixados na página da app são apagados depois do aviso de
+            lançamento. Pode pedir para sair da lista antes disso.
+          </p>
+        )}
       </section>
 
       <section className="space-y-4">

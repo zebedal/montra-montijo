@@ -77,8 +77,12 @@ export const TERRA = {
   },
 
   facebookUrl: "https://www.facebook.com/profile.php?id=61591976767278" as
-    | string
-    | null,
+    string | null,
+  /**
+   * Lista do Resend com quem quer saber quando sai a app. `null` esconde a
+   * página `/app`. Não é um segredo. Ver `docs/app.md`.
+   */
+  appInterestSegmentId: "7ce545db-2ad9-4a56-8b8f-383fae8abd65" as string | null,
   instagramUrl: "https://www.instagram.com/montramontijo/" as string | null,
 
   /**

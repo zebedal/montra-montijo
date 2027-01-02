@@ -36,3 +36,17 @@ Passos manuais, quando houver contas nas lojas:
 2. No Supabase, em **Authentication > URL Configuration > Redirect URLs**, juntar `https://www.montramontijo.pt/app/google` e apagar `montra://google` e os endereços `exp://`.
 
 Não há variáveis de ambiente novas.
+
+## Página `/app`, antes de a app sair
+
+Mostra o que a app vai fazer e guarda o email de quem quer ser avisado. Os emails ficam numa lista do Resend, sem passar pela base de dados. Aparece quando `appInterestSegmentId`, em `terra/config.ts`, tem o id da lista; com `null`, a página, o link no rodapé, a entrada no sitemap e o texto da política de privacidade desaparecem.
+
+Para abrir a página noutra montra:
+
+1. No Resend, criar uma lista (segment) só dessa montra.
+2. Confirmar que a chave em `RESEND_API_KEY` tem acesso total. Uma chave só de envio não guarda contactos.
+3. Pôr o id da lista em `appInterestSegmentId` e uma captura da app em `PHOTOS.appScreen`.
+
+O que foi prometido a quem se inscreve: um só email, quando a app sair. Não uses a lista para mais nada. Depois do aviso, apaga os contactos e põe `appInterestSegmentId` a `null`. Os envios precisam do sim do Sérgio.
+
+Não há variáveis de ambiente nem migrações novas.
