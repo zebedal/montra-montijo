@@ -42,7 +42,7 @@ Todas as tabelas do esquema `public` têm RLS ativa. O servidor, com a service r
 | `profiles`, `favorites`, `business_claims`, `business_drafts` | Cada utilizador acede só aos seus |
 | `business_draft_images`, `stripe_checkouts` | Cada utilizador consulta e cria só os seus |
 | `business_events` | Cada dono consulta os dos seus negócios |
-| `transactional_email_deliveries`, `stripe_events`, `subscriptions`, `customer_invoices` | Nenhum: só o servidor |
+| `transactional_email_deliveries`, `stripe_events`, `subscriptions`, `customer_invoices`, `store_subscriptions` | Nenhum: só o servidor |
 
 Em `businesses`, o dono só pode alterar as colunas do formulário de edição e do botão próprio. O endereço da página (`slug`), o plano, a subscrição, a visibilidade e o dono só mudam pelo servidor ou no painel do Supabase, e os negócios só se criam e apagam pelo servidor. `stripe_subscription_id`, `subscription_status`, `cancel_at_period_end` e `current_period_end` só se leem no servidor, com `supabaseAdmin`. **Uma coluna nova só se lê no site e na app com `grant select (coluna) on public.businesses to anon, authenticated`.** **Uma coluna nova que o dono possa editar precisa de `grant update (coluna) on public.businesses to authenticated`.**
 
@@ -79,6 +79,7 @@ As colunas e as regras completas estão nos ficheiros SQL.
 | `business_sectors` | Setores que agrupam as categorias |
 | `business_campaigns` | Campanhas; só são públicas se ativas, dentro das datas, e de um negócio visível e Premium |
 | `business_quote_requests` | Pedidos de orçamento; cada dono só vê os seus |
+| `store_subscriptions` | Destaque comprado na app: que negócio usa cada produto do dono e o último estado que a loja confirmou. Só o servidor a usa. Ver [compras-na-app.md](compras-na-app.md) |
 | `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. Ver [faturacao.md](faturacao.md) |
 
 ## Funções e ficheiros
@@ -104,7 +105,7 @@ As primeiras 19 migrações foram aplicadas à mão e não constam do histórico
 - `20270101170137_slug_so_no_servidor`
 - `20270101170138_data_de_fim_dos_eventos`
 
-Em 01/01/2027, todas as migrações do repositório estavam em produção, menos a seguinte.
+Em 01/01/2027, todas as migrações do repositório estavam em produção, menos a seguinte. A `20270102130000_add_store_subscriptions` foi aplicada em 02/01/2027.
 
 `20270102000000_hide_subscription_columns` aplica-se **depois** de publicar o código. Com o código anterior, a área de cliente deixa de mostrar os negócios. Para voltar atrás, usa as instruções no fim do ficheiro SQL.
 

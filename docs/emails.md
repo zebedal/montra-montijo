@@ -28,7 +28,7 @@ Quem entra pela primeira vez vê ainda uma mensagem de boas-vindas no site (`lib
 
 ### Para o email da Montra
 
-Negócio novo, reivindicação nova, pagamento recebido, fatura por emitir, erro na app (no máximo cinco por dia) e, às segundas-feiras às 08:00, o resumo da semana.
+Negócio novo, reivindicação nova, pagamento recebido, fatura por emitir, erro na app (no máximo cinco por dia), um negócio a pagar no site e na app ao mesmo tempo e, às segundas-feiras às 08:00, o resumo da semana.
 
 ### Para quem quer saber da app
 

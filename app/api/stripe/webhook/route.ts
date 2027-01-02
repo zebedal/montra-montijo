@@ -8,6 +8,7 @@ import {
   updateSubscriptionPaymentMethod
 } from "@/lib/stripe/updateSubscriptionPaymentMethod";
 import { issueInvoiceReceiptOnce } from "@/lib/invoicexpress/issueInvoiceReceiptOnce";
+import { syncStoreSubscriptionOf } from "@/lib/store/syncStoreSubscription";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
@@ -332,6 +333,9 @@ export async function POST(req: Request) {
             emailError
           );
         }
+
+        // Se também pagava na app, o plano continua por essa compra.
+        await syncStoreSubscriptionOf(business.id);
 
         return NextResponse.json({
           ok: true

@@ -1,3 +1,5 @@
+import type { StoreSubscription } from "@/lib/store/store-subscription";
+
 export type BusinessPlan = "free" | "featured" | "premium";
 
 export type BusinessSpecialtySummary = {
@@ -44,6 +46,7 @@ export type OwnedBusinessSummary = BusinessSummary & {
   subscription_status: string | null;
   cancel_at_period_end: boolean;
   current_period_end: string | null;
+  store_subscription: StoreSubscription | null;
 };
 
 export type PublicBusiness = {
@@ -103,4 +106,6 @@ export type SubscriptionBusiness = {
   subscription_status?: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
+  /** Quando o plano foi comprado na app. */
+  store_subscription?: StoreSubscription | null;
 };
