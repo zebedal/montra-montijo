@@ -11,6 +11,8 @@ export const TERRA = {
   siteUrl: "https://www.montramontijo.pt",
   contactEmail: "geral@montramontijo.pt",
   googleAnalyticsId: "G-RJ075Y0TZF" as string | undefined,
+  /** Responsável pelos dados, na Política de Privacidade. */
+  ownerName: "Sérgio Neves",
   hashtags: "#Montijo #ComércioLocal #MontraMontijo",
   /** Nas imagens das publicações. */
   slogan: "O que é nosso, mostra-se",
