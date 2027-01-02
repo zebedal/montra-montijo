@@ -60,7 +60,7 @@ const subscriptions = new Map<string, Subscription>();
 const appTokens = new Map<string, string>();
 let sessionUserId: string | null = null;
 
-/** O que o RevenueCat sabe das compras de cada negócio. */
+/** O que o RevenueCat sabe das compras de cada dono. */
 export const storePurchases = new Map<string, Record<string, unknown>>();
 
 const realStripe = new Stripe("sk_test_inventada");

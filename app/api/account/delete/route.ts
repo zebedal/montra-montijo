@@ -138,7 +138,7 @@ export async function DELETE(request: Request) {
       if (renewing) {
         return NextResponse.json(
           {
-            error: getStoreBillingWarning(renewing.store),
+            error: getStoreBillingWarning(renewing),
             code: "STORE_SUBSCRIPTION"
           },
           { status: 409 }

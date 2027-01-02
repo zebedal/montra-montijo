@@ -20,8 +20,10 @@ export async function getStoreSubscriptions(businessIds: string[]) {
 
   const { data, error } = await supabaseAdmin
     .from("store_subscriptions")
-    .select("business_id, store, status, cancel_at_period_end")
-    .in("business_id", businessIds);
+    .select("business_id, store, product_id, status, cancel_at_period_end")
+    .in("business_id", businessIds)
+    // Um produto reservado ainda não foi pago.
+    .neq("status", "reserved");
   if (error) throw error;
 
   for (const { business_id, ...subscription } of data) {

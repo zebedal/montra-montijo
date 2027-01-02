@@ -95,7 +95,7 @@ export async function getWeeklySummary(
     ? await supabaseAdmin
         .from("store_subscriptions")
         .select("business_id", { count: "exact", head: true })
-        .neq("status", "canceled")
+        .in("status", ["active", "past_due"])
     : { count: 0, error: null };
 
   for (const { error } of [

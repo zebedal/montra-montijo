@@ -1,9 +1,26 @@
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 
-/** O produto tem este id na App Store, na Google Play e no RevenueCat. */
-const STORE_PRODUCTS: Record<string, PaidBusinessPlan> = {
-  destaque_mensal: "featured"
-};
+/**
+ * Os produtos do Destaque na App Store, na Google Play e no RevenueCat. São
+ * todos iguais: as lojas só deixam ter uma subscrição ativa de cada um, por isso
+ * cada negócio do mesmo dono usa o seu. Para permitir mais negócios, cria-se o
+ * produto nas lojas e junta-se aqui o id.
+ */
+export const STORE_PRODUCT_IDS = [
+  "destaque_mensal",
+  "destaque_mensal_2",
+  "destaque_mensal_3",
+  "destaque_mensal_4",
+  "destaque_mensal_5"
+];
+
+const STORE_PLAN: PaidBusinessPlan = "featured";
+
+/** O nome do produto na lista de subscrições do telemóvel. */
+export function getStoreProductName(productId: string) {
+  const number = productId.match(/_(\d+)$/)?.[1];
+  return number ? `Destaque ${number}` : "Destaque";
+}
 
 const STORES = {
   app_store: "App Store",
@@ -16,13 +33,13 @@ export type Store = keyof typeof STORES;
 
 export type StoreSubscription = {
   store: Store;
+  product_id: string;
   status: "active" | "past_due" | "canceled";
   cancel_at_period_end: boolean;
 };
 
 export type StorePurchase = StoreSubscription & {
   plan: PaidBusinessPlan;
-  product_id: string;
   transaction_id: string | null;
   expires_at: string;
 };
@@ -48,18 +65,18 @@ export function getStoreLabel(store: Store) {
   return STORES[store];
 }
 
-/** A compra que conta para o plano: a que acaba mais tarde. */
+/** A compra deste produto. Se houver nas duas lojas, conta a que acaba mais tarde. */
 export function getCurrentPurchase(
   subscriptions: RevenueCatSubscriptions,
+  productId: string,
   { now = new Date(), allowSandbox = false } = {}
 ): StorePurchase | null {
   const purchases: StorePurchase[] = [];
 
-  for (const [productId, item] of Object.entries(subscriptions)) {
+  for (const [id, item] of Object.entries(subscriptions)) {
     // Na Google Play, o id pode trazer também o do plano base.
-    const plan = STORE_PRODUCTS[productId.split(":")[0]];
     if (
-      !plan ||
+      id.split(":")[0] !== productId ||
       !isStore(item.store) ||
       !item.expires_date ||
       (item.ownership_type && item.ownership_type !== "PURCHASED") ||
@@ -78,7 +95,7 @@ export function getCurrentPurchase(
     const isOver = Boolean(item.refunded_at) || end <= now.getTime();
 
     purchases.push({
-      plan,
+      plan: STORE_PLAN,
       store: item.store,
       product_id: productId,
       transaction_id: item.store_transaction_id
@@ -132,20 +149,24 @@ export function getStorePlanNotice(business: {
   }
 
   const store = getStoreLabel(purchase.store);
+  const name = `«${getStoreProductName(purchase.product_id)}»`;
   if (purchase.status === "past_due") {
     return `Este plano foi comprado na app. A ${store} não conseguiu cobrar a última mensalidade: atualize o pagamento no telemóvel para manter o plano.`;
   }
   return purchase.cancel_at_period_end
-    ? `Este plano foi comprado na app, pela ${store}, e a renovação está cancelada. Para a reativar, abra as subscrições do telemóvel.`
-    : `Este plano foi comprado na app, pela ${store}. Para cancelar a renovação, abra as subscrições do telemóvel.`;
+    ? `Este plano foi comprado na app, pela ${store}, e a renovação está cancelada. Para a reativar, abra as subscrições do telemóvel e escolha ${name}.`
+    : `Este plano foi comprado na app, pela ${store}. Para cancelar a renovação, abra as subscrições do telemóvel e escolha ${name}.`;
 }
 
-export function getStoreBillingWarning(store: Store) {
-  return `O plano foi comprado na app e a cobrança é feita pela ${getStoreLabel(store)}. Cancele-o primeiro nas subscrições do telemóvel. Se apagar antes de cancelar, as cobranças continuam.`;
+export function getStoreBillingWarning({
+  store,
+  product_id
+}: Pick<StoreSubscription, "store" | "product_id">) {
+  return `O plano foi comprado na app e a cobrança é feita pela ${getStoreLabel(store)}. Cancele-o primeiro nas subscrições do telemóvel, onde aparece como «${getStoreProductName(product_id)}». Se apagar antes de cancelar, as cobranças continuam.`;
 }
 
-/** Os negócios a que um aviso do RevenueCat diz respeito. */
-export function getNotifiedBusinessIds(event: Record<string, unknown>) {
+/** As contas a que um aviso do RevenueCat diz respeito. */
+export function getNotifiedUserIds(event: Record<string, unknown>) {
   const ids = [
     event.app_user_id,
     event.original_app_user_id,

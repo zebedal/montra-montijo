@@ -1,20 +1,28 @@
 import { NextResponse } from "next/server";
 
 import { isInFreeMonth } from "@/lib/free-month";
+import { assignStoreProduct } from "@/lib/store/assignStoreProduct";
 import {
   areStorePurchasesOpen,
-  getStoreSubscriptions
+  getStoreSubscriptions,
+  isStoreConfigured
 } from "@/lib/store/getStoreSubscriptions";
+import { getStoreProductName } from "@/lib/store/store-subscription";
+import { syncStoreSubscriptions } from "@/lib/store/syncStoreSubscription";
 import { canStartSubscription } from "@/lib/stripe/subscription-status";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createRequestClient } from "@/lib/supabase/request";
 
-type Refusal = "closed" | "not_visible" | "already_paid" | "other_business";
+type Refusal = "closed" | "not_visible" | "already_paid" | "limit";
 
 const refuse = (reason: Refusal) =>
   NextResponse.json({ canBuy: false, reason });
 
-/** A app pergunta antes de abrir o pagamento da loja, para ninguém pagar duas vezes. */
+/**
+ * A app pergunta antes de abrir o pagamento da loja, para ninguém pagar duas
+ * vezes, e fica a saber que produto comprar. Depois de pagar, volta a perguntar:
+ * a resposta confirma a compra sem esperar pelo aviso do RevenueCat.
+ */
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) as {
@@ -35,15 +43,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
     }
 
-    const { data: businesses, error } = await supabaseAdmin
+    if (isStoreConfigured()) {
+      // Se o RevenueCat não responder, vale o último estado que se guardou.
+      await syncStoreSubscriptions(user.id).catch((error) =>
+        console.error("Não foi possível confirmar as compras na loja:", error)
+      );
+    }
+
+    const { data: business, error } = await supabaseAdmin
       .from("businesses")
       .select(
         "id, plan, is_visible, stripe_subscription_id, subscription_status, current_period_end"
       )
-      .eq("user_id", user.id);
+      .eq("id", body.businessId)
+      .eq("user_id", user.id)
+      .maybeSingle();
     if (error) throw error;
 
-    const business = businesses.find(({ id }) => id === body.businessId);
     if (!business) {
       return NextResponse.json(
         { error: "Negócio não encontrado." },
@@ -51,21 +67,32 @@ export async function POST(request: Request) {
       );
     }
 
+    const purchase = (await getStoreSubscriptions([business.id])).get(
+      business.id
+    );
+    if (purchase && purchase.status !== "canceled") {
+      return NextResponse.json({
+        canBuy: false,
+        reason: "already_paid",
+        purchase: {
+          store: purchase.store,
+          name: getStoreProductName(purchase.product_id),
+          status: purchase.status,
+          cancelAtPeriodEnd: purchase.cancel_at_period_end
+        }
+      });
+    }
+
     if (!areStorePurchasesOpen()) return refuse("closed");
     if (!canStartSubscription(business)) return refuse("already_paid");
     if (!business.is_visible) return refuse("not_visible");
 
-    // Cada conta da Apple só tem uma subscrição ativa do mesmo produto.
-    const purchases = await getStoreSubscriptions(
-      businesses.map(({ id }) => id)
-    );
-    for (const [id, { status }] of purchases) {
-      if (status === "canceled") continue;
-      return refuse(id === business.id ? "already_paid" : "other_business");
-    }
+    const productId = await assignStoreProduct(user.id, business.id);
+    if (!productId) return refuse("limit");
 
     return NextResponse.json({
       canBuy: true,
+      productId,
       freeMonthEndsAt: isInFreeMonth(business)
         ? business.current_period_end
         : null

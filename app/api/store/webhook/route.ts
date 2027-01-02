@@ -3,14 +3,14 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { isStoreConfigured } from "@/lib/store/getStoreSubscriptions";
-import { getNotifiedBusinessIds } from "@/lib/store/store-subscription";
-import { syncStoreSubscription } from "@/lib/store/syncStoreSubscription";
+import { getNotifiedUserIds } from "@/lib/store/store-subscription";
+import { syncStoreSubscriptions } from "@/lib/store/syncStoreSubscription";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
 /**
  * Avisos do RevenueCat sobre as compras feitas na app. O aviso só diz de que
- * negócio se trata: o estado da compra pede-se sempre ao RevenueCat.
+ * conta se trata: o estado da compra pede-se sempre ao RevenueCat.
  */
 export async function POST(request: Request) {
   const secret = process.env.REVENUECAT_WEBHOOK_SECRET;
@@ -33,8 +33,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    for (const businessId of getNotifiedBusinessIds(body.event)) {
-      await syncStoreSubscription(businessId);
+    for (const userId of getNotifiedUserIds(body.event)) {
+      await syncStoreSubscriptions(userId);
     }
     return NextResponse.json({ ok: true });
   } catch (error) {

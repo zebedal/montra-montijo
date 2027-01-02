@@ -51,7 +51,7 @@ export default function DeleteBusinessDialog({
 
   const purchase = business.store_subscription;
   const storeWarning = hasStoreRenewal(purchase)
-    ? getStoreBillingWarning(purchase.store)
+    ? getStoreBillingWarning(purchase)
     : null;
 
   async function handleDelete() {

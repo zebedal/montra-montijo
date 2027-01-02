@@ -77,7 +77,7 @@ As colunas e as regras completas estão nos ficheiros SQL.
 | `business_sectors` | Setores que agrupam as categorias |
 | `business_campaigns` | Campanhas; só são públicas se ativas, dentro das datas, e de um negócio visível e Premium |
 | `business_quote_requests` | Pedidos de orçamento; cada dono só vê os seus |
-| `store_subscriptions` | Destaque comprado na app, um por negócio, com o último estado que a loja confirmou. Só o servidor a usa. Ver [compras-na-app.md](compras-na-app.md) |
+| `store_subscriptions` | Destaque comprado na app: que negócio usa cada produto do dono e o último estado que a loja confirmou. Só o servidor a usa. Ver [compras-na-app.md](compras-na-app.md) |
 | `customer_invoices` | Faturas-recibo emitidas, uma por mensalidade paga. Só o servidor a usa. Ver [faturacao.md](faturacao.md) |
 | `service_requests` | Pedidos de serviço, com `is_test` nos que não vêm do site público. Só o servidor acede. Ver [pedidos-de-servico.md](pedidos-de-servico.md) |
 | `service_request_photos` | Fotografia de cada pedido, apagada com ele. Só o servidor acede |

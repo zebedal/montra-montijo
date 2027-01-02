@@ -19,7 +19,11 @@ import {
   stripeEvent
 } from "./helpers/server";
 
-import { getStorePlanNotice } from "../lib/store/store-subscription";
+import {
+  getStoreBillingWarning,
+  getStorePlanNotice,
+  STORE_PRODUCT_IDS
+} from "../lib/store/store-subscription";
 
 type Route = Record<
   "POST" | "DELETE" | "GET",
@@ -94,6 +98,30 @@ const getBusiness = (id = SHOP) => {
 };
 const storeRows = () => db.rows("store_subscriptions");
 
+type StoreRow = {
+  business_id: string | null;
+  product_id: string;
+  status: string;
+  store: string | null;
+  expires_at: string | null;
+  updated_at: string;
+};
+const rowOf = (id: string) =>
+  db.rows<StoreRow>("store_subscriptions").find((row) => row.business_id === id);
+
+/** Antes de cada compra, `check` guarda um produto para o negócio. */
+function reserve(id: string, productId = STORE_PRODUCT_IDS[0]) {
+  db.add("store_subscriptions", {
+    user_id: OWNER,
+    product_id: productId,
+    business_id: id,
+    status: "reserved",
+    store: null,
+    expires_at: null,
+    updated_at: inDays(0)
+  });
+}
+
 /** O que a loja diz da compra do Destaque deste negócio. */
 function setPurchase(changes: Record<string, unknown> = {}, id = SHOP) {
   const purchase = {
@@ -109,7 +137,11 @@ function setPurchase(changes: Record<string, unknown> = {}, id = SHOP) {
     store_transaction_id: "compra-1",
     ...changes
   };
-  storePurchases.set(id, { destaque_mensal: purchase });
+  if (!rowOf(id)) reserve(id);
+  storePurchases.set(OWNER, {
+    ...storePurchases.get(OWNER),
+    [rowOf(id)!.product_id]: purchase
+  });
   return purchase;
 }
 
@@ -122,7 +154,7 @@ const notify = (
       method: "POST",
       body: JSON.stringify({
         api_version: "1.0",
-        event: { type: "INITIAL_PURCHASE", app_user_id: SHOP, ...event }
+        event: { type: "INITIAL_PURCHASE", app_user_id: OWNER, ...event }
       }),
       headers: authorization ? { authorization } : {}
     })
@@ -168,13 +200,14 @@ test("sem as chaves configuradas, a rota dos avisos fica fechada", async () => {
 
 test("o que conta é o que a loja confirma, e não o que o aviso diz", async () => {
   addBusiness();
+  reserve(SHOP);
   assert.equal(
     (await notify({ expiration_at_ms: Date.now() + DAY, store: "APP_STORE" }))
       .status,
     200
   );
   assert.equal(getBusiness().plan, "free");
-  assert.equal(storeRows().length, 0);
+  assert.equal(rowOf(SHOP)!.status, "reserved");
 });
 
 test("avisos repetidos ou fora de ordem dão o mesmo resultado", async () => {
@@ -198,21 +231,152 @@ test("a compra de um negócio não ativa o plano de outro", async () => {
   assert.equal(getBusiness(SECOND).plan, "free");
 });
 
-test("quando a loja passa a compra para outro negócio, só um fica com o plano", async () => {
+/** Compra como na app: pergunta primeiro e paga o produto que o site indicar. */
+async function buy(id: string, changes: Record<string, unknown> = {}) {
+  const { body } = await ask(id);
+  assert.equal(body.canBuy, true);
+  setPurchase(changes, id);
+  await notify();
+  return body.productId as string;
+}
+
+const addShops = (count: number) => {
+  const ids = Array.from(
+    { length: count },
+    (_, index) => `10000000-0000-4000-8000-0000000001${String(index).padStart(2, "0")}`
+  );
+  ids.forEach((id, index) => addBusiness({ id, slug: `loja-${index}` }));
+  return ids;
+};
+
+test("um dono pode ter o Destaque em vários negócios, cada um com a sua subscrição", async () => {
+  const [cafe, shop, gym] = addShops(3);
+  assert.deepEqual(
+    [await buy(cafe), await buy(shop), await buy(gym)],
+    STORE_PRODUCT_IDS.slice(0, 3)
+  );
+  for (const id of [cafe, shop, gym]) {
+    assert.equal(getBusiness(id).plan, "featured");
+  }
+});
+
+test("renovar, cancelar e reembolsar um negócio não mexe nos outros", async () => {
+  const [cafe, shop, gym] = addShops(3);
+  await buy(cafe);
+  await buy(shop);
+  await buy(gym);
+
+  const renewed = inDays(61);
+  setPurchase({ expires_date: renewed }, cafe);
+  setPurchase({ unsubscribe_detected_at: inDays(0) }, shop);
+  setPurchase({ refunded_at: inDays(0) }, gym);
+  await notify({ type: "RENEWAL" });
+
+  assert.equal(getBusiness(cafe).end, renewed);
+  assert.equal(getBusiness(cafe).cancels, false);
+  assert.equal(getBusiness(shop).plan, "featured");
+  assert.equal(getBusiness(shop).cancels, true);
+  assert.equal(getBusiness(gym).plan, "free");
+});
+
+test("perguntar duas vezes pelo mesmo negócio dá o mesmo produto", async () => {
+  const [cafe, shop] = addShops(2);
+  const first = (await ask(cafe)).body.productId;
+  // Desistiu do pagamento e foi ver o outro negócio.
+  assert.notEqual((await ask(shop)).body.productId, first);
+  assert.equal((await ask(cafe)).body.productId, first);
+  assert.equal(storeRows().length, 2);
+});
+
+test("quem volta a comprar depois do fim recebe o mesmo produto", async () => {
+  const [cafe, shop] = addShops(2);
+  const first = await buy(cafe);
+  await buy(shop);
+  setPurchase({ expires_date: inDays(-1) }, cafe);
+  await notify();
+  assert.equal(getBusiness(cafe).plan, "free");
+  assert.equal(await buy(cafe), first);
+});
+
+test("com todos os produtos em uso, diz que chegou ao limite", async () => {
+  const shops = addShops(STORE_PRODUCT_IDS.length + 1);
+  const last = shops.pop()!;
+  for (const id of shops) await buy(id);
+  assert.deepEqual((await ask(last)).body, { canBuy: false, reason: "limit" });
+
+  // Quando um acaba, esse produto fica livre para outro negócio.
+  const ended = rowOf(shops[1])!.product_id;
+  setPurchase({ expires_date: inDays(-1) }, shops[1]);
+  await notify();
+  assert.equal((await ask(last)).body.productId, ended);
+
+  // A compra antiga desse produto não conta para o negócio novo.
+  await notify();
+  assert.equal(getBusiness(last).plan, "free");
+  assert.equal(rowOf(last)!.status, "reserved");
+  setPurchase({}, last);
+  await notify();
+  assert.equal(getBusiness(last).plan, "featured");
+  assert.equal(getBusiness(shops[1]).plan, "free");
+});
+
+test("um pagamento que ficou pendente não perde o produto para outro negócio", async () => {
+  const shops = addShops(STORE_PRODUCT_IDS.length + 1);
+  const last = shops.pop()!;
+  for (const id of shops) await ask(id);
+  assert.equal((await ask(last)).body.reason, "limit");
+  rowOf(shops[2])!.updated_at = inDays(-8);
+  assert.equal((await ask(last)).body.productId, STORE_PRODUCT_IDS[2]);
+});
+
+test("o produto de um negócio apagado só fica livre quando a loja deixa de cobrar", async () => {
+  const [cafe, shop] = addShops(2);
+  const first = await buy(cafe);
+  // O que a base de dados faz ao apagar o negócio: `on delete set null`.
+  const row = rowOf(cafe)!;
+  row.business_id = null;
+  db.rows<{ id: string }>("businesses").splice(0, 1);
+  assert.notEqual((await ask(shop)).body.productId, first);
+
+  await notify({ type: "RENEWAL" });
+  assert.equal(row.status, "active");
+  storePurchases.set(OWNER, {
+    [first]: { store: "app_store", is_sandbox: false, expires_date: inDays(-1) }
+  });
+  assert.equal((await notify({ type: "EXPIRATION" })).status, 200);
+  assert.equal(
+    db.rows<StoreRow>("store_subscriptions").find((item) => item.product_id === first)!.status,
+    "canceled"
+  );
+});
+
+test("a compra de uma pessoa nunca chega aos negócios de outra", async () => {
   addBusiness();
-  addBusiness({ id: SECOND, slug: "segunda" });
+  addBusiness({ id: SECOND, slug: "segunda", user_id: OTHER });
+  await ask(SHOP);
+  const { body } = await ask(SECOND, OTHER);
+  assert.equal(body.productId, STORE_PRODUCT_IDS[0]);
   setPurchase();
   await notify();
-  storePurchases.delete(SHOP);
-  setPurchase({}, SECOND);
-  await notify({
-    type: "TRANSFER",
-    app_user_id: undefined,
-    transferred_from: [SHOP],
-    transferred_to: [SECOND]
+  assert.equal(getBusiness(SHOP).plan, "featured");
+  assert.equal(getBusiness(SECOND).plan, "free");
+});
+
+test("logo depois de pagar, a pergunta da app já confirma a compra, mesmo sem aviso", async () => {
+  addBusiness();
+  await ask(SHOP);
+  setPurchase();
+  assert.deepEqual((await ask(SHOP)).body, {
+    canBuy: false,
+    reason: "already_paid",
+    purchase: {
+      store: "app_store",
+      name: "Destaque",
+      status: "active",
+      cancelAtPeriodEnd: false
+    }
   });
-  assert.equal(getBusiness(SHOP).plan, "free");
-  assert.equal(getBusiness(SECOND).plan, "featured");
+  assert.equal(getBusiness().plan, "featured");
 });
 
 test("cancelar mantém o Destaque até ao fim do mês pago", async () => {
@@ -290,7 +454,7 @@ test("um produto desconhecido ou partilhado em família não ativa nada", async 
   addBusiness();
   const purchase = setPurchase({ ownership_type: "FAMILY_SHARED" });
   await notify();
-  storePurchases.set(SHOP, {
+  storePurchases.set(OWNER, {
     outro_produto: { ...purchase, ownership_type: "PURCHASED" }
   });
   await notify();
@@ -325,8 +489,7 @@ test("a tarefa diária termina o plano se o aviso do fim se perder", async () =>
   assert.equal(getBusiness().plan, "free");
 });
 
-test("um aviso de um negócio já apagado é aceite sem fazer nada", async () => {
-  setPurchase();
+test("um aviso de uma conta sem compras guardadas é aceite sem fazer nada", async () => {
   assert.equal((await notify()).status, 200);
   assert.equal((await notify({ app_user_id: "$RCAnonymousID:abc" })).status, 200);
   assert.equal(storeRows().length, 0);
@@ -407,7 +570,11 @@ test("quem cancelou no site e depois compra na app deixa de ter ligação ao Str
 
 test("o site responde se o negócio pode comprar", async () => {
   addBusiness();
-  assert.deepEqual((await ask(SHOP)).body, { canBuy: true, freeMonthEndsAt: null });
+  assert.deepEqual((await ask(SHOP)).body, {
+    canBuy: true,
+    productId: STORE_PRODUCT_IDS[0],
+    freeMonthEndsAt: null
+  });
   assert.equal((await ask(SHOP, null)).status, 401);
   assert.equal((await ask(SHOP, OTHER)).status, 404);
 
@@ -422,23 +589,18 @@ test("no mês grátis pode comprar, e a app fica a saber quando o mês acaba", a
     subscription_status: "free_month",
     current_period_end: end
   });
-  assert.deepEqual((await ask(SHOP)).body, { canBuy: true, freeMonthEndsAt: end });
+  const { body } = await ask(SHOP);
+  assert.equal(body.canBuy, true);
+  assert.equal(body.freeMonthEndsAt, end);
 });
 
-test("não pode comprar com a página escondida, um plano oferecido ou outra compra na app", async () => {
+test("não pode comprar com a página escondida ou um plano oferecido", async () => {
   addBusiness({ is_visible: false });
   assert.equal((await ask(SHOP)).body.reason, "not_visible");
   db.reset();
   addBusiness({ plan: "premium" });
   assert.equal((await ask(SHOP)).body.reason, "already_paid");
-
-  // A mesma conta da loja só pode ter uma subscrição de cada produto.
-  db.reset();
-  addBusiness();
-  addBusiness({ id: SECOND, slug: "segunda" });
-  setPurchase();
-  await notify();
-  assert.equal((await ask(SECOND)).body.reason, "other_business");
+  assert.equal(storeRows().length, 0);
 });
 
 test("quando acaba o pagamento do site, o plano passa a ser o da compra na app", async () => {
@@ -545,13 +707,14 @@ const bought = {
   stripe_subscription_id: null,
   store_subscription: {
     store: "app_store",
+    product_id: "destaque_mensal_2",
     status: "active",
     cancel_at_period_end: false
   }
 } as const;
 
 test("a área de cliente diz onde se gere um plano comprado na app", () => {
-  assert.match(getStorePlanNotice(bought)!, /App Store.*cancelar a renovação/);
+  assert.match(getStorePlanNotice(bought)!, /App Store.*cancelar a renovação.*«Destaque 2»/);
   assert.match(
     getStorePlanNotice({
       ...bought,
@@ -566,4 +729,8 @@ test("a área de cliente diz onde se gere um plano comprado na app", () => {
     null
   );
   assert.equal(getStorePlanNotice({ ...bought, plan: "free" }), null);
+});
+
+test("com várias subscrições no telemóvel, o aviso diz qual se cancela", () => {
+  assert.match(getStoreBillingWarning(bought.store_subscription), /«Destaque 2»/);
 });

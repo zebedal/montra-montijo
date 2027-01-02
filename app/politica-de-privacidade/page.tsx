@@ -278,7 +278,7 @@ export default function PrivacyPolicyPage() {
             <li>
               nas compras feitas na app, a App Store ou a Google Play, que
               tratam do pagamento, e o RevenueCat, que nos confirma a compra e
-              recebe o identificador do negócio;
+              recebe o identificador da sua conta;
             </li>
           )}
 
