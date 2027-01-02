@@ -79,5 +79,19 @@ export const TERRA = {
   facebookUrl: "https://www.facebook.com/profile.php?id=61591976767278" as
     | string
     | null,
-  instagramUrl: "https://www.instagram.com/montramontijo/" as string | null
+  instagramUrl: "https://www.instagram.com/montramontijo/" as string | null,
+
+  /**
+   * A app de telemóvel (`zebedal/montra-app`), igual para todas as montras. Com
+   * estes dados, o telemóvel sabe que o regresso do Google só abre a app
+   * verdadeira: ver `docs/app.md`. São públicos.
+   */
+  mobileApp: {
+    /** `android.package` e `ios.bundleIdentifier`, no `app.json` da app. */
+    id: "pt.montramontijo.app",
+    /** Google Play Console > Integridade da app > certificado de assinatura, SHA-256. */
+    androidFingerprints: [] as string[],
+    /** «Team ID» da conta Apple Developer. */
+    appleTeamId: ""
+  }
 } as const;

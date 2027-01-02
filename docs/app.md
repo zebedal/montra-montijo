@@ -32,7 +32,7 @@ Na app instalada, o Google volta por `https://www.montramontijo.pt/app/google`. 
 
 Passos manuais, quando houver contas nas lojas:
 
-1. Preencher `androidFingerprints` e `appleTeamId` em `lib/mobile-app.ts` e publicar. Até lá, os dois ficheiros respondem 404.
+1. Preencher `androidFingerprints` e `appleTeamId` em `terra/config.ts` e publicar. Até lá, os dois ficheiros respondem 404.
 2. No Supabase, em **Authentication > URL Configuration > Redirect URLs**, juntar `https://www.montramontijo.pt/app/google` e apagar `montra://google` e os endereços `exp://`.
 
 Não há variáveis de ambiente novas.
