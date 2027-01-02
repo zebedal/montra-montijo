@@ -76,6 +76,14 @@ export function isSameOrigin(headers: Headers) {
   }
 }
 
+/**
+ * A app não tem `Origin` e identifica-se com este cabeçalho. Um site alheio não
+ * o consegue enviar: o browser pede primeiro licença e as rotas não a dão.
+ */
+export function isFromApp(headers: Headers) {
+  return headers.get("x-montra-app") === "1";
+}
+
 /** Identifica a ligação sem guardar o endereço IP. */
 export function hashAddress(headers: Headers, secret: string) {
   const address =

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { areServiceRequestsEnabled } from "@/lib/service-request";
-import { isSameOrigin } from "@/lib/service-request-access";
+import { isFromApp, isSameOrigin } from "@/lib/service-request-access";
 
 export function requestResponse(body: object, status = 200) {
   return NextResponse.json(body, {
@@ -17,14 +17,14 @@ export function requestNotFound() {
 
 /**
  * Protege todas as rotas dos pedidos: escondidas no site público, só aceitam
- * chamadas feitas pelo próprio site e nunca mostram o erro por dentro.
+ * chamadas feitas pelo próprio site ou pela app e nunca mostram o erro por dentro.
  */
 export function protectRequestRoute(
   handler: (request: Request) => Promise<NextResponse>
 ) {
   return async (request: Request) => {
     if (!areServiceRequestsEnabled()) return requestNotFound();
-    if (!isSameOrigin(request.headers)) {
+    if (!isSameOrigin(request.headers) && !isFromApp(request.headers)) {
       return requestResponse({ error: "Pedido não autorizado." }, 403);
     }
     try {

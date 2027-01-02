@@ -13,6 +13,11 @@ Estas rotas do site também aceitam a sessão da app, porque fazem o que só o s
 | `DELETE /api/account/delete` | Apaga a conta |
 | `POST /api/business-events` | Conta uma visita ou um clique, menos os do próprio dono |
 | `POST /api/app-errors` | Avisa por email que a app falhou. Não pede sessão |
+| `POST /api/service-requests/services` | Diz que negócios há em cada tipo de serviço e quais recebem pedidos. Não pede sessão |
+| `POST /api/service-requests` e `/tracking` | Faz e acompanha um pedido, com o código guardado no telemóvel. Não pedem sessão |
+| `POST /api/service-requests/received` e `/business` | Mostra ao dono os pedidos que recebeu e guarda a resposta |
+
+As rotas dos pedidos de serviço respondem 404 enquanto os pedidos estiverem fechados, e a app esconde tudo o que lhes diz respeito: ver `docs/pedidos-de-servico.md`.
 
 ## Regras
 
