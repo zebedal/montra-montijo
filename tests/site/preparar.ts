@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
+import { createClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 import Stripe from "stripe";
 
@@ -9,7 +10,10 @@ import {
   BASE_DE_DADOS,
   getSiteEnv,
   getStripeKey,
-  SUPABASE_CLI
+  MONTRA,
+  SUPABASE_CLI,
+  SUPABASE_SERVICE_ROLE_KEY,
+  SUPABASE_URL
 } from "./ambiente";
 
 /*
@@ -62,6 +66,12 @@ async function createDatabase() {
   }
   await client.query("notify pgrst, 'reload schema'");
   await client.end();
+
+  const { error } = await createClient(
+    SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY
+  ).auth.admin.createUser({ ...MONTRA, email_confirm: true });
+  if (error) throw error;
 }
 
 async function getPrices() {

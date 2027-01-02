@@ -4,13 +4,14 @@ import { createClient } from "@supabase/supabase-js";
 import {
   CORREIO,
   MAILPIT,
+  MONTRA,
   SITE,
   SUPABASE_ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY,
   SUPABASE_URL
 } from "./ambiente";
 
-export const PASSWORD = "Teste-1234";
+export const PASSWORD = MONTRA.password;
 export const database = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
   auth: { persistSession: false }
 });
@@ -69,7 +70,7 @@ export async function getConfirmationLink(address: string) {
 }
 
 /** Cria uma conta já confirmada, sem passar pelo site. */
-async function createAccount(email: string) {
+export async function createAccount(email: string) {
   const { error } = await database.auth.admin.createUser({
     email,
     password: PASSWORD,
@@ -92,15 +93,19 @@ export async function createAccountClient(email: string) {
   return client;
 }
 
-/** Uma conta já confirmada, com a sessão iniciada na página de login. */
-export async function logIn(page: Page, email: string) {
+/** Cria uma conta já confirmada e entra com ela na página de login. */
+export async function signUpAndLogIn(page: Page, email: string) {
   await createAccount(email);
-
   await page.goto("/login");
+  await logIn(page, email);
+  await expect(page).toHaveURL(`${SITE}/area-cliente`);
+}
+
+/** Preenche a página de login, já aberta. */
+export async function logIn(page: Page, email: string) {
   await page.getByPlaceholder("Email").fill(email);
   await page.getByPlaceholder("Palavra-passe").fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await expect(page).toHaveURL(`${SITE}/area-cliente`);
 }
 
 /** Preenche o formulário de criação até ao botão de escolher o plano. */

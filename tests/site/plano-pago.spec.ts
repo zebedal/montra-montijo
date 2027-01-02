@@ -6,9 +6,9 @@ import {
   getBusiness,
   getEmail,
   getUnique,
-  logIn,
   openBusinessOption,
-  openSite
+  openSite,
+  signUpAndLogIn
 } from "./ajudantes";
 import { createNotifier, hasStripe, payCheckout, stripe } from "./stripe";
 
@@ -23,7 +23,7 @@ test("paga o Destaque, muda para Premium, cancela e reativa", async ({
   let customerId = "";
 
   try {
-    await logIn(owner, email);
+    await signUpAndLogIn(owner, email);
 
     await test.step("escolhe o Destaque e chega à página do Stripe", async () => {
       await owner.goto("/criar-negocio");
