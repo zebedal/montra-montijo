@@ -156,5 +156,34 @@ export const SOCIAL_POSTS: SocialPost[] = [
       place: "Rua José Vito da Silva, 2",
       headline: "Janeiro também pode ter cor."
     }
+  },
+  {
+    id: "2027-01-09-app-em-breve",
+    date: "2027-01-09",
+    approved: true,
+    link: "/app",
+    text: "A Montra Montijo vai ter app. 📱\n\nVai poder procurar negócios do Montijo, ver o que está aberto perto de si, guardar os seus preferidos e consultar a agenda. Estamos a prepará-la para iPhone e Android.\n\nQuer saber quando sair? Deixe o seu email no nosso site e avisamos.",
+    image: {
+      photo: "praca-da-republica.jpg",
+      credit: "Foto: Vitor Oliveira, CC BY-SA 2.0, adaptada",
+      position: "0% 50%",
+      screen: "app-explorar.jpg",
+      headline: "Em breve, também em app."
+    }
+  },
+  {
+    id: "2027-01-23-app-para-negocios",
+    date: "2027-01-23",
+    approved: true,
+    link: "/criar-negocio",
+    text: "Mudou de horário? Vai poder atualizá-lo na app, sem sair do balcão.\n\nA app da Montra Montijo, em preparação para iPhone e Android, também vai servir para os donos tratarem da página do seu negócio: horários, fotografias, serviços e contactos.\n\nAinda não tem página? Crie-a já no site, é grátis, e ela aparece também na app quando sair.",
+    image: {
+      photo: "praca-da-republica.jpg",
+      credit: "Foto: Vitor Oliveira, CC BY-SA 2.0, adaptada",
+      position: "100% 50%",
+      screen: "app-conta.jpg",
+      screenSide: "left",
+      headline: "O seu negócio na app, em breve."
+    }
   }
 ];
