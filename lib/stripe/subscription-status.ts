@@ -54,7 +54,8 @@ export function hasSubscriptionToCancel(business: BusinessSubscription) {
   );
 }
 
-function hasOngoingSubscription(business: BusinessSubscription) {
+/** O Stripe ainda cobra este negócio, ou volta a tentar. */
+export function hasOngoingSubscription(business: BusinessSubscription) {
   return Boolean(
     business.stripe_subscription_id &&
       (!business.subscription_status ||

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CampaignManager } from "@/components/area-cliente/CampaignManager";
 import type { BusinessCampaign } from "@/lib/business-campaign";
 import { hasCampaignAccess } from "@/lib/business-plan";
+import { withStoreSubscriptions } from "@/lib/store/getStoreSubscriptions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
@@ -33,10 +34,12 @@ export default async function CampaignsPage({ searchParams }: Props) {
     hasCampaignAccess(business.plan)
   );
   // Um negócio oculto só pode mudar de plano pela conta de administrador.
-  const upgradableBusinesses = (ownedBusinesses ?? []).filter(
-    (business) =>
-      !hasCampaignAccess(business.plan) &&
-      (business.is_visible || admin.authorized)
+  const upgradableBusinesses = await withStoreSubscriptions(
+    (ownedBusinesses ?? []).filter(
+      (business) =>
+        !hasCampaignAccess(business.plan) &&
+        (business.is_visible || admin.authorized)
+    )
   );
 
   const ids = businesses.map((business) => business.id);

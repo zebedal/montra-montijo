@@ -5,17 +5,24 @@ import {
   hasSubscriptionToCancel
 } from "@/lib/stripe/subscription-status";
 import { stripe } from "@/lib/stripe/server";
+import { getStoreSubscriptions } from "@/lib/store/getStoreSubscriptions";
+import {
+  getStoreBillingWarning,
+  hasStoreRenewal
+} from "@/lib/store/store-subscription";
 import { createRequestClient } from "@/lib/supabase/request";
 import { deleteBusinessFiles } from "@/lib/server/deleteBusinessFiles";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type RequestBody = {
   businessId: string;
+  /** O dono já leu que a loja do telemóvel continua a cobrar. */
+  acceptStoreBilling?: boolean;
 };
 
 export async function DELETE(request: Request) {
   try {
-    const { businessId } = (await request.json()) as RequestBody;
+    const { businessId, acceptStoreBilling } = (await request.json()) as RequestBody;
 
     if (!businessId) {
       return NextResponse.json({ error: "Negócio inválido." }, { status: 400 });
@@ -68,6 +75,23 @@ export async function DELETE(request: Request) {
           error:
             "Cancele primeiro a renovação da subscrição antes de apagar este negócio.",
           code: "ACTIVE_SUBSCRIPTION"
+        },
+        { status: 409 }
+      );
+    }
+
+    /**
+     * Uma compra feita na app só o dono a pode cancelar, na loja.
+     */
+    const purchase = (await getStoreSubscriptions([business.id])).get(
+      business.id
+    );
+
+    if (hasStoreRenewal(purchase) && acceptStoreBilling !== true) {
+      return NextResponse.json(
+        {
+          error: getStoreBillingWarning(purchase),
+          code: "STORE_SUBSCRIPTION"
         },
         { status: 409 }
       );

@@ -7,8 +7,8 @@ import {
   getCampaignDatesError
 } from "@/lib/business-campaign";
 import { getLisbonDate } from "@/lib/lisbon-date";
-import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createRequestClient } from "@/lib/supabase/request";
 
 const schema = z
   .object({
@@ -62,7 +62,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Imagem inválida." }, { status: 400 });
   }
 
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
   const {
     data: { user }
   } = await supabase.auth.getUser();
@@ -208,7 +208,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
 
-  const supabase = await createClient();
+  const supabase = await createRequestClient(request);
   const {
     data: { user }
   } = await supabase.auth.getUser();

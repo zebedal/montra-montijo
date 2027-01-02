@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getPublicStorageUrl } from "@/lib/helpers";
+import { withStoreSubscriptions } from "@/lib/store/getStoreSubscriptions";
 import type { OwnedBusinessSummary } from "@/types/business";
 
 /** Com os dados da subscrição, que só o servidor pode ler. */
@@ -93,7 +94,7 @@ export async function getMyBusinesses(): Promise<OwnedBusinessSummary[]> {
     (servicesResult.data ?? []).map((item) => item.business_id)
   );
 
-  return businesses.map((business) => {
+  return (await withStoreSubscriptions(businesses)).map((business) => {
     const completedItems = [
       (business.description?.trim().length ?? 0) >= 80,
       Boolean(business.logo_url),

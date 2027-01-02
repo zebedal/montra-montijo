@@ -17,6 +17,11 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { hasActiveRenewal } from "@/lib/stripe/subscription-status";
+import {
+  getStoreBillingWarning,
+  hasStoreRenewal,
+  type StoreSubscription
+} from "@/lib/store/store-subscription";
 import { deleteMyBusiness } from "@/lib/helpers";
 import { Routes } from "@/types";
 
@@ -30,6 +35,7 @@ type Props = {
     stripe_subscription_id: string | null;
     subscription_status: string | null;
     cancel_at_period_end: boolean;
+    store_subscription: StoreSubscription | null;
   };
 };
 
@@ -43,11 +49,18 @@ export default function DeleteBusinessDialog({
 
   const hasActivePremiumRenewal = hasActiveRenewal(business);
 
+  const purchase = business.store_subscription;
+  const storeWarning = hasStoreRenewal(purchase)
+    ? getStoreBillingWarning(purchase)
+    : null;
+
   async function handleDelete() {
     try {
       setIsDeleting(true);
 
-      await deleteMyBusiness(business.id);
+      await deleteMyBusiness(business.id, {
+        acceptStoreBilling: storeWarning !== null
+      });
 
       toast.success("Negócio apagado com sucesso.", {
         position: "top-center"
@@ -104,6 +117,12 @@ export default function DeleteBusinessDialog({
                     Serão removidos os dados do negócio, o logótipo, as
                     fotografias e os horários.
                   </p>
+
+                  {storeWarning && (
+                    <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">
+                      {storeWarning}
+                    </p>
+                  )}
 
                   {business.plan !== "free" &&
                     business.cancel_at_period_end && (

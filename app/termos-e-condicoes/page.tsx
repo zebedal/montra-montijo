@@ -6,6 +6,7 @@ import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { formatFreeBusinesses } from "@/lib/free-business-limit";
 import { getLegalOwner } from "@/lib/legal-owner";
 import { OF_COVERED_AREA } from "@/lib/neighbours";
+import { areStorePurchasesOpen } from "@/lib/store/getStoreSubscriptions";
 import { TERRA } from "@/lib/terra";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
@@ -23,6 +24,7 @@ const linkClass = "font-medium text-primary hover:underline";
 export default function TermsPage() {
   // Só entra nos termos quando os pedidos abrirem ao público.
   const hasServiceRequests = areServiceRequestsEnabled();
+  const hasStorePurchases = areStorePurchasesOpen();
   const hasLegalPage = getLegalOwner() !== null;
   const contactEmail = MONTRA_EMAIL;
 
@@ -172,6 +174,12 @@ export default function TermsPage() {
           Se uma cobrança falhar, avisamos por email e a Stripe volta a tentar. Se o pagamento não for regularizado, o plano termina e a página continua publicada no plano Gratuito.
         </p>
 
+        {hasStorePurchases && (
+          <p className="text-muted-foreground">
+            <strong>Compra na app:</strong> os planos também se compram na app. Nesse caso, quem cobra, renova e emite o comprovativo é a App Store ou a Google Play, com a conta que tem no telemóvel. O plano fica ativo na app e no site. Um negócio não pode ter os dois pagamentos ao mesmo tempo.
+          </p>
+        )}
+
         <p className="text-muted-foreground">
           Se o preço de um plano mudar, avisamos por email com pelo menos 30 dias de antecedência. O novo preço só se aplica às renovações seguintes e pode cancelar antes disso.
         </p>
@@ -197,6 +205,12 @@ export default function TermsPage() {
           </Link>{" "}
           ou por email. Não há mais cobranças e o plano continua ativo até ao fim do mês já pago. Depois, a página passa ao plano Gratuito e continua publicada.
         </p>
+
+        {hasStorePurchases && (
+          <p className="text-muted-foreground">
+            <strong>Se comprou na app,</strong> cancele nas subscrições do telemóvel: nós não o podemos fazer por si. Os reembolsos pedem-se à App Store ou à Google Play e seguem as regras delas, sem tirar os direitos que a lei lhe dá. O que se segue aplica-se às compras no site.
+          </p>
+        )}
 
         <p className="text-muted-foreground">
           <strong>Primeiros 14 dias.</strong> Se o plano não lhe servir, peça o reembolso nos 14 dias seguintes ao primeiro pagamento e devolvemos o valor todo, sem ter de explicar porquê. O plano termina nesse momento. Vale uma vez por negócio.
