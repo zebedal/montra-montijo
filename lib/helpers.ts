@@ -72,11 +72,16 @@ export function validateImage(file: File, maxMB: number) {
   return null;
 }
 
+export const EXISTING_BUSINESS_ERROR =
+  "Já existe um negócio com este nome nesta categoria. Se é seu, veja-o na área de cliente.";
+
+/** A base de dados recusa dois negócios com o mesmo nome na mesma categoria. */
 export async function validateExistingBusiness(
   name: string,
-  categoryId: string
+  categoryId: string,
+  client: SupabaseClient = supabase
 ) {
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from("businesses")
     .select("id")
     .eq("category_id", categoryId)
