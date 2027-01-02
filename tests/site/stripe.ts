@@ -6,8 +6,6 @@ const key = getStripeKey();
 export const stripe = new Stripe(key || "sem_chave");
 export const hasStripe = Boolean(key);
 
-type PaymentPage = { id: string };
-
 /**
  * Paga a página de pagamento aberta com o cartão de teste. O formulário do
  * Stripe tem proteção contra robôs, por isso o pagamento segue pelo caminho que
@@ -18,10 +16,6 @@ export async function payCheckout(sessionId: string) {
   const session = await stripe.checkout.sessions.retrieve(sessionId);
   if (session.livemode) throw new Error("Este pagamento não é de teste.");
 
-  const page = (await stripe.rawRequest(
-    "GET",
-    `/v1/payment_pages/${sessionId}`
-  )) as unknown as PaymentPage;
   const method = await stripe.paymentMethods.create({
     type: "card",
     card: { token: "tok_visa" },
@@ -36,7 +30,7 @@ export async function payCheckout(sessionId: string) {
       }
     }
   });
-  await stripe.rawRequest("POST", `/v1/payment_pages/${page.id}/confirm`, {
+  await stripe.rawRequest("POST", `/v1/payment_pages/${sessionId}/confirm`, {
     payment_method: method.id,
     expected_amount: session.amount_total ?? 0
   });
