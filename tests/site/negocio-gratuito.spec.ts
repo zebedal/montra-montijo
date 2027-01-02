@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { SUPABASE_URL } from "./ambiente";
 import {
+  createAccountClient,
   database,
   expectEmail,
   fillBusiness,
@@ -108,6 +109,22 @@ test("cria conta e negócio, recebe um pedido, edita e apaga", async ({
     await form.getByRole("button", { name: "Enviar pedido" }).click();
     await expect(visitor.getByText("Pedido enviado")).toBeVisible();
     await expectEmail(`cliente-${email}`, /./);
+  });
+
+  await test.step("outra conta não muda o negócio nem vê o pedido", async () => {
+    const other = await createAccountClient(`outra-${email}`);
+    const change = await other
+      .from("businesses")
+      .update({ description: "Mudado por quem não é o dono." })
+      .eq("id", business.id)
+      .select("id");
+    expect(change.data).toEqual([]);
+    const requests = await other.from("business_quote_requests").select("id");
+    expect(requests.data).toEqual([]);
+    const subscription = await other
+      .from("businesses")
+      .select("stripe_subscription_id");
+    expect(subscription.error?.code).toBe("42501");
   });
 
   await test.step("o dono vê o pedido", async () => {

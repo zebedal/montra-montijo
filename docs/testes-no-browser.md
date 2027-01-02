@@ -6,7 +6,7 @@ Abrem o site num browser e usam-no como um cliente. Apanham falhas nos ecrãs, n
 
 | Ficheiro em `tests/site/` | Percurso |
 | --- | --- |
-| `negocio-gratuito.spec.ts` | Preencher o formulário sem conta, criar a conta, confirmar o email, publicar com logótipo, ser encontrado na pesquisa, receber um pedido de orçamento, editar e apagar |
+| `negocio-gratuito.spec.ts` | Preencher o formulário sem conta, criar a conta, confirmar o email, publicar com logótipo, ser encontrado na pesquisa, receber um pedido de orçamento, editar e apagar. Confirma também que outra conta não muda o negócio nem vê o pedido |
 | `plano-pago.spec.ts` | Publicar com o Destaque pago, mudar para Premium, cancelar, reativar e voltar ao Gratuito quando a subscrição acaba |
 
 ## O que é verdadeiro e o que não é
