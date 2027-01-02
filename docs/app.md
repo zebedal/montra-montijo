@@ -19,4 +19,16 @@ Estas rotas do site também aceitam a sessão da app, porque fazem o que só o s
 - As rotas do Stripe usam só os cookies: os planos pagos compram-se no site, por causa das regras da Apple e da Google.
 - Quem já instalou a app pode demorar a atualizá-la. Nestas rotas, não mudes nem retires campos do pedido ou da resposta sem confirmar que a versão publicada da app continua a funcionar.
 
+## Página `/app`, antes de a app sair
+
+Mostra o que a app vai fazer e guarda o email de quem quer ser avisado. Os emails ficam numa lista do Resend, sem passar pela base de dados. Aparece quando `appInterestSegmentId`, em `terra/config.ts`, tem o id da lista; com `null`, a página, o link no rodapé, a entrada no sitemap e o texto da política de privacidade desaparecem.
+
+Para abrir a página noutra montra:
+
+1. No Resend, criar uma lista (segment) só dessa montra.
+2. Confirmar que a chave em `RESEND_API_KEY` tem acesso total. Uma chave só de envio não guarda contactos.
+3. Pôr o id da lista em `appInterestSegmentId` e uma captura da app em `PHOTOS.appScreen`.
+
+O que foi prometido a quem se inscreve: um só email, quando a app sair. Não uses a lista para mais nada. Depois do aviso, apaga os contactos e põe `appInterestSegmentId` a `null`. Os envios precisam do sim do Sérgio.
+
 Não há variáveis de ambiente nem migrações novas.
