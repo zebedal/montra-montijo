@@ -7,6 +7,7 @@ import PageContainer from "@/components/PageContainer";
 import { CookieSettingsButton } from "@/components/analytics/GoogleAnalytics";
 import { NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
+import { ZONES } from "@/lib/zones";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 const exploreLinks = [
@@ -18,6 +19,10 @@ const exploreLinks = [
     label: "Categorias",
     href: "/categorias"
   },
+  ...ZONES.map((zone) => ({
+    label: `Comércio ${zone.in}`,
+    href: `/zonas/${zone.slug}`
+  })),
   ...NEIGHBOURS.map((neighbour) => ({
     label: `Comércio ${neighbour.in}`,
     href: `/concelhos/${neighbour.slug}`
