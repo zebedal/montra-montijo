@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import type { PaidBusinessPlan } from "@/lib/business-plan";
 import { isInFreeMonth } from "@/lib/free-month";
 import { assignStoreProduct } from "@/lib/store/assignStoreProduct";
 import {
@@ -8,7 +9,10 @@ import {
   isStoreConfigured,
   isTestStore
 } from "@/lib/store/getStoreSubscriptions";
-import { getStoreProductName } from "@/lib/store/store-subscription";
+import {
+  getStoreProduct,
+  getStoreProductName
+} from "@/lib/store/store-subscription";
 import { syncStoreSubscriptions } from "@/lib/store/syncStoreSubscription";
 import { canStartSubscription } from "@/lib/stripe/subscription-status";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -29,7 +33,10 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as {
       businessId?: unknown;
       buy?: unknown;
+      plan?: unknown;
     } | null;
+    const plan: PaidBusinessPlan =
+      body?.plan === "premium" ? "premium" : "featured";
 
     if (typeof body?.businessId !== "string") {
       return NextResponse.json({ error: "Negócio inválido." }, { status: 400 });
@@ -73,15 +80,34 @@ export async function POST(request: Request) {
       business.id
     );
     if (purchase && purchase.status !== "canceled") {
+      const current = getStoreProduct(purchase.product_id).plan;
+      const canUpgrade =
+        current === "featured" &&
+        purchase.status === "active" &&
+        areStorePurchasesOpen();
+      const details = {
+        store: purchase.store,
+        plan: current,
+        name: getStoreProductName(purchase.product_id),
+        status: purchase.status,
+        cancelAtPeriodEnd: purchase.cancel_at_period_end,
+        canUpgrade
+      };
+
+      // A loja troca uma subscrição pela outra: ninguém paga as duas.
+      if (canUpgrade && plan === "premium" && body.buy === true) {
+        return NextResponse.json({
+          canBuy: true,
+          productId: await assignStoreProduct(user.id, business.id, plan),
+          replaces: purchase.product_id,
+          freeMonthEndsAt: null,
+          purchase: details
+        });
+      }
       return NextResponse.json({
         canBuy: false,
         reason: "already_paid",
-        purchase: {
-          store: purchase.store,
-          name: getStoreProductName(purchase.product_id),
-          status: purchase.status,
-          cancelAtPeriodEnd: purchase.cancel_at_period_end
-        }
+        purchase: details
       });
     }
 
@@ -92,7 +118,7 @@ export async function POST(request: Request) {
     // Só se guarda um produto quando a pessoa vai mesmo pagar.
     let productId: string | null = null;
     if (body.buy === true) {
-      productId = await assignStoreProduct(user.id, business.id);
+      productId = await assignStoreProduct(user.id, business.id, plan);
       if (!productId) return refuse("limit");
     }
 

@@ -71,7 +71,7 @@ Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a l�
 - A aprovação de uma reivindicação transfere o negócio para o requerente e dá-lhe 30 dias de Destaque grátis, uma só vez por negócio (`lib/free-month.ts`). Não há subscrição no Stripe, por isso não conta como cliente pagante nem gera fatura. A tarefa `manage-free-months` avisa perto do fim e devolve a ficha ao Gratuito.
 - Os pedidos de serviço (`/fazer-pedido`) são um protótipo escondido em produção. Não retires essa proteção sem autorização do Sérgio: ver `docs/pedidos-de-servico.md`.
 - "Perto de mim" (`/perto-de-mim`) ordena só por distância e nunca guarda nem envia a localização. `NEARBY_MAP_ENABLED` a `false` esconde-o: ver `docs/perto-de-mim.md`.
-- O Destaque comprado na app passa por `lib/store/` e está fechado até o Sérgio o abrir. Um negócio nunca paga no site e na app ao mesmo tempo: ver `docs/compras-na-app.md`.
+- Os planos comprados na app passam por `lib/store/` e estão fechados até o Sérgio os abrir. Um negócio nunca paga no site e na app ao mesmo tempo: ver `docs/compras-na-app.md`.
 - As condições de compra, cancelamento e reembolso estão em `/termos-e-condicoes`. Se mudares o que elas descrevem (pagamentos, ordem dos negócios, suspensão), atualiza-as. O NIF e a morada do responsável só existem na Vercel: ver `docs/informacao-legal.md`.
 
 ## Emails

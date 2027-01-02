@@ -136,6 +136,8 @@ export async function syncStoreSubscriptions(userId: string) {
       .update({
         ...(purchase
           ? {
+              // Ao passar do Destaque para o Premium, ou ao contrário.
+              product_id: purchase.product_id,
               store: purchase.store,
               transaction_id: purchase.transaction_id,
               status: purchase.status,

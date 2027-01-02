@@ -176,7 +176,7 @@ export default function TermsPage() {
 
         {hasStorePurchases && (
           <p className="text-muted-foreground">
-            <strong>Compra na app:</strong> o Destaque também se compra na app. Nesse caso, quem cobra, renova e emite o comprovativo é a App Store ou a Google Play, com a conta que tem no telemóvel. O plano fica ativo na app e no site. Um negócio não pode ter os dois pagamentos ao mesmo tempo.
+            <strong>Compra na app:</strong> os planos também se compram na app. Nesse caso, quem cobra, renova e emite o comprovativo é a App Store ou a Google Play, com a conta que tem no telemóvel. O plano fica ativo na app e no site. Um negócio não pode ter os dois pagamentos ao mesmo tempo.
           </p>
         )}
 

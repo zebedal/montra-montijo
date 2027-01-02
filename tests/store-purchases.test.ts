@@ -22,8 +22,14 @@ import {
 import {
   getStoreBillingWarning,
   getStorePlanNotice,
-  STORE_PRODUCT_IDS
+  getStoreProductId,
+  getStoreProductName,
+  MAX_STORE_BUSINESSES
 } from "../lib/store/store-subscription";
+
+const STORE_PRODUCT_IDS = Array.from({ length: MAX_STORE_BUSINESSES }, (_, index) =>
+  getStoreProductId("featured", index + 1)
+);
 
 type Route = Record<
   "POST" | "DELETE" | "GET",
@@ -163,10 +169,11 @@ const notify = (
 const ask = async (
   businessId: string,
   user: string | null = OWNER,
-  buy = true
+  buy = true,
+  plan?: string
 ) => {
   const response = await check.POST(
-    jsonRequest({ businessId, buy }, "POST", user ? signInToApp(user) : undefined)
+    jsonRequest({ businessId, buy, plan }, "POST", user ? signInToApp(user) : undefined)
   );
   return { status: response.status, body: await response.json() };
 };
@@ -382,9 +389,11 @@ test("logo depois de pagar, a pergunta da app já confirma a compra, mesmo sem a
     reason: "already_paid",
     purchase: {
       store: "app_store",
+      plan: "featured",
       name: "Destaque",
       status: "active",
-      cancelAtPeriodEnd: false
+      cancelAtPeriodEnd: false,
+      canUpgrade: true
     }
   });
   assert.equal(getBusiness().plan, "featured");
@@ -520,6 +529,127 @@ test("se a base de dados falhar, a loja repete o aviso e o plano acaba por mudar
   assert.equal((await notify()).status, 500);
   assert.equal((await notify()).status, 200);
   assert.equal(getBusiness().plan, "free");
+});
+
+// Premium
+
+/** Uma compra de um produto certo, sem mexer nas outras. */
+const pay = (productId: string, changes: Record<string, unknown> = {}) =>
+  storePurchases.set(OWNER, {
+    ...storePurchases.get(OWNER),
+    [productId]: {
+      store: "app_store",
+      is_sandbox: false,
+      expires_date: inDays(30),
+      ownership_type: "PURCHASED",
+      store_transaction_id: productId,
+      ...changes
+    }
+  });
+const askPremium = (id: string) => ask(id, OWNER, true, "premium");
+
+test("os produtos do Premium têm os mesmos números e nomes próprios", () => {
+  assert.equal(getStoreProductId("premium", 1), "premium_mensal");
+  assert.equal(getStoreProductId("premium", 3), "premium_mensal_3");
+  assert.equal(getStoreProductName("premium_mensal_3"), "Premium 3");
+  assert.equal(getStoreProductName("destaque_mensal"), "Destaque");
+});
+
+test("comprar o Premium na app ativa o Premium", async () => {
+  addBusiness();
+  const { body } = await askPremium(SHOP);
+  assert.deepEqual(body, {
+    canBuy: true,
+    productId: "premium_mensal",
+    freeMonthEndsAt: null
+  });
+  pay("premium_mensal");
+  await notify();
+  assert.equal(getBusiness().plan, "premium");
+  assert.equal((await askPremium(SHOP)).body.reason, "already_paid");
+  assert.equal((await ask(SHOP)).body.reason, "already_paid");
+});
+
+test("sem dizer o plano, como nas versões antigas da app, compra-se o Destaque", async () => {
+  addBusiness();
+  assert.equal((await ask(SHOP)).body.productId, "destaque_mensal");
+});
+
+test("passar do Destaque para o Premium troca a subscrição do mesmo negócio", async () => {
+  const [cafe, shop] = addShops(2);
+  await buy(cafe);
+  const old = await buy(shop);
+  assert.equal(old, "destaque_mensal_2");
+
+  const { body } = await askPremium(shop);
+  assert.equal(body.canBuy, true);
+  assert.equal(body.productId, "premium_mensal_2");
+  assert.equal(body.replaces, "destaque_mensal_2");
+  // Abrir o pagamento e desistir deixa tudo como estava.
+  await notify();
+  assert.equal(getBusiness(shop).plan, "featured");
+
+  // A loja pode mostrar as duas ativas uns instantes.
+  pay("premium_mensal_2");
+  await notify({ type: "PRODUCT_CHANGE" });
+  assert.equal(getBusiness(shop).plan, "premium");
+  assert.equal(getBusiness(cafe).plan, "featured");
+  assert.equal(rowOf(shop)!.product_id, "premium_mensal_2");
+
+  // O fim do Destaque antigo não tira o Premium.
+  pay("destaque_mensal_2", { expires_date: inDays(-1) });
+  await notify({ type: "EXPIRATION" });
+  assert.equal(getBusiness(shop).plan, "premium");
+  assert.equal(storeRows().length, 2);
+});
+
+test("quem passa ao Destaque na loja, ou é reembolsado do Premium, fica com o que paga", async () => {
+  addBusiness();
+  await askPremium(SHOP);
+  pay("premium_mensal");
+  await notify();
+  pay("premium_mensal", { expires_date: inDays(-1) });
+  pay("destaque_mensal");
+  await notify({ type: "RENEWAL" });
+  assert.equal(getBusiness().plan, "featured");
+  pay("destaque_mensal", { refunded_at: inDays(0) });
+  await notify({ type: "EXPIRATION" });
+  assert.equal(getBusiness().plan, "free");
+});
+
+test("não se muda para o Premium com a cobrança falhada ou com as compras fechadas", async () => {
+  addBusiness();
+  await ask(SHOP);
+  pay("destaque_mensal", { billing_issues_detected_at: inDays(0) });
+  await notify();
+  assert.equal((await askPremium(SHOP)).body.canBuy, false);
+  pay("destaque_mensal");
+  process.env.STORE_PURCHASES_ENABLED = "false";
+  const { body } = await askPremium(SHOP);
+  assert.equal(body.canBuy, false);
+  assert.equal(body.purchase.canUpgrade, false);
+});
+
+test("quem desistiu do Destaque e escolhe o Premium mantém o lugar do negócio", async () => {
+  addBusiness();
+  await ask(SHOP);
+  assert.equal((await askPremium(SHOP)).body.productId, "premium_mensal");
+  assert.equal(storeRows().length, 1);
+  pay("premium_mensal");
+  await notify();
+  assert.equal(getBusiness().plan, "premium");
+});
+
+test("o limite conta negócios, seja qual for o plano de cada um", async () => {
+  const shops = addShops(MAX_STORE_BUSINESSES + 1);
+  const last = shops.pop()!;
+  for (const [index, id] of shops.entries()) {
+    const { body } = await ask(id, OWNER, true, index % 2 ? "premium" : "featured");
+    pay(body.productId);
+    await notify();
+  }
+  assert.equal((await ask(last)).body.reason, "limit");
+  assert.equal((await askPremium(last)).body.reason, "limit");
 });
 
 // Pagar duas vezes

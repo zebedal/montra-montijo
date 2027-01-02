@@ -1,25 +1,35 @@
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 
 /**
- * Os produtos do Destaque na App Store, na Google Play e no RevenueCat. São
- * todos iguais: as lojas só deixam ter uma subscrição ativa de cada um, por isso
- * cada negócio do mesmo dono usa o seu. Para permitir mais negócios, cria-se o
- * produto nas lojas e junta-se aqui o id.
+ * Os produtos na App Store, na Google Play e no RevenueCat. As lojas só deixam
+ * ter uma subscrição ativa de cada um, por isso cada negócio do mesmo dono usa o
+ * seu número: `destaque_mensal_2` e `premium_mensal_2` são do mesmo negócio, e
+ * passa-se de um para o outro. Para permitir mais negócios, criam-se os dois
+ * produtos nas lojas e aumenta-se este número.
  */
-export const STORE_PRODUCT_IDS = [
-  "destaque_mensal",
-  "destaque_mensal_2",
-  "destaque_mensal_3",
-  "destaque_mensal_4",
-  "destaque_mensal_5"
-];
+export const MAX_STORE_BUSINESSES = 5;
 
-const STORE_PLAN: PaidBusinessPlan = "featured";
+const PRODUCTS: Record<PaidBusinessPlan, { id: string; name: string }> = {
+  featured: { id: "destaque_mensal", name: "Destaque" },
+  premium: { id: "premium_mensal", name: "Premium" }
+};
+
+export function getStoreProductId(plan: PaidBusinessPlan, slot: number) {
+  return slot === 1 ? PRODUCTS[plan].id : `${PRODUCTS[plan].id}_${slot}`;
+}
+
+/** O plano e o número do negócio a que um produto corresponde. */
+export function getStoreProduct(productId: string) {
+  const [, id, slot] = productId.match(/^(.+?)(?:_(\d+))?$/) ?? [];
+  const plan: PaidBusinessPlan =
+    id === PRODUCTS.premium.id ? "premium" : "featured";
+  return { plan, slot: Number(slot ?? 1) };
+}
 
 /** O nome do produto na lista de subscrições do telemóvel. */
 export function getStoreProductName(productId: string) {
-  const number = productId.match(/_(\d+)$/)?.[1];
-  return number ? `Destaque ${number}` : "Destaque";
+  const { plan, slot } = getStoreProduct(productId);
+  return slot === 1 ? PRODUCTS[plan].name : `${PRODUCTS[plan].name} ${slot}`;
 }
 
 const STORES = {
@@ -65,18 +75,31 @@ export function getStoreLabel(store: Store) {
   return STORES[store];
 }
 
-/** A compra deste produto. Se houver nas duas lojas, conta a que acaba mais tarde. */
+/**
+ * A compra do negócio que usa este produto, no Destaque ou no Premium. Ao passar
+ * de um para o outro, podem estar os dois ativos uns instantes: conta o Premium.
+ * Se houver compras nas duas lojas, conta a que acaba mais tarde.
+ */
 export function getCurrentPurchase(
   subscriptions: RevenueCatSubscriptions,
   productId: string,
   { now = new Date(), allowSandbox = false } = {}
 ): StorePurchase | null {
   const purchases: StorePurchase[] = [];
+  const { slot } = getStoreProduct(productId);
+  const plans = new Map<string, PaidBusinessPlan>(
+    (["featured", "premium"] as const).map((plan) => [
+      getStoreProductId(plan, slot),
+      plan
+    ])
+  );
 
   for (const [id, item] of Object.entries(subscriptions)) {
     // Na Google Play, o id pode trazer também o do plano base.
+    const product = id.split(":")[0];
+    const plan = plans.get(product);
     if (
-      id.split(":")[0] !== productId ||
+      !plan ||
       !isStore(item.store) ||
       !item.expires_date ||
       (item.ownership_type && item.ownership_type !== "PURCHASED") ||
@@ -95,9 +118,9 @@ export function getCurrentPurchase(
     const isOver = Boolean(item.refunded_at) || end <= now.getTime();
 
     purchases.push({
-      plan: STORE_PLAN,
+      plan,
       store: item.store,
-      product_id: productId,
+      product_id: product,
       transaction_id: item.store_transaction_id
         ? String(item.store_transaction_id)
         : null,
@@ -112,10 +135,12 @@ export function getCurrentPurchase(
   }
 
   const isOver = ({ status }: StorePurchase) => Number(status === "canceled");
+  const isFeatured = ({ plan }: StorePurchase) => Number(plan === "featured");
   return (
     purchases.sort(
       (a, b) =>
         isOver(a) - isOver(b) ||
+        isFeatured(a) - isFeatured(b) ||
         Date.parse(b.expires_at) - Date.parse(a.expires_at)
     )[0] ?? null
   );

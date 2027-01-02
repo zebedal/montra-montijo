@@ -12,7 +12,8 @@ Estas rotas do site também aceitam a sessão da app, porque fazem o que só o s
 | `DELETE /api/delete-business` | Apaga um negócio |
 | `DELETE /api/account/delete` | Apaga a conta |
 | `POST /api/business-events` | Conta uma visita ou um clique, menos os do próprio dono |
-| `POST /api/store/check` | Diz se um negócio pode comprar o Destaque na app: ver [compras-na-app.md](compras-na-app.md) |
+| `PUT` e `DELETE /api/business-campaigns` | Guarda e apaga uma campanha, só no Premium |
+| `POST /api/store/check` | Diz se um negócio pode comprar um plano na app: ver [compras-na-app.md](compras-na-app.md) |
 | `POST /api/app-errors` | Avisa por email que a app falhou. Não pede sessão |
 
 ## Regras
