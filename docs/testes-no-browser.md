@@ -7,7 +7,10 @@ Abrem o site num browser e usam-no como um cliente. Apanham falhas nos ecrãs, n
 | Ficheiro em `tests/site/` | Percurso |
 | --- | --- |
 | `negocio-gratuito.spec.ts` | Preencher o formulário sem conta, criar a conta, confirmar o email, publicar com logótipo, ser encontrado na pesquisa, receber um pedido de orçamento, editar e apagar. Confirma também que outra conta não muda o negócio nem vê o pedido |
+| `reivindicacao.spec.ts` | Reivindicar uma ficha criada pela Montra, entrar na conta a meio, ser aprovado na administração e receber a ficha com o mês de Destaque |
 | `plano-pago.spec.ts` | Publicar com o Destaque pago, mudar para Premium, cancelar, reativar e voltar ao Gratuito quando a subscrição acaba |
+
+São poucos de propósito: são mais lentos e mudam com os ecrãs. Junta um percurso só se for essencial; o resto testa-se em `yarn test`. Não dependem dos dados de nenhuma terra: as contas, a categoria e os negócios são inventados.
 
 ## O que é verdadeiro e o que não é
 
