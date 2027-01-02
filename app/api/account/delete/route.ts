@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { deleteBusinessFiles } from "@/lib/server/deleteBusinessFiles";
+import { getStoreSubscriptions } from "@/lib/store/getStoreSubscriptions";
+import {
+  getStoreBillingWarning,
+  hasStoreRenewal
+} from "@/lib/store/store-subscription";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createRequestClient } from "@/lib/supabase/request";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
@@ -14,6 +19,8 @@ const BLOCKED_SUBSCRIPTION_STATUSES = new Set([
 
 type DeleteAccountBody = {
   confirmation?: string;
+  /** A pessoa já leu que a loja do telemóvel continua a cobrar. */
+  acceptStoreBilling?: boolean;
 };
 
 type BusinessRow = {
@@ -121,6 +128,35 @@ export async function DELETE(request: Request) {
   }
 
   const businessIds = businesses.map((business) => business.id);
+
+  // Uma compra feita na app só a própria pessoa a pode cancelar, na loja.
+  if (body.acceptStoreBilling !== true) {
+    try {
+      const purchases = await getStoreSubscriptions(businessIds);
+      const renewing = [...purchases.values()].find(hasStoreRenewal);
+
+      if (renewing) {
+        return NextResponse.json(
+          {
+            error: getStoreBillingWarning(renewing.store),
+            code: "STORE_SUBSCRIPTION"
+          },
+          { status: 409 }
+        );
+      }
+    } catch (error) {
+      console.error("Erro ao obter as compras feitas na app:", error);
+
+      return NextResponse.json(
+        {
+          error: "Não foi possível verificar os dados associados à conta."
+        },
+        {
+          status: 500
+        }
+      );
+    }
+  }
 
   const [draftsResult, draftImagesResult] = await Promise.all([
     supabaseAdmin.from("business_drafts").select("id").eq("user_id", user.id),

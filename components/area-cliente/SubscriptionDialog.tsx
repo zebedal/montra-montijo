@@ -32,6 +32,7 @@ import {
   canUpgradeToPremium,
   hasActiveRenewal
 } from "@/lib/stripe/subscription-status";
+import { getStorePlanNotice } from "@/lib/store/store-subscription";
 import { formatFreeMonthEnd, isInFreeMonth } from "@/lib/free-month";
 import type { SubscriptionBusiness } from "@/types/business";
 import { cancelBusinessSubscription } from "@/lib/queries/cancelBusinessSubscription";
@@ -96,6 +97,8 @@ export default function SubscriptionDialog({
   const isPaid = business.plan !== "free" && !inFreeMonth;
   // Um plano atribuído pela Montra não tem subscrição para gerir.
   const hasSubscription = Boolean(business.stripe_subscription_id);
+  // Um plano comprado na app gere-se no telemóvel, e não aqui.
+  const storeNotice = getStorePlanNotice(business);
   const cancellationScheduled = business.cancel_at_period_end === true;
 
   async function handleCancelSubscription() {
@@ -287,7 +290,19 @@ export default function SubscriptionDialog({
               </p>
             )}
 
-            {isPaid && !hasSubscription && (
+            {storeNotice && (
+              <div className="space-y-2 rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+                <p>{storeNotice}</p>
+                <p>
+                  {cancellationScheduled ? "Ativo até" : "Próxima renovação"}:{" "}
+                  <span className="font-medium text-foreground">
+                    {formatDate(business.current_period_end)}
+                  </span>
+                </p>
+              </div>
+            )}
+
+            {isPaid && !hasSubscription && !storeNotice && (
               <p className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
                 Este plano foi atribuído pela {TERRA.siteName} e não tem cobranças
                 nem renovação associadas.

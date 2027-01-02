@@ -9,7 +9,8 @@ const UNIQUE: Record<string, string[][]> = {
   business_hours: [["business_id", "day", "period_order"]],
   business_specialties: [["business_id", "specialty_id"]],
   business_service_areas: [["business_id", "area_slug"]],
-  transactional_email_deliveries: [["business_id", "email_type"]]
+  transactional_email_deliveries: [["business_id", "email_type"]],
+  store_subscriptions: [["business_id"]]
 };
 
 const MAX_SPECIALTIES = 4;

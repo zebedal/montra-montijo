@@ -8,6 +8,8 @@ import {
   updateSubscriptionPaymentMethod
 } from "@/lib/stripe/updateSubscriptionPaymentMethod";
 import { issueInvoiceReceiptOnce } from "@/lib/invoicexpress/issueInvoiceReceiptOnce";
+import { getStoreSubscriptions } from "@/lib/store/getStoreSubscriptions";
+import { syncStoreSubscription } from "@/lib/store/syncStoreSubscription";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSubscriptionCancelledEmailOnce } from "@/lib/resend/sendSubscriptionCancelledEmailOnce";
@@ -331,6 +333,11 @@ export async function POST(req: Request) {
             "Subscrição terminada, mas falhou o email de cancelamento:",
             emailError
           );
+        }
+
+        // Se também pagava na app, o plano continua por essa compra.
+        if ((await getStoreSubscriptions([business.id])).has(business.id)) {
+          await syncStoreSubscription(business.id);
         }
 
         return NextResponse.json({

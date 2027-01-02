@@ -47,6 +47,10 @@ Os ficheiros `.env*` não entram no repositório.
 | `STRIPE_PRICE_DESTAQUE` | Id do preço do plano Destaque |
 | `STRIPE_PRICE_PREMIUM_CAMPAIGNS` | Id do preço do plano Premium |
 | `STRIPE_SEPA_DEBIT_ENABLED` | `true` para oferecer débito direto além do cartão. Só depois de o ativar no Stripe e de juntar `checkout.session.async_payment_failed` aos avisos do webhook |
+| `REVENUECAT_API_KEY` | Chave secreta do RevenueCat, que confirma as compras feitas na app. Sem ela, o site funciona sem essas compras. Só depois da migração `store_subscriptions`. Ver [docs/compras-na-app.md](docs/compras-na-app.md). Secreta |
+| `REVENUECAT_WEBHOOK_SECRET` | O que o RevenueCat envia no cabeçalho `Authorization` dos avisos. Secreta |
+| `STORE_PURCHASES_ENABLED` | `true` deixa comprar o Destaque na app e mostra-o nos textos legais. Só com autorização do Sérgio |
+| `STORE_SANDBOX_ENABLED` | `true` aceita compras de teste. Só nos testes e durante a revisão da Apple e da Google |
 | `INVOICEXPRESS_ACCOUNT` | Nome da conta no InvoiceXpress, sem `.app.invoicexpress.com`. Ver [docs/faturacao.md](docs/faturacao.md) |
 | `INVOICEXPRESS_API_KEY` | Chave da conta no InvoiceXpress. Secreta |
 | `INVOICEXPRESS_ENABLED` | `true` para emitir faturas-recibo reais. Só depois do teste em `/admin/faturacao` e de assinar o plano |
@@ -84,7 +88,7 @@ As rotas em `app/api/cron/` exigem o cabeçalho `Authorization: Bearer <CRON_SEC
 | `send-incomplete-business-profile-reminders` | Lembrete a páginas incompletas | Todos os dias, às 10:00 |
 | `send-quote-request-reminders` | Lembrete único ao negócio dos pedidos de orçamento ainda marcados como novos, 48 a 72 horas depois | Todos os dias, às 09:00 |
 | `send-weekly-summary` | Resumo interno da semana anterior, para o email da Montra. Com `?dryRun=true` só mostra os números | Segundas-feiras, às 08:00 |
-| `manage-free-months` | Avisa perto do fim do mês grátis de Destaque e devolve a ficha ao Gratuito | Todos os dias, às 07:00 |
+| `manage-free-months` | Avisa perto do fim do mês grátis de Destaque e devolve a ficha ao Gratuito. Confirma também na loja os planos comprados na app que já deviam ter renovado | Todos os dias, às 07:00 |
 | `sync-town-events` | Importa eventos do RSS da Câmara do Montijo | Todos os dias, às 05:00 |
 | `publish-social-posts` | Publica no Facebook e no Instagram o que estiver aprovado para o dia: ver [docs/redes-sociais.md](docs/redes-sociais.md) | Todos os dias, às 17:00 e às 19:00 |
 | `send-approved-listing-invitations` | Convite único às fichas aprovadas: 16 a 01/01/2027, 12 a 04/01/2027 e 6 a 11/01/2027 | A 01/01, a partir das 15:00. Para os outros dias, agendar na própria manhã, depois de consultar a lista da DGC |

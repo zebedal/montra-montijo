@@ -29,6 +29,8 @@ export default function DeleteAccountSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  /** Depois de lido este aviso, a pessoa pode apagar na mesma. */
+  const [storeWarning, setStoreWarning] = useState<string | null>(null);
 
   const canDelete = confirmation === "ELIMINAR" && !isDeleting;
 
@@ -41,6 +43,7 @@ export default function DeleteAccountSection() {
 
     if (!open) {
       setConfirmation("");
+      setStoreWarning(null);
     }
   }
 
@@ -58,14 +61,21 @@ export default function DeleteAccountSection() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          confirmation
+          confirmation,
+          acceptStoreBilling: storeWarning !== null
         })
       });
 
       const result = (await response.json()) as {
         success?: boolean;
         error?: string;
+        code?: string;
       };
+
+      if (result.code === "STORE_SUBSCRIPTION" && result.error) {
+        setStoreWarning(result.error);
+        return;
+      }
 
       if (!response.ok || !result.success) {
         toast.error("Não foi possível eliminar a conta.", {
@@ -161,6 +171,15 @@ export default function DeleteAccountSection() {
                 />
               </div>
 
+              {storeWarning && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+                >
+                  {storeWarning}
+                </p>
+              )}
+
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={isDeleting}>
                   Cancelar
@@ -172,7 +191,11 @@ export default function DeleteAccountSection() {
                   onClick={handleDeleteAccount}
                   disabled={!canDelete}
                 >
-                  {isDeleting ? "A eliminar..." : "Eliminar definitivamente"}
+                  {isDeleting
+                    ? "A eliminar..."
+                    : storeWarning
+                      ? "Eliminar mesmo assim"
+                      : "Eliminar definitivamente"}
                 </Button>
               </AlertDialogFooter>
             </AlertDialogContent>

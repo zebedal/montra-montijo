@@ -3,6 +3,7 @@ import "server-only";
 import { getBusinessPlanLabel, parsePaidBusinessPlan } from "@/lib/business-plan";
 import type { WeeklySummary } from "@/lib/emails/weekly-summary";
 import { fetchAllRows } from "@/lib/fetch-all-rows";
+import { isStoreConfigured } from "@/lib/store/getStoreSubscriptions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { summarizeVisits, type WeeklyPeriod } from "@/lib/weekly-summary";
 
@@ -90,7 +91,15 @@ export async function getWeeklySummary(
     )
   ]);
 
+  const payingInStores = isStoreConfigured()
+    ? await supabaseAdmin
+        .from("store_subscriptions")
+        .select("business_id", { count: "exact", head: true })
+        .neq("status", "canceled")
+    : { count: 0, error: null };
+
   for (const { error } of [
+    payingInStores,
     newAccounts,
     totalAccounts,
     businesses,
@@ -142,7 +151,7 @@ export async function getWeeklySummary(
     failedRenewals: deliveriesOf("renewal_failed:").map(({ business_id }) =>
       nameOf(business_id)
     ),
-    payingBusinesses: paying.count ?? 0,
+    payingBusinesses: (paying.count ?? 0) + (payingInStores.count ?? 0),
     pageViews: visits.pageViews,
     previousPageViews: visits.previousPageViews,
     interactions: visits.interactions,

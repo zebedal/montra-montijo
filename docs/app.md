@@ -12,12 +12,13 @@ Estas rotas do site também aceitam a sessão da app, porque fazem o que só o s
 | `DELETE /api/delete-business` | Apaga um negócio |
 | `DELETE /api/account/delete` | Apaga a conta |
 | `POST /api/business-events` | Conta uma visita ou um clique, menos os do próprio dono |
+| `POST /api/store/check` | Diz se um negócio pode comprar o Destaque na app: ver [compras-na-app.md](compras-na-app.md) |
 | `POST /api/app-errors` | Avisa por email que a app falhou. Não pede sessão |
 
 ## Regras
 
 - A app envia a sessão no cabeçalho `Authorization: Bearer …`. `createRequestClient`, em `lib/supabase/request.ts`, aceita essa sessão ou a dos cookies.
-- As rotas do Stripe usam só os cookies: os planos pagos compram-se no site, por causa das regras da Apple e da Google.
+- As rotas do Stripe usam só os cookies. Na app, o Destaque compra-se com a Apple ou a Google, por causa das regras delas, e nunca com o Stripe.
 - Quem já instalou a app pode demorar a atualizá-la. Nestas rotas, não mudes nem retires campos do pedido ou da resposta sem confirmar que a versão publicada da app continua a funcionar.
 
 - As colunas da subscrição em `businesses` não se leem com a chave pública. Uma coluna nova só chega à app com `grant select`: ver `docs/base-de-dados.md`.
