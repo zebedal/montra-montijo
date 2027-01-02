@@ -50,7 +50,10 @@ Está quase tudo na pasta `terra/`. Nunca passa do Montijo para outra montra:
 | O quê | Onde está aqui |
 | --- | --- |
 | Nome, domínio, email, Google Analytics, localidades, mapa, concelhos servidos, Câmara e redes sociais | `terra/config.ts` |
+| Nome do responsável pelos dados (`ownerName`) | `terra/config.ts` |
+| Nome, NIF e morada de quem vende os planos | Só na Vercel: ver `docs/informacao-legal.md` |
 | Concelhos vizinhos pequenos, que entram nesta montra (`neighbours`; `[]` se não houver) | `terra/config.ts` |
+| Zonas com página própria em `/zonas/<slug>`, com as localidades e ruas de cada uma (`[]` se não houver) | `terra/zones.ts` |
 | Leitor da agenda da Câmara | `terra/events.ts` |
 | Publicações nas redes sociais | `terra/posts.ts`, com as imagens em `public/social/` e `scripts/social/imagens/` |
 | Negócios a convidar | `terra/invitations.ts` |
@@ -73,6 +76,8 @@ Nos conflitos dentro de `terra/`, a montra fica sempre com a sua versão. Se o M
 **A agenda é diferente em cada terra.** `terra/events.ts` só tem de exportar `fetchTownEvents()`, que devolve uma lista de `TownEvent` (`lib/events/event-rows.ts`). Pode ler um RSS, um calendário ou outra fonte; o resto do site não precisa de saber qual é.
 
 As regras e os desenhos das publicações são iguais em todas as montras: os temas, a ordem, as imagens dos eventos e a identificação dos envolvidos (`docs/redes-sociais.md`, `lib/social/post.ts`, `lib/social/meta.ts` e `scripts/social/render-images.mjs`). O que muda é o conteúdo de `terra/posts.ts`, as fotografias e os dados de `terra/config.ts`, incluindo a cor, a frase e a pasta das fotografias. Cada montra tem a sua app e o seu token da Meta, e cada publicação precisa de aprovação para essa terra.
+
+O modelo do plano de marketing também é comum (`docs/plano-de-marketing.md`). Cada montra faz o seu plano no projeto dela, com os seus números, as suas metas e a sua revisão semanal.
 
 O limite de negócios gratuitos por conta é igual em todas as montras. Está em `lib/free-business-limit.ts`, os textos do site leem-no de lá e não precisa de migração nem de variáveis. Cada montra só tem de confirmar que `ADMIN_USER_ID` está preenchido, porque a conta da Montra fica fora do limite.
 

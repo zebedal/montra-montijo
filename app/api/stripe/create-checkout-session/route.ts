@@ -5,6 +5,8 @@ import type { PaidBusinessPlan } from "@/lib/business-plan";
 import { getBusinessPlanPrice } from "@/lib/stripe/businessPlanPrices";
 import { subscriptionPaymentOptions } from "@/lib/stripe/paymentMethods";
 import { isHoneypotTriggered } from "@/lib/honeypot";
+import { EXISTING_BUSINESS_ERROR, validateExistingBusiness } from "@/lib/helpers";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -54,6 +56,13 @@ export async function POST(req: Request) {
         { error: "Não foi possível iniciar o pagamento." },
         { status: 400 }
       );
+    }
+
+    // Depois de pagar, a publicação falharia sempre. Acontece, por exemplo, a
+    // quem volta atrás e escolhe outra vez o plano de um negócio já publicado.
+    const { name, category_id: categoryId } = draft.data.form;
+    if (await validateExistingBusiness(name, categoryId, supabaseAdmin)) {
+      return NextResponse.json({ error: EXISTING_BUSINESS_ERROR }, { status: 409 });
     }
 
     const session = await stripe.checkout.sessions.create({

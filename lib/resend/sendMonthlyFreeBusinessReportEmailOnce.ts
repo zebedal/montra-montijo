@@ -9,7 +9,7 @@ import {
   createMonthlyReportUnsubscribeToken,
   getMonthlyReportSiteUrl
 } from "@/lib/resend/monthlyReportPreferences";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sendOncePerBusiness } from "@/lib/resend/sendOncePerBusiness";
 
 type SendMonthlyFreeBusinessReportEmailOnceParams = {
   userId: string;
@@ -27,14 +27,6 @@ type SendMonthlyFreeBusinessReportEmailOnceParams = {
   suggestion: MonthlyReportSuggestion | null;
 };
 
-const UNIQUE_VIOLATION = "23505";
-
-type SendMonthlyFreeBusinessReportEmailOnceResult = {
-  sent: boolean;
-  alreadySent: boolean;
-};
-
-/** Reserva o envio antes de o email sair, para nunca sair duas vezes. */
 export async function sendMonthlyFreeBusinessReportEmailOnce({
   userId,
   businessId,
@@ -49,62 +41,28 @@ export async function sendMonthlyFreeBusinessReportEmailOnce({
   plan,
   insights,
   suggestion
-}: SendMonthlyFreeBusinessReportEmailOnceParams): Promise<SendMonthlyFreeBusinessReportEmailOnceResult> {
-  const emailType = `monthly_free_business_report:${periodKey}`;
-
-  const { data: delivery, error: reserveError } = await supabaseAdmin
-    .from("transactional_email_deliveries")
-    .insert({
-      user_id: userId,
-      business_id: businessId,
-      email_type: emailType,
-      recipient_email: email
-    })
-    .select("id")
-    .single();
-
-  if (reserveError?.code === UNIQUE_VIOLATION) {
-    return { sent: false, alreadySent: true };
-  }
-  if (reserveError) {
-    console.error("Erro ao reservar o relatório mensal:", reserveError);
-    throw new Error("Não foi possível reservar o relatório mensal.");
-  }
-
-  try {
-    await sendMonthlyFreeBusinessReportEmail({
-      email,
-      businessName,
-      businessSlug,
-      periodLabel,
-      pageViews,
-      interactions,
-      directionsClicks,
-      businessId,
-      plan,
-      insights,
-      suggestion,
-      unsubscribeUrl: `${getMonthlyReportSiteUrl()}/cancelar-relatorios?token=${encodeURIComponent(
-        createMonthlyReportUnsubscribeToken(userId)
-      )}`
-    });
-  } catch (error) {
-    await supabaseAdmin
-      .from("transactional_email_deliveries")
-      .delete()
-      .eq("id", delivery.id);
-    throw error;
-  }
-
-  const { error: updateError } = await supabaseAdmin
-    .from("transactional_email_deliveries")
-    .update({ sent_at: new Date().toISOString() })
-    .eq("id", delivery.id);
-  if (updateError) {
-    throw new Error(
-      "O relatório foi enviado, mas não foi possível guardar o estado."
-    );
-  }
-
-  return { sent: true, alreadySent: false };
+}: SendMonthlyFreeBusinessReportEmailOnceParams) {
+  return sendOncePerBusiness({
+    emailType: `monthly_free_business_report:${periodKey}`,
+    userId,
+    businessId,
+    email,
+    send: () =>
+      sendMonthlyFreeBusinessReportEmail({
+        email,
+        businessName,
+        businessSlug,
+        periodLabel,
+        pageViews,
+        interactions,
+        directionsClicks,
+        businessId,
+        plan,
+        insights,
+        suggestion,
+        unsubscribeUrl: `${getMonthlyReportSiteUrl()}/cancelar-relatorios?token=${encodeURIComponent(
+          createMonthlyReportUnsubscribeToken(userId)
+        )}`
+      })
+  });
 }

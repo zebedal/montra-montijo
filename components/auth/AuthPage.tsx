@@ -510,6 +510,28 @@ export default function AuthPage() {
               ? "Entrar"
               : "Criar conta"}
         </Button>
+
+        {mode === "signup" && (
+          <p className="text-center text-xs leading-5 text-muted-foreground">
+            Ao criar conta, aceita os{" "}
+            <Link
+              href="/termos-e-condicoes"
+              target="_blank"
+              className="underline underline-offset-2"
+            >
+              Termos e Condições
+            </Link>
+            . Veja como usamos os seus dados na{" "}
+            <Link
+              href="/politica-de-privacidade"
+              target="_blank"
+              className="underline underline-offset-2"
+            >
+              Política de Privacidade
+            </Link>
+            .
+          </p>
+        )}
       </form>
 
       <p className="text-center text-sm text-muted-foreground">

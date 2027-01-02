@@ -5,8 +5,10 @@ import { SiFacebook, SiInstagram } from "react-icons/si";
 import Image from "next/image";
 import PageContainer from "@/components/PageContainer";
 import { CookieSettingsButton } from "@/components/analytics/GoogleAnalytics";
+import { getLegalOwner } from "@/lib/legal-owner";
 import { NEIGHBOURS, OF_COVERED_AREA } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
+import { ZONES } from "@/lib/zones";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
 
 const exploreLinks = [
@@ -18,6 +20,10 @@ const exploreLinks = [
     label: "Categorias",
     href: "/categorias"
   },
+  ...ZONES.map((zone) => ({
+    label: `Comércio ${zone.in}`,
+    href: `/zonas/${zone.slug}`
+  })),
   ...NEIGHBOURS.map((neighbour) => ({
     label: `Comércio ${neighbour.in}`,
     href: `/concelhos/${neighbour.slug}`
@@ -74,7 +80,11 @@ const informationLinks = [
   {
     label: "Política de Cookies",
     href: "/politica-de-cookies"
-  }
+  },
+  // Só existe depois de preenchida na Vercel: ver `docs/informacao-legal.md`.
+  ...(getLegalOwner()
+    ? [{ label: "Informação legal", href: "/informacao-legal" }]
+    : [])
 ];
 
 export default function Footer() {

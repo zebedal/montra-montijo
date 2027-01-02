@@ -10,12 +10,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 
+import PlanTermsNotice from "@/components/institucional/PlanTermsNotice";
 import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
 import { useCreateBusiness } from "@/contexts/CreateBusinessContext";
 import { supabase } from "@/lib/supabase/client";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 import { shouldStartAutomaticCheckout } from "@/lib/business-plan";
-import { formatFreeLimitFeature } from "@/lib/free-business-limit";
+import {
+  formatFreeLimitFeature,
+  formatPaidLimitFeature
+} from "@/lib/free-business-limit";
 
 type Props = {
   initialDraftId: string | null;
@@ -476,6 +480,11 @@ export default function BusinessPlanContent({
                   Badge <strong>“Destaque”</strong> no perfil
                 </span>
               </li>
+
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
+                {formatPaidLimitFeature()}
+              </li>
             </ul>
 
             <Button
@@ -528,6 +537,8 @@ export default function BusinessPlanContent({
           </CardContent>
         </Card>
       </div>
+
+      <PlanTermsNotice className="mt-6" />
 
       {canPublishTestBusiness && (
         <div className="mt-6 w-full rounded-xl border border-dashed border-amber-400 bg-amber-50 p-5">

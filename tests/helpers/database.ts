@@ -3,14 +3,25 @@ type Failure = { method: string; table: string };
 
 /** As regras de unicidade de que o código depende, iguais às de produção. */
 const UNIQUE: Record<string, string[][]> = {
-  businesses: [["id"], ["slug"]],
+  businesses: [["id"], ["slug"], ["category_id", "name"]],
   business_faqs: [["business_id", "position"]],
   business_services: [["business_id", "position"]],
   business_hours: [["business_id", "day", "period_order"]],
   business_specialties: [["business_id", "specialty_id"]],
   business_service_areas: [["business_id", "area_slug"]],
+  events: [["source_guid"], ["slug"]],
+  stripe_checkouts: [["session_id"]],
   transactional_email_deliveries: [["business_id", "email_type"]]
 };
+
+/** Pagamentos iniciados: a base de dados recusa apagar aquilo a que apontam. */
+const CHECKOUT_LINKS: Record<string, string> = {
+  businesses: "business_id",
+  business_drafts: "draft_id"
+};
+
+/** As colunas que apontam para a conta e levam a linha com ela. */
+const USER_COLUMNS = ["user_id", "owner_user_id", "claimant_user_id"];
 
 const MAX_SPECIALTIES = 4;
 
@@ -37,6 +48,17 @@ function splitList(value: string) {
   return parts;
 }
 
+/** `*` ou `%` valem qualquer texto; uma barra antes de um sinal tira-lhe o efeito. */
+function matchesPattern(value: string, pattern: string, flags = "") {
+  const source = pattern
+    .replace(/^"|"$/g, "")
+    .replace(/\\?[^\\]/g, (part) => {
+      if (part === "%" || part === "*") return ".*";
+      return part.at(-1)!.replace(/[.*+?^${}()|[\]\\/-]/, "\\$&");
+    });
+  return new RegExp(`^${source}$`, `s${flags}`).test(value);
+}
+
 function compare(value: unknown, operator: string, expected: string): boolean {
   if (operator.startsWith("not.")) {
     return !compare(value, operator.slice(4), expected);
@@ -50,6 +72,8 @@ function compare(value: unknown, operator: string, expected: string): boolean {
       .map((item) => item.replace(/^"|"$/g, ""))
       .includes(String(value));
   }
+  if (operator === "like") return matchesPattern(String(value), expected);
+  if (operator === "ilike") return matchesPattern(String(value), expected, "i");
   const isNumber = typeof value === "number";
   const left = isNumber ? value : String(value);
   const right = isNumber ? Number(expected) : expected;
@@ -90,8 +114,12 @@ export class FakeDatabase {
   private tables = new Map<string, Row[]>();
   private failures: Failure[] = [];
 
+  /** As funções SQL, que cada teste define com a resposta que precisa. */
+  functions: Record<string, (params: Row) => unknown> = {};
+
   reset() {
     this.tables.clear();
+    this.functions = {};
     this.failures = [];
   }
 
@@ -131,6 +159,21 @@ export class FakeDatabase {
       return Response.json({ message: "falha simulada" }, { status: 400 });
     }
 
+    if (table.startsWith("rpc/")) {
+      const run = this.functions[table.slice(4)];
+      if (!run) {
+        return Response.json(
+          { code: "PGRST202", message: `Função por simular: ${table}` },
+          { status: 404 }
+        );
+      }
+      const answer = run((await request.json()) as Row);
+      // Uma função que recusa o pedido devolve ela própria a resposta.
+      return answer instanceof Response
+        ? answer
+        : Response.json(answer ?? null);
+    }
+
     const prefer = request.headers.get("prefer") ?? "";
     const filters = [...url.searchParams].filter(
       ([key]) =>
@@ -143,16 +186,25 @@ export class FakeDatabase {
           "on_conflict"
         ].includes(key)
     );
+    const select = url.searchParams.get("select") ?? "";
     const isMatch = (row: Row) =>
       filters.every(([key, value]) => {
-        // Por exemplo, `category.slug`, com a tabela indicada no `select`.
-        const [relation, column] = key.split(".");
+        // Por exemplo, `business_images.url`: basta uma linha ligada a esta.
+        const [child, column] = key.split(".");
         if (column) {
-          const copy = { ...row };
-          this.embed([copy], url.searchParams.get("select") ?? "");
-          return matchesCondition(
-            (copy[relation] as Row | null) ?? {},
-            `${column}.${value}`
+          // Ou, em `category:categories!inner(slug)`, a linha a que esta aponta.
+          const parent = this.parents(select).find(({ name }) => name === child);
+          if (parent) {
+            return this.rows(parent.table).some(
+              (item) =>
+                item.id === row[parent.column] &&
+                matchesCondition(item, `${column}.${value}`)
+            );
+          }
+          return this.rows(child).some(
+            (item) =>
+              item.business_id === row.id &&
+              matchesCondition(item, `${column}.${value}`)
           );
         }
         return matchesCondition(
@@ -181,17 +233,19 @@ export class FakeDatabase {
       result.forEach((row) => Object.assign(row, changes));
     } else {
       result = rows.filter(isMatch);
-      this.tables.set(
-        table,
-        rows.filter((row) => !isMatch(row))
-      );
+      if (!this.remove(table, result)) {
+        return Response.json(
+          { code: "23503", message: "violates foreign key constraint" },
+          { status: 409 }
+        );
+      }
     }
 
     const limit = Number(url.searchParams.get("limit") ?? Infinity);
     const offset = Number(url.searchParams.get("offset") ?? 0);
     const total = result.length;
     const page = structuredClone(result.slice(offset, offset + limit));
-    this.embed(page, url.searchParams.get("select") ?? "");
+    this.embed(page, select);
 
     const wantsObject = request.headers
       .get("accept")
@@ -205,6 +259,49 @@ export class FakeDatabase {
     return Response.json(wantsObject ? page[0] : page, {
       headers: { "content-range": `0-${page.length}/${total}` }
     });
+  }
+
+  /** Apaga as linhas e o que depende delas, ou nada se um pagamento as prender. */
+  private remove(table: string, removed: Row[]) {
+    const ids = new Set(removed.map((row) => row.id));
+    const link = CHECKOUT_LINKS[table];
+    if (
+      link &&
+      this.rows("stripe_checkouts").some((row) => ids.has(row[link]))
+    ) {
+      return false;
+    }
+    this.tables.set(
+      table,
+      this.rows(table).filter((row) => !removed.includes(row))
+    );
+    if (table === "businesses") {
+      for (const [name, rows] of this.tables) {
+        this.tables.set(
+          name,
+          rows.filter((row) => !ids.has(row.business_id))
+        );
+      }
+    }
+    return true;
+  }
+
+  /** Apagar a conta no Supabase Auth leva tudo o que é dela, ou falha inteira. */
+  removeUser(userId: string) {
+    const isMine = (row: Row) =>
+      USER_COLUMNS.some((column) => row[column] === userId);
+    for (const table of Object.keys(CHECKOUT_LINKS)) {
+      if (!this.remove(table, this.rows(table).filter(isMine))) return false;
+    }
+    for (const [name, rows] of this.tables) {
+      this.tables.set(
+        name,
+        rows.filter(
+          (row) => !isMine(row) && !(name === "profiles" && row.id === userId)
+        )
+      );
+    }
+    return true;
   }
 
   /** Tudo ou nada, como um `insert` de várias linhas no Postgres. */
@@ -242,7 +339,11 @@ export class FakeDatabase {
         .find(({ row }) => row);
 
       if (!conflict) {
-        const row = { id: crypto.randomUUID(), ...values };
+        const row = {
+          id: crypto.randomUUID(),
+          created_at: new Date().toISOString(),
+          ...values
+        };
         next.push(row);
         touched.push(row);
       } else if (
@@ -250,6 +351,11 @@ export class FakeDatabase {
         prefer.includes("resolution=merge-duplicates")
       ) {
         touched.push(Object.assign(conflict.row!, values));
+      } else if (
+        onConflict?.join() === conflict.columns.join() &&
+        prefer.includes("resolution=ignore-duplicates")
+      ) {
+        continue;
       } else {
         return Response.json(
           { code: "23505", message: "duplicate key value" },
@@ -262,16 +368,24 @@ export class FakeDatabase {
     return touched;
   }
 
-  /** Por exemplo, `business:businesses(name)` ou `categories(name)`. */
-  private embed(rows: Row[], select: string) {
-    for (const part of splitList(select)) {
-      const match = part.match(/^(?:(\w+):)?(\w+)(?:!inner)?\(/);
-      if (!match) continue;
+  /** Por exemplo, `business:businesses(name)` ou `categories!inner(name)`. */
+  private parents(select: string) {
+    return splitList(select).flatMap((part) => {
+      const match = part.trim().match(/^(?:(\w+):)?(\w+)(?:!\w+)?\(/);
+      if (!match) return [];
       const [, alias, table] = match;
       const key = table.replace(/ies$/, "y").replace(/(ss)es$|s$/, "$1");
+      // As tabelas filhas, como `business_images`, não têm coluna própria.
+      if (table.startsWith("business_")) return [];
+      return [{ name: alias ?? table, table, column: `${key}_id` }];
+    });
+  }
+
+  private embed(rows: Row[], select: string) {
+    for (const { name, table, column } of this.parents(select)) {
       for (const row of rows) {
-        row[alias ?? table] =
-          this.rows(table).find((item) => item.id === row[`${key}_id`]) ?? null;
+        row[name] =
+          this.rows(table).find((item) => item.id === row[column]) ?? null;
       }
     }
   }

@@ -39,7 +39,16 @@ yarn next typegen && yarn tsc --noEmit
 
 Num clone novo, sem `next typegen` (ou `next dev`/`next build`), o `tsc` falha com erros falsos nas importações de imagens. O lint tem dois avisos conhecidos: em `components/auth/AuthPage.tsx`, por causa do `watch()` do React Hook Form, e em `components/business/BusinessForm.tsx`, por causa do `window.location.assign()`.
 
-Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os de pagamentos, edição e reivindicações correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
+Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a lógica nova testável em `lib/`. Os das operações do servidor correm as rotas verdadeiras com uma base de dados em memória (`tests/helpers/`), sem contactar o Supabase, o Stripe nem o Resend. Essa base não simula as regras RLS. Correm também em cada pull request (`.github/workflows/testes.yml`).
+
+Uma funcionalidade só está pronta com testes, escritos na mesma alteração. Uma operação do servidor (`app/**/route.ts`) tem de ser carregada com `loadModule` e chamada num teste: `tests/route-coverage.test.ts` falha se faltar alguma. Testa pelo menos:
+
+- o caso normal;
+- uma falha a meio (base de dados, Stripe ou email), com `db.failNext`, `failNextStripe` ou `failNextEmail`;
+- o mesmo pedido repetido ou dois ao mesmo tempo;
+- quem não tem permissão: sem sessão, com outra conta ou sem o segredo da tarefa.
+
+Salta um caso só quando não se aplica. Cada falha corrigida traz um teste que falhava antes da correção.
 
 ## Onde está o quê
 
@@ -64,19 +73,21 @@ Os testes estão em `tests/*.test.ts`. A maioria cobre lógica pura: coloca a l�
 - Cada conta pode criar até 2 negócios gratuitos (`MAX_FREE_BUSINESSES`, em `lib/free-business-limit.ts`). O mês de Destaque oferecido conta como gratuito; os planos pagos e a conta da Montra não contam. Reivindicar uma ficha e cancelar um plano nunca são bloqueados pelo limite, e ninguém perde negócios por causa dele.
 - Um negócio cujo `user_id` é igual a `ADMIN_USER_ID` foi criado pela Montra e ainda não tem dono: pode ser reivindicado e não recebe pedidos de orçamento.
 - Os negócios dos concelhos em `TERRA.neighbours` (hoje, só Alcochete) também podem criar página. Cada um tem a sua página em `/concelhos/<slug>`, que só entra no Google com o primeiro negócio de lá, e um filtro por localidade em `/negocios` (`lib/locality-filter.ts`). Os concelhos grandes ficam de fora, porque podem vir a ter montra própria.
+- `/zonas/<slug>` junta os negócios de uma zona, pela localidade da morada ou, na Baixa, pela rua (`terra/zones.ts`). Só se cria uma zona com negócios suficientes. A da Baixa não é uma página oficial: não uses o nome «ConVida» nem o logótipo da Comissão da Baixa.
 - As fichas criadas pela Montra saem de uma lista aprovada pelo Sérgio, com a fonte de cada dado. Ficam com o `user_id` da Montra e sem convite. O que não se confirmar fica vazio, e a fotografia segue a regra seguinte. Antes de criar, procura duplicados pelo nome, telefone e morada.
 - As fotografias de rua com licença aberta (`terra/open-license-photos.ts`) aparecem só enquanto o negócio não tem imagens suas, e sempre com o autor e a licença. Não as ponhas em `business_images` nem as uses nas redes sociais.
 - Editar um negócio não muda o seu `slug`, para não partir links já partilhados.
 - A aprovação de uma reivindicação transfere o negócio para o requerente e dá-lhe 30 dias de Destaque grátis, uma só vez por negócio (`lib/free-month.ts`). Não há subscrição no Stripe, por isso não conta como cliente pagante nem gera fatura. A tarefa `manage-free-months` avisa perto do fim e devolve a ficha ao Gratuito.
 - Os pedidos de serviço (`/fazer-pedido`) são um protótipo escondido em produção. Não retires essa proteção sem autorização do Sérgio: ver `docs/pedidos-de-servico.md`.
 - "Perto de mim" (`/perto-de-mim`) ordena só por distância e nunca guarda nem envia a localização. `NEARBY_MAP_ENABLED` a `false` esconde-o: ver `docs/perto-de-mim.md`.
+- As condições de compra, cancelamento e reembolso estão em `/termos-e-condicoes`. Se mudares o que elas descrevem (pagamentos, ordem dos negócios, suspensão), atualiza-as. O NIF e a morada do responsável só existem na Vercel: ver `docs/informacao-legal.md`.
 
 ## Emails
 
 - O convite aos negócios criados pela Montra promete ser "um aviso único". Não o reenvies nem cries outro envio para os mesmos contactos. Publicar uma ficha não envia o convite: só sai para destinatários aprovados pelo Sérgio, com `sendBusinessListingInvitationEmailOnce`, depois de consultada a lista de recusas da DGC.
 - A lista do que sai, quando e para quem está em `docs/emails.md`. Atualiza-a quando juntares ou mudares um email.
 - Todos usam o modelo de `lib/emails/template.ts`. Os de registo e palavra-passe são colados no painel do Supabase: ver `docs/emails.md`.
-- Os emails `...Once` registam o envio em `transactional_email_deliveries`. Mantém essa proteção nos emails novos.
+- Os emails `...Once` registam o envio em `transactional_email_deliveries`. Nos emails novos, usa `sendOncePerBusiness`, que reserva o envio antes de o email sair.
 - Não envies emails reais em testes.
 
 ## Redes sociais
