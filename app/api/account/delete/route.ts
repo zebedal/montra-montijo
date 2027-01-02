@@ -6,16 +6,14 @@ import {
   getStoreBillingWarning,
   hasStoreRenewal
 } from "@/lib/store/store-subscription";
+import { stripe } from "@/lib/stripe/server";
+import {
+  hasActiveRenewal,
+  hasSubscriptionToCancel
+} from "@/lib/stripe/subscription-status";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createRequestClient } from "@/lib/supabase/request";
 import { MONTRA_EMAIL } from "@/lib/montra-email";
-
-const BLOCKED_SUBSCRIPTION_STATUSES = new Set([
-  "active",
-  "trialing",
-  "past_due",
-  "unpaid"
-]);
 
 type DeleteAccountBody = {
   confirmation?: string;
@@ -25,8 +23,10 @@ type DeleteAccountBody = {
 
 type BusinessRow = {
   id: string;
+  plan: string;
   stripe_subscription_id: string | null;
   subscription_status: string | null;
+  cancel_at_period_end: boolean | null;
 };
 
 export async function DELETE(request: Request) {
@@ -79,8 +79,10 @@ export async function DELETE(request: Request) {
     .select(
       `
         id,
+        plan,
         stripe_subscription_id,
-        subscription_status
+        subscription_status,
+        cancel_at_period_end
       `
     )
     .eq("user_id", user.id);
@@ -103,23 +105,12 @@ export async function DELETE(request: Request) {
 
   const businesses = (businessesData ?? []) as BusinessRow[];
 
-  const hasBlockedSubscription = businesses.some((business) => {
-    if (!business.stripe_subscription_id) {
-      return false;
-    }
-
-    if (!business.subscription_status) {
-      return false;
-    }
-
-    return BLOCKED_SUBSCRIPTION_STATUSES.has(business.subscription_status);
-  });
-
-  if (hasBlockedSubscription) {
+  // A mesma regra de apagar um negócio: quem já cancelou pode sair logo.
+  if (businesses.some(hasActiveRenewal)) {
     return NextResponse.json(
       {
         error:
-          "Existe uma subscrição ativa ou com pagamentos pendentes. Cancele e regularize a subscrição antes de eliminar a conta."
+          "Existe uma subscrição com renovação ativa. Cancele primeiro a renovação antes de eliminar a conta."
       },
       {
         status: 409
@@ -186,6 +177,27 @@ export async function DELETE(request: Request) {
   const draftPaths = [
     ...new Set((draftImagesResult.data ?? []).map((image) => image.path))
   ].filter((path): path is string => Boolean(path));
+
+  // Antes de apagar: sem o negócio, já ninguém conseguia parar a cobrança.
+  try {
+    for (const business of businesses) {
+      if (business.stripe_subscription_id && hasSubscriptionToCancel(business)) {
+        await stripe.subscriptions.cancel(business.stripe_subscription_id);
+      }
+    }
+  } catch (error) {
+    console.error("Erro ao terminar as subscrições da conta:", error);
+
+    return NextResponse.json(
+      {
+        error:
+          "Não foi possível terminar a subscrição. A conta não foi eliminada. Tente novamente."
+      },
+      {
+        status: 500
+      }
+    );
+  }
 
   /*
    * Os pagamentos iniciados apontam para os rascunhos e negócios. Sem os

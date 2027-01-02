@@ -16,7 +16,10 @@ import { useCreateBusiness } from "@/contexts/CreateBusinessContext";
 import { supabase } from "@/lib/supabase/client";
 import { trackAnalyticsEvent } from "@/lib/analytics/trackAnalyticsEvent";
 import { shouldStartAutomaticCheckout } from "@/lib/business-plan";
-import { formatFreeLimitFeature } from "@/lib/free-business-limit";
+import {
+  formatFreeLimitFeature,
+  formatPaidLimitFeature
+} from "@/lib/free-business-limit";
 
 type Props = {
   initialDraftId: string | null;
@@ -476,6 +479,11 @@ export default function BusinessPlanContent({
                 <span>
                   Badge <strong>“Destaque”</strong> no perfil
                 </span>
+              </li>
+
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-green-600" />
+                {formatPaidLimitFeature()}
               </li>
             </ul>
 

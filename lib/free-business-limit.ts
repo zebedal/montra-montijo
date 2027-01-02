@@ -24,9 +24,14 @@ export function formatFreeBusinesses(limit = MAX_FREE_BUSINESSES) {
   return limit === 1 ? "1 negócio gratuito" : `${limit} negócios gratuitos`;
 }
 
-/** Por exemplo: "Até 2 negócios por conta". */
+/** Por exemplo: "Até 2 negócios gratuitos por conta". */
 export function formatFreeLimitFeature(limit = MAX_FREE_BUSINESSES) {
-  return limit === 1 ? "1 negócio por conta" : `Até ${limit} negócios por conta`;
+  return `${limit === 1 ? "" : "Até "}${formatFreeBusinesses(limit)} por conta`;
+}
+
+/** Por exemplo: "Não conta para o limite de 2 gratuitos". */
+export function formatPaidLimitFeature(limit = MAX_FREE_BUSINESSES) {
+  return `Não conta para o limite de ${limit === 1 ? "1 gratuito" : `${limit} gratuitos`}`;
 }
 
 export const FREE_LIMIT_ERROR = `A sua conta já atingiu o limite de ${formatFreeBusinesses()}. Para publicar este, escolha um plano pago.`;

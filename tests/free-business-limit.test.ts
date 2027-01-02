@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   formatFreeBusinesses,
   formatFreeLimitFeature,
+  formatPaidLimitFeature,
   hasReachedFreeLimit,
   MAX_FREE_BUSINESSES
 } from "../lib/free-business-limit";
@@ -26,8 +27,19 @@ test("o limite bloqueia só ao chegar ao máximo e nunca a conta da Montra", () 
 test("os textos acompanham o número, no singular e no plural", () => {
   assert.equal(formatFreeBusinesses(1), "1 negócio gratuito");
   assert.equal(formatFreeBusinesses(2), "2 negócios gratuitos");
-  assert.equal(formatFreeLimitFeature(1), "1 negócio por conta");
-  assert.equal(formatFreeLimitFeature(2), "Até 2 negócios por conta");
+  assert.equal(formatFreeLimitFeature(1), "1 negócio gratuito por conta");
+  assert.equal(
+    formatFreeLimitFeature(2),
+    "Até 2 negócios gratuitos por conta"
+  );
+  assert.equal(
+    formatPaidLimitFeature(1),
+    "Não conta para o limite de 1 gratuito"
+  );
+  assert.equal(
+    formatPaidLimitFeature(2),
+    "Não conta para o limite de 2 gratuitos"
+  );
 });
 
 test("conta os gratuitos e os meses oferecidos da própria conta", async () => {

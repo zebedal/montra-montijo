@@ -1,5 +1,6 @@
 import type { PaidBusinessPlan } from "@/lib/business-plan";
 import { sendRenewalFailedEmail } from "@/lib/resend/sendRenewalFailedEmail";
+import { sendOncePerBusiness } from "@/lib/resend/sendOncePerBusiness";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type SendRenewalFailedEmailOnceParams = {
@@ -8,8 +9,6 @@ type SendRenewalFailedEmailOnceParams = {
   plan: PaidBusinessPlan;
   currentPeriodEnd: number;
 };
-
-const UNIQUE_VIOLATION = "23505";
 
 /**
  * O Stripe avisa a cada nova tentativa de cobrança. O registo é por subscrição
@@ -36,38 +35,19 @@ export async function sendRenewalFailedEmailOnce({
     if (userError) throw userError;
     if (!user?.email) throw new Error("O utilizador não tem email associado.");
 
-    const { data: delivery, error: claimError } = await supabaseAdmin
-      .from("transactional_email_deliveries")
-      .insert({
-        user_id: business.user_id,
-        business_id: businessId,
-        email_type: `renewal_failed:${subscriptionId}:${currentPeriodEnd}`,
-        recipient_email: user.email
-      })
-      .select("id")
-      .single();
-    if (claimError?.code === UNIQUE_VIOLATION) return;
-    if (claimError) throw claimError;
-
-    try {
-      await sendRenewalFailedEmail({
-        email: user.email,
-        businessName: business.name,
-        plan
-      });
-    } catch (sendError) {
-      await supabaseAdmin
-        .from("transactional_email_deliveries")
-        .delete()
-        .eq("id", delivery.id);
-      throw sendError;
-    }
-
-    const { error: updateError } = await supabaseAdmin
-      .from("transactional_email_deliveries")
-      .update({ sent_at: new Date().toISOString() })
-      .eq("id", delivery.id);
-    if (updateError) throw updateError;
+    const { email } = user;
+    await sendOncePerBusiness({
+      emailType: `renewal_failed:${subscriptionId}:${currentPeriodEnd}`,
+      userId: business.user_id,
+      businessId,
+      email,
+      send: () =>
+        sendRenewalFailedEmail({
+          email,
+          businessName: business.name,
+          plan
+        })
+    });
   } catch (error) {
     console.error("Mensalidade em falta, mas falhou o aviso por email:", error);
   }
