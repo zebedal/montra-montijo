@@ -18,7 +18,11 @@ import {
   REQUEST_SERVICES
 } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
-import { formatFreeBusinesses, formatFreeLimitFeature } from "@/lib/free-business-limit";
+import {
+  formatFreeBusinesses,
+  formatFreeLimitFeature,
+  formatPaidLimitFeature
+} from "@/lib/free-business-limit";
 import { TERRA } from "@/lib/terra";
 
 export const metadata: Metadata = {
@@ -69,7 +73,7 @@ const plans = [
     name: "Destaque",
     price: "4,99\u00a0€",
     description: "Para ganhar prioridade e transformar visitas em ações de potenciais clientes.",
-    features: ["Tudo do plano Gratuito", "Rotação na página inicial e prioridade", "Selo Destaque", "Botão de ação personalizado", "Estatísticas detalhadas"],
+    features: ["Tudo do plano Gratuito", "Rotação na página inicial e prioridade", "Selo Destaque", "Botão de ação personalizado", "Estatísticas detalhadas", formatPaidLimitFeature()],
     cta: "Escolher Destaque",
     href: "/criar-negocio?plan=featured",
     icon: Crown,

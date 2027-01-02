@@ -5,7 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 
 import BusinessForm from "@/components/business/BusinessForm";
 import { FreeLimitNotice } from "@/components/business/FreeLimitNotice";
-import { formatFreeBusinesses } from "@/lib/free-business-limit";
+import { formatFreeLimitFeature } from "@/lib/free-business-limit";
 import { NEIGHBOURS } from "@/lib/neighbours";
 import { TERRA } from "@/lib/terra";
 
@@ -53,7 +53,7 @@ export default function CreateBusinessFlow({
               {[
                 ...(freeLimitReached
                   ? []
-                  : [`Até ${formatFreeBusinesses()} por conta`]),
+                  : [formatFreeLimitFeature()]),
                 "Aparece nas pesquisas da Montra",
                 "Atualize quando quiser"
               ].map((benefit) => (
