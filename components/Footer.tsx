@@ -35,7 +35,7 @@ const exploreLinks = [
     href: "/eventos/fim-de-semana"
   },
   ...(TERRA.appInterestSegmentId
-    ? [{ label: "App para telemóvel", href: "/app" }]
+    ? [{ label: "App em breve", href: "/app" }]
     : [])
 ];
 

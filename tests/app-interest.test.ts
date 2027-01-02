@@ -19,7 +19,6 @@ function fakeContacts(failing: string[] = []) {
     calls,
     contacts: {
       create: reply("create"),
-      update: reply("update"),
       segments: { add: reply("add") }
     } as unknown as Contacts
   };
@@ -29,8 +28,7 @@ const email = "ana@example.com";
 
 test("o email é limpo e validado", () => {
   assert.deepEqual(appInterestSchema.parse({ email: " Ana@Example.com " }), {
-    email,
-    wantsToTest: false
+    email
   });
   assert.equal(appInterestSchema.safeParse({ email: "ana" }).success, false);
   assert.equal(appInterestSchema.safeParse(null).success, false);
@@ -38,20 +36,19 @@ test("o email é limpo e validado", () => {
 
 test("guarda o contacto na lista da app", async () => {
   const { calls, contacts } = fakeContacts();
-  await saveAppInterest(contacts, "lista", { email, wantsToTest: false });
+  await saveAppInterest(contacts, "lista", email);
 
   assert.deepEqual(calls, [
-    ["create", { email, segments: [{ id: "lista" }], properties: undefined }]
+    ["create", { email, segments: [{ id: "lista" }] }]
   ]);
 });
 
-test("quem já é contacto entra na lista, com a escolha de experimentar", async () => {
+test("quem já é contacto entra na lista, sem erro", async () => {
   const { calls, contacts } = fakeContacts(["create"]);
-  await saveAppInterest(contacts, "lista", { email, wantsToTest: true });
+  await saveAppInterest(contacts, "lista", email);
 
   assert.deepEqual(calls.slice(1), [
-    ["add", { email, segmentId: "lista" }],
-    ["update", { email, properties: { app_testar_android: "sim" } }]
+    ["add", { email, segmentId: "lista" }]
   ]);
 });
 
@@ -59,7 +56,7 @@ test("dá erro se não ficar guardado, sem pôr o email nos registos", async () 
   const { contacts } = fakeContacts(["create", "add"]);
 
   await assert.rejects(
-    saveAppInterest(contacts, "lista", { email, wantsToTest: false }),
+    saveAppInterest(contacts, "lista", email),
     (error: Error) => !error.message.includes(email)
   );
 });
