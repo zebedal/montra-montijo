@@ -1,8 +1,8 @@
 import type { Zone } from "@/lib/zones";
 
 /**
- * Zonas de comércio com página própria em `/zonas/<slug>`. `[]` quando não há
- * nenhuma. Um negócio entra na zona pela rua da sua morada.
+ * Zonas com página própria em `/zonas/<slug>`. `[]` quando não há nenhuma. Um
+ * negócio entra na zona pela localidade da sua morada e, se houver ruas, pela rua.
  */
 export const ZONES: readonly Zone[] = [
   {
@@ -10,7 +10,9 @@ export const ZONES: readonly Zone[] = [
     name: "Baixa do Montijo",
     of: "da Baixa do Montijo",
     in: "na Baixa do Montijo",
-    locality: "Montijo",
+    localities: ["Montijo"],
+    title: "Lojas e comércio tradicional na Baixa do Montijo",
+    photo: "street",
     streets: [
       "Praça da República",
       "Praça 5 de Outubro",
@@ -41,5 +43,29 @@ export const ZONES: readonly Zone[] = [
       label: "Conhecer a Comissão",
       url: "https://baixadomontijo.pt/a-comissao/"
     }
+  },
+  {
+    slug: "sarilhos-grandes",
+    name: "Sarilhos Grandes",
+    of: "de Sarilhos Grandes",
+    in: "em Sarilhos Grandes",
+    localities: ["Sarilhos Grandes"],
+    title: "Restaurantes e comércio local em Sarilhos Grandes",
+    intro:
+      "Restaurantes, oficinas, lojas e outros serviços da freguesia de Sarilhos Grandes, no concelho do Montijo."
+  },
+  {
+    slug: "atalaia-e-alto-estanqueiro-jardia",
+    name: "Atalaia e Alto Estanqueiro-Jardia",
+    of: "da Atalaia e do Alto Estanqueiro-Jardia",
+    in: "na Atalaia e no Alto Estanqueiro-Jardia",
+    localities: [
+      "Atalaia e Alto Estanqueiro-Jardia",
+      "Atalaia",
+      "Alto Estanqueiro-Jardia"
+    ],
+    title: "Restaurantes e comércio local na Atalaia e no Alto Estanqueiro-Jardia",
+    intro:
+      "Restaurantes, lojas, oficinas e outros serviços da Atalaia, do Alto Estanqueiro e da Jardia, no concelho do Montijo."
   }
 ];
