@@ -4,7 +4,9 @@ A base de dados é PostgreSQL 17, no Supabase. Este documento foi comparado com 
 
 ## Estado do repositório
 
-As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma base de dados que já existia. Só com o repositório **não é possível recriar a base de dados**: faltam 15 tabelas e as funções `search_businesses`, `handle_new_user` e `set_updated_at`.
+As migrações em `supabase/migrations/` começam a 22/07/2026 e partem de uma base de dados que já existia. Por isso, sozinhas não a recriam.
+
+`supabase/esquema.sql` tem a estrutura completa de produção em 02/01/2027: tabelas, funções, permissões, regras de acesso e buckets, sem dados. Serve para criar uma base de dados vazia e é a que os [testes no browser](testes-no-browser.md) usam. Inclui também tabelas de funcionalidades ainda escondidas. Nunca a corras em produção.
 
 ## Tabelas sem SQL de criação no repositório
 
@@ -117,7 +119,7 @@ Para uma alteração nova:
 
 1. Cria `supabase/migrations/AAAAMMDDHHMMSS_descricao.sql`, com data e hora completas.
 2. Ativa RLS e define as regras de acesso em cada tabela nova.
-3. Atualiza este documento no mesmo pull request.
+3. Atualiza este documento no mesmo pull request. Os testes no browser aplicam a migração por cima de `supabase/esquema.sql` e mostram se falha.
 4. Aplica a migração só com autorização e antes de publicar o código que depende dela, salvo indicação em contrário no próprio ficheiro.
 
 Cuidados com as migrações existentes:
@@ -125,7 +127,3 @@ Cuidados com as migrações existentes:
 - **Não corras `20260728230000_add_featured_business_plan.sql` sem confirmar antes o estado da base de dados.** Passa todos os negócios `premium` para `featured`. Se já houver clientes Premium, perdem o acesso às campanhas.
 - `20260728203000_make_campaign_content_optional.sql` só pode correr uma vez: a segunda dá erro, porque a restrição já existe.
 - Vários ficheiros têm só a data no nome e repetem o mesmo prefixo (por exemplo, `20260727_`). A Supabase CLI usa esse prefixo como versão, por isso é preciso resolver as repetições antes de a usar.
-
-## O que falta
-
-- Acrescentar ao repositório o SQL das tabelas e funções em falta, para ser possível recriar a base de dados.
