@@ -28,6 +28,8 @@ const PLAN_BENEFITS: Record<PaidBusinessPlan, string> = {
     "O negócio passa a ter prioridade nas pesquisas e listagens, presença na página inicial, botão de ação próprio, estatísticas e campanhas na página inicial."
 };
 
+const SOCIAL_POST_NOTE = `O plano inclui uma publicação por negócio nas redes sociais da ${TERRA.siteName}, feita durante o primeiro mês pago. Para a prepararmos, confirme que a página tem pelo menos uma boa fotografia sua.`;
+
 export async function sendPlanActivatedEmail({
   email,
   businessName,
@@ -67,6 +69,7 @@ export async function sendPlanActivatedEmail({
           `O plano ${planLabel} do negócio <strong>${safeBusinessName}</strong> já está ativo. Obrigado por apoiar a ${TERRA.siteName}.`
         ),
         emailPanel(benefits),
+        emailParagraph(SOCIAL_POST_NOTE),
         emailParagraph(`${renewal} ${cancellation}`),
         emailButton("Abrir área de cliente", clientAreaUrl),
         emailNote(`Veja a ${emailLink("página do negócio", businessUrl)}.`)
@@ -78,6 +81,8 @@ O plano ${planLabel} está ativo
 O plano ${planLabel} do negócio ${businessName} já está ativo. Obrigado por apoiar a ${TERRA.siteName}.
 
 ${benefits}
+
+${SOCIAL_POST_NOTE}
 
 ${renewal} ${cancellation}
 
