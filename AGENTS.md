@@ -66,7 +66,7 @@ Salta um caso só quando não se aplica. Cada falha corrigida traz um teste que 
 | Plano | Valor em `businesses.plan` | Preço | Inclui |
 | --- | --- | --- | --- |
 | Gratuito | `free` | 0 € | Página, contactos, fotos, horários e pesquisa |
-| Destaque | `featured` | 4,99 €/mês | Prioridade, homepage, botão próprio e estatísticas |
+| Destaque | `featured` | 4,99 €/mês | Prioridade, homepage, botão próprio, estatísticas e uma publicação nas redes |
 | Premium | `premium` | 9,99 €/mês | Tudo do Destaque mais campanhas na homepage |
 
 - Usa as funções de `lib/business-plan.ts`. "Plano pago" é `featured` ou `premium`; só `premium` dá acesso a campanhas.

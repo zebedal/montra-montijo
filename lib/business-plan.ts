@@ -76,6 +76,14 @@ export function getBusinessPlanLabel(plan: BusinessPlan) {
   return "Gratuito";
 }
 
+/**
+ * Promessa a quem tem plano pago, igual em todas as montras. Uma por negócio,
+ * no primeiro mês pago: ver «Publicação incluída nos planos pagos» em
+ * `docs/redes-sociais.md`.
+ */
+export const SOCIAL_POST_FEATURE =
+  "Uma publicação nas redes da Montra, com uma fotografia da sua página";
+
 /** Com poucos negócios na categoria, aparecer primeiro não faz diferença. */
 const MIN_CATEGORY_BUSINESSES_TO_COMPARE = 3;
 
