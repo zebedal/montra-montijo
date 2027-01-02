@@ -55,6 +55,7 @@ Está quase tudo na pasta `terra/`. Nunca passa do Montijo para outra montra:
 | Publicações nas redes sociais | `terra/posts.ts`, com as imagens em `public/social/` e `scripts/social/imagens/` |
 | Negócios a convidar | `terra/invitations.ts` |
 | Fotografias de rua dos negócios | `terra/open-license-photos.ts` e `public/images/fotografias-abertas/` |
+| Lista de interessados na app (`appInterestSegmentId`; `null` esconde a página): ver `docs/app.md` | `terra/config.ts` |
 | Cores do site | `terra/theme.css` |
 | Cores dos emails e do browser | `terra/theme.ts` |
 | Fotografias da terra e as suas descrições | `terra/photos.ts` e `public/images/` |

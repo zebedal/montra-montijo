@@ -160,7 +160,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-09-app-em-breve",
     date: "2027-01-09",
-    approved: false,
+    approved: true,
     link: "/app",
     text: "A Montra Montijo vai ter app. 📱\n\nVai poder procurar negócios do Montijo, ver o que está aberto perto de si, guardar os seus preferidos e consultar a agenda. Estamos a prepará-la para iPhone e Android.\n\nQuer saber quando sair? Deixe o seu email no nosso site e avisamos.",
     image: {
@@ -174,7 +174,7 @@ export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "2027-01-23-app-para-negocios",
     date: "2027-01-23",
-    approved: false,
+    approved: true,
     link: "/criar-negocio",
     text: "Mudou de horário? Vai poder atualizá-lo na app, sem sair do balcão.\n\nA app da Montra Montijo, em preparação para iPhone e Android, também vai servir para os donos tratarem da página do seu negócio: horários, fotografias, serviços e contactos.\n\nAinda não tem página? Crie-a já no site, é grátis, e ela aparece também na app quando sair.",
     image: {

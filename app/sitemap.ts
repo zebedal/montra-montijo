@@ -6,6 +6,7 @@ import { BUSINESSES_PER_PAGE } from "@/lib/queries/getPublicBusinesses";
 import { NEIGHBOURS } from "@/lib/neighbours";
 import { areServiceRequestsEnabled } from "@/lib/service-request";
 import { getSiteUrl } from "@/lib/site-url";
+import { TERRA } from "@/lib/terra";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const siteUrl = getSiteUrl();
@@ -73,6 +74,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteUrl}/perto-de-mim`,
       changeFrequency: "daily",
       priority: 0.8
+    });
+  }
+
+  if (TERRA.appInterestSegmentId) {
+    staticPages.push({
+      url: `${siteUrl}/app`,
+      changeFrequency: "monthly",
+      priority: 0.6
     });
   }
 
