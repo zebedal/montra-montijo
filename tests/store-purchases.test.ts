@@ -614,6 +614,17 @@ test("não pode comprar com a página escondida ou um plano oferecido", async ()
   assert.equal(storeRows().length, 0);
 });
 
+test("com a chave da loja de testes, um negócio escondido pode comprar", async () => {
+  const key = process.env.REVENUECAT_API_KEY;
+  process.env.REVENUECAT_API_KEY = "test_ficticia";
+  try {
+    addBusiness({ is_visible: false });
+    assert.equal((await ask(SHOP)).body.canBuy, true);
+  } finally {
+    process.env.REVENUECAT_API_KEY = key;
+  }
+});
+
 test("quando acaba o pagamento do site, o plano passa a ser o da compra na app", async () => {
   withStripe();
   setPurchase();

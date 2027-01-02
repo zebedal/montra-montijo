@@ -8,6 +8,15 @@ export function isStoreConfigured() {
   return Boolean(process.env.REVENUECAT_API_KEY);
 }
 
+/**
+ * Com a chave da loja de testes ninguém paga, e pode comprar-se para um negócio
+ * escondido: assim testa-se sem pôr nada no site. As chaves das lojas nunca
+ * começam assim.
+ */
+export function isTestStore() {
+  return Boolean(process.env.REVENUECAT_API_KEY?.startsWith("test_"));
+}
+
 /** Abre a compra na app e mostra-a nos textos legais. */
 export function areStorePurchasesOpen() {
   return isStoreConfigured() && process.env.STORE_PURCHASES_ENABLED === "true";

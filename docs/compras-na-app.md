@@ -11,6 +11,8 @@ O Destaque também se vai poder comprar na app, com a Apple ou a Google. O site 
 
 O id do cliente no RevenueCat é o **id da conta do dono**. Não pode ser o do negócio: a Apple junta no mesmo recibo todas as compras de um telemóvel, e o RevenueCat recusava a segunda. O conteúdo do aviso só serve para saber qual é a conta: avisos repetidos, atrasados ou fora de ordem dão sempre o mesmo resultado.
 
+Para testar sem pôr nada no site, usa um negócio escondido (`is_visible` a `false`) e a chave pública da loja de testes (`test_…`): só com ela um negócio escondido pode comprar.
+
 ## Vários negócios do mesmo dono
 
 A Apple e a Google só deixam ter uma subscrição ativa de cada produto. Por isso há cinco produtos iguais (`STORE_PRODUCT_IDS`, em `lib/store/store-subscription.ts`), cada um no seu grupo de subscrições da Apple, e cada negócio usa o seu. A [Apple indica esta solução](https://developer.apple.com/forums/thread/651532) para quem paga por cada espaço que tem na app.

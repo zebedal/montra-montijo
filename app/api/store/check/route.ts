@@ -5,7 +5,8 @@ import { assignStoreProduct } from "@/lib/store/assignStoreProduct";
 import {
   areStorePurchasesOpen,
   getStoreSubscriptions,
-  isStoreConfigured
+  isStoreConfigured,
+  isTestStore
 } from "@/lib/store/getStoreSubscriptions";
 import { getStoreProductName } from "@/lib/store/store-subscription";
 import { syncStoreSubscriptions } from "@/lib/store/syncStoreSubscription";
@@ -86,7 +87,7 @@ export async function POST(request: Request) {
 
     if (!areStorePurchasesOpen()) return refuse("closed");
     if (!canStartSubscription(business)) return refuse("already_paid");
-    if (!business.is_visible) return refuse("not_visible");
+    if (!business.is_visible && !isTestStore()) return refuse("not_visible");
 
     // Só se guarda um produto quando a pessoa vai mesmo pagar.
     let productId: string | null = null;
